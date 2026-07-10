@@ -279,11 +279,13 @@ def main() -> None:
 
     df = load_results(RESULTS_DIR)
 
-    # Derive scenario from data and build output filenames
+    # Derive scenario from data and build structured output paths
     scenario = str(df["scenario"].iloc[0]) if "scenario" in df.columns else "unknown"
     scenario_label = SCENARIO_LABELS.get(scenario, f"Scenario {scenario}")
-    heatmap_out    = f"./heatmap_{scenario}.png"
-    timeseries_out = f"./timeseries_{scenario}.png"
+    output_dir     = os.path.join(".", "visuals", f"scenario_{scenario}")
+    os.makedirs(output_dir, exist_ok=True)
+    heatmap_out    = os.path.join(output_dir, "heatmap.png")
+    timeseries_out = os.path.join(output_dir, "timeseries.png")
 
     print(f"Scenario : {scenario} — {scenario_label}")
     print(f"\nWindows loaded:")

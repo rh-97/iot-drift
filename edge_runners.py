@@ -53,7 +53,7 @@ BASE_VALUE    = 20.0   # sensor baseline
 TREND_RATE    = 0.01   # units / second  (simulates slow sensor wear)
 SEASON_AMP    = 2.0    # amplitude of sinusoidal seasonality (units)
 SEASON_PERIOD = 20.0   # period of seasonal cycle (seconds)
-NOISE_SIGMA   = 1.5    # std-dev of Gaussian noise (wider = harder for ADWIN)
+NOISE_SIGMA   = 3.0    # std-dev of Gaussian noise (wider = harder for ADWIN)
 
 
 # ═══════════════════════════════════════════════════════════════════

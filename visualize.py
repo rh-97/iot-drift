@@ -6,11 +6,11 @@ Edge-to-Cloud Anomaly Detection Pipeline — MVD Phase 4
 Reads the PySpark CSV output and generates two publication-quality
 PNG images for the presentation slides:
 
-  1. heatmap.png    — Pearson correlation heatmap of nodes during
-                      the anomaly window
-  2. timeseries.png — Drift-score trajectory of all 4 nodes over
-                      the three 30-second windows, with drift-event
-                      annotations
+  1. heatmap_{scenario}.png    — Pearson correlation heatmap of nodes
+  2. timeseries_{scenario}.png — Drift-score trajectory of all 4 nodes
+
+Output filenames are automatically derived from the scenario column in
+the results CSV so each scenario produces uniquely labelled assets.
 
 Usage:
     python visualize.py
@@ -27,9 +27,15 @@ import pandas as pd
 import seaborn as sns
 
 # ── Paths ──────────────────────────────────────────────────────────────────
-RESULTS_DIR  = "./results/windowed_correlations"
-HEATMAP_OUT  = "./heatmap.png"
-TIMESERIES_OUT = "./timeseries.png"
+RESULTS_DIR = "./results/windowed_correlations"
+
+# ── Scenario metadata ─────────────────────────────────────────────────────
+SCENARIO_LABELS = {
+    "1":  "Global Drift — All 4 nodes: μ += 5.0 at t = 60 s",
+    "2a": "Local Diff — Staggered shifts on each node (t = 60–75 s)",
+    "2b": "Local Same — Nodes 1 & 2 only: μ += 5.0 at t = 60 s",
+    "2c": "Local Diff 2 — Node 1 up at 60 s, Node 2 down at 75 s",
+}
 
 # ── Presentation colour palette ────────────────────────────────────────────
 BG_DARK   = "#0d1117"
@@ -85,15 +91,16 @@ def load_results(results_dir: str) -> pd.DataFrame:
 # PLOT 1 — CORRELATION HEATMAP
 # ═══════════════════════════════════════════════════════════════════════════
 
-def plot_heatmap(df: pd.DataFrame, output_path: str) -> None:
+def plot_heatmap(df: pd.DataFrame, output_path: str, scenario_label: str) -> None:
     """Generate a Pearson correlation heatmap across all nodes.
 
     Correlation values are identical across windows (global aggregation),
     so we read them from the first row and reconstruct the symmetric matrix.
 
     Args:
-        df:          Results DataFrame.
-        output_path: Path to save heatmap.png.
+        df:             Results DataFrame.
+        output_path:    Path to save heatmap PNG.
+        scenario_label: Human-readable scenario description for the title.
     """
     nodes = ["node_1", "node_2", "node_3", "node_4"]
     labels = ["Node 1", "Node 2", "Node 3", "Node 4"]
@@ -143,7 +150,7 @@ def plot_heatmap(df: pd.DataFrame, output_path: str) -> None:
     )
     ax.set_title(
         f"Pairwise Pearson Correlation — IoT Node Drift Scores\n"
-        f"Anomaly Window: {window_label}  |  Scenario: Global Drift (1)",
+        f"Anomaly Window: {window_label}  |  Scenario: {scenario_label}",
         fontsize=13,
         fontweight="bold",
         color=TEXT_COL,
@@ -163,14 +170,15 @@ def plot_heatmap(df: pd.DataFrame, output_path: str) -> None:
 # PLOT 2 — DRIFT-SCORE TIME-SERIES
 # ═══════════════════════════════════════════════════════════════════════════
 
-def plot_timeseries(df: pd.DataFrame, output_path: str) -> None:
+def plot_timeseries(df: pd.DataFrame, output_path: str, scenario_label: str) -> None:
     """Plot the avg drift_score trajectory of all 4 nodes over time.
 
     Annotates the drift injection point and the ADWIN detection event.
 
     Args:
-        df:          Results DataFrame.
-        output_path: Path to save timeseries.png.
+        df:             Results DataFrame.
+        output_path:    Path to save timeseries PNG.
+        scenario_label: Human-readable scenario description for the title.
     """
     nodes  = ["node_1", "node_2", "node_3", "node_4"]
     labels = ["Node 1", "Node 2", "Node 3", "Node 4"]
@@ -235,8 +243,7 @@ def plot_timeseries(df: pd.DataFrame, output_path: str) -> None:
         facecolor=BG_PANEL, fontsize=10,
     )
     ax_main.set_title(
-        "IoT Edge Node Drift Score — Scenario 1 (Global Drift)\n"
-        "All 4 nodes shift simultaneously: μ = 20.0 → 25.0 at t = 60 s",
+        f"IoT Edge Node Drift Score\n{scenario_label}",
         fontsize=13, fontweight="bold", color=TEXT_COL, pad=14,
     )
 
@@ -272,17 +279,24 @@ def main() -> None:
 
     df = load_results(RESULTS_DIR)
 
+    # Derive scenario from data and build output filenames
+    scenario = str(df["scenario"].iloc[0]) if "scenario" in df.columns else "unknown"
+    scenario_label = SCENARIO_LABELS.get(scenario, f"Scenario {scenario}")
+    heatmap_out    = f"./heatmap_{scenario}.png"
+    timeseries_out = f"./timeseries_{scenario}.png"
+
+    print(f"Scenario : {scenario} — {scenario_label}")
     print(f"\nWindows loaded:")
     print(df[["window_start", "window_end", "node_1", "node_2",
               "node_3", "node_4", "cross_sectional_stddev"]].to_string(index=False))
     print()
 
-    plot_heatmap(df, HEATMAP_OUT)
-    plot_timeseries(df, TIMESERIES_OUT)
+    plot_heatmap(df, heatmap_out, scenario_label)
+    plot_timeseries(df, timeseries_out, scenario_label)
 
     print(f"\n🎉 Done! Images ready for your slides:")
-    print(f"   {HEATMAP_OUT}")
-    print(f"   {TIMESERIES_OUT}\n")
+    print(f"   {heatmap_out}")
+    print(f"   {timeseries_out}\n")
 
 
 if __name__ == "__main__":

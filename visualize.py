@@ -16,6 +16,7 @@ Usage:
     python visualize.py
 """
 
+import argparse
 import glob
 import os
 import sys
@@ -32,9 +33,7 @@ RESULTS_DIR = "./results/windowed_correlations"
 # ── Scenario metadata ─────────────────────────────────────────────────────
 SCENARIO_LABELS = {
     "1":  "Global Drift — All 4 nodes: μ += 5.0 at t = 60 s",
-    "2a": "Local Diff — Staggered shifts on each node (t = 60–75 s)",
-    "2b": "Local Same — Nodes 1 & 2 only: μ += 5.0 at t = 60 s",
-    "2c": "Local Diff 2 — Node 1 up at 60 s, Node 2 down at 75 s",
+    "2":  "Local Drift — Node 1 up, Node 2 down at t = 60 s",
 }
 
 # ── Presentation colour palette ────────────────────────────────────────────
@@ -236,7 +235,7 @@ def plot_timeseries(df: pd.DataFrame, output_path: str, scenario_label: str) -> 
     # ── ADWIN detection band ───────────────────────────────────────────────
     ax_main.axvspan(0.5, 1.5, alpha=0.06, color=ANOMALY, label="ADWIN detection zone")
 
-    ax_main.set_ylabel("Avg Drift Score (ADWIN estimation)", fontsize=11)
+    ax_main.set_ylabel("Avg Drift Score", fontsize=11)
     ax_main.set_ylim(bottom=19.5)
     ax_main.legend(
         loc="upper left", framealpha=0.2, edgecolor=GRID_COL,
@@ -275,26 +274,32 @@ def plot_timeseries(df: pd.DataFrame, output_path: str, scenario_label: str) -> 
 # ═══════════════════════════════════════════════════════════════════════════
 
 def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out_dir", required=True, help="Directory to save visuals")
+    parser.add_argument("--scenario", required=True, help="Scenario number")
+    parser.add_argument("--detector", required=True, help="Detector name")
+    parser.add_argument("--drift_type", required=True, help="Drift type")
+    args = parser.parse_args()
+
     print("\n📊 Generating presentation visuals...\n")
 
     df = load_results(RESULTS_DIR)
 
-    # Derive scenario from data and build structured output paths
-    scenario = str(df["scenario"].iloc[0]) if "scenario" in df.columns else "unknown"
-    scenario_label = SCENARIO_LABELS.get(scenario, f"Scenario {scenario}")
-    output_dir     = os.path.join(".", "visuals", f"scenario_{scenario}")
-    os.makedirs(output_dir, exist_ok=True)
-    heatmap_out    = os.path.join(output_dir, "heatmap.png")
-    timeseries_out = os.path.join(output_dir, "timeseries.png")
+    scenario_name = SCENARIO_LABELS.get(args.scenario, f"Scenario {args.scenario}")
+    full_label = f"{scenario_name} | {args.detector.upper()} | {args.drift_type.capitalize()}"
+    
+    os.makedirs(args.out_dir, exist_ok=True)
+    heatmap_out    = os.path.join(args.out_dir, "heatmap.png")
+    timeseries_out = os.path.join(args.out_dir, "timeseries.png")
 
-    print(f"Scenario : {scenario} — {scenario_label}")
+    print(f"Scenario : {args.scenario} — {full_label}")
     print(f"\nWindows loaded:")
     print(df[["window_start", "window_end", "node_1", "node_2",
               "node_3", "node_4", "cross_sectional_stddev"]].to_string(index=False))
     print()
 
-    plot_heatmap(df, heatmap_out, scenario_label)
-    plot_timeseries(df, timeseries_out, scenario_label)
+    plot_heatmap(df, heatmap_out, full_label)
+    plot_timeseries(df, timeseries_out, full_label)
 
     print(f"\n🎉 Done! Images ready for your slides:")
     print(f"   {heatmap_out}")

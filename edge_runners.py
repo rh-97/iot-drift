@@ -1,8 +1,8 @@
 """
 edge_runners.py
 ───────────────
-Edge-to-Cloud Anomaly Detection Pipeline — MVD Phase 2b
---------------------------------------------------------
+Edge-to-Cloud Anomaly Detection Pipeline — Experimental Automation
+-------------------------------------------------------------------
 Simulates 4 concurrent IoT edge nodes using multiprocessing.
 
 Signal model (additive):
@@ -12,19 +12,7 @@ Signal model (additive):
     trend       = TREND_RATE * elapsed              (sensor wear / cal drift)
     seasonality = SEASON_AMP * sin(2π t / T)        (periodic pattern)
     noise       = Gauss(0, NOISE_SIGMA)             (stochastic noise)
-    drift_delta = 0 initially; modified by scenario triggers
-
-This produces a vibrating, tilted sine wave rather than a flat normal
-distribution, making ADWIN's ability to separate signal from noise far
-more convincing.
-
-Publish strategy:
-  • Heartbeat (normal)  — every 10 seconds
-  • Alert    (anomaly)  — immediately when ADWIN signals drift
-
-Modularity note:
-  All broker I/O is isolated in `publish_event()` and `read_from_broker()`.
-  To migrate to Kafka, change only those two functions.
+    drift_delta = dynamic based on scenario and drift_type
 """
 
 import argparse
@@ -37,16 +25,12 @@ import time
 import uuid
 from datetime import datetime, timezone
 
-from river.drift import ADWIN
+from river.drift import ADWIN, PageHinkley, KSWIN
 
 
 # ═══════════════════════════════════════════════════════════════════
 # TUNABLE PARAMETERS
 # ═══════════════════════════════════════════════════════════════════
-
-# ADWIN sensitivity: lower delta = more sensitive (detects smaller shifts faster)
-# Increase to reduce false positives on noisy signals; decrease to catch subtle drift.
-ADWIN_DELTA = 0.05
 
 # Additive signal model components
 BASE_VALUE    = 20.0   # sensor baseline
@@ -57,20 +41,11 @@ NOISE_SIGMA   = 3.0    # std-dev of Gaussian noise (wider = harder for ADWIN)
 
 
 # ═══════════════════════════════════════════════════════════════════
-# BROKER INTERFACE  (modular — swap for Kafka later)
+# BROKER INTERFACE
 # ═══════════════════════════════════════════════════════════════════
 
 def publish_event(payload: dict, destination: str) -> None:
-    """Write a single JSON event to the broker destination.
-
-    This is the *sole* publish interface for the pipeline.
-    To migrate to Kafka, replace the body with:
-        producer.send(topic, value=payload)
-
-    Args:
-        payload:     The event dictionary to serialize as JSON.
-        destination: The directory acting as the local message broker.
-    """
+    """Write a single JSON event to the broker destination."""
     safe_ts = payload["timestamp"].replace(":", "-").replace(".", "-")
     filename = f"{payload['node_id']}_{safe_ts}_{uuid.uuid4().hex[:8]}.json"
     filepath = os.path.join(destination, filename)
@@ -79,16 +54,7 @@ def publish_event(payload: dict, destination: str) -> None:
 
 
 def read_from_broker(source: str) -> list[str]:
-    """Return sorted paths of all unprocessed JSON events in the broker directory.
-
-    To migrate to Kafka, replace with consumer.poll(...).
-
-    Args:
-        source: The directory acting as the local message broker.
-
-    Returns:
-        Sorted list of absolute JSON file paths.
-    """
+    """Return sorted paths of all unprocessed JSON events."""
     return sorted(
         os.path.join(source, f)
         for f in os.listdir(source)
@@ -101,106 +67,54 @@ def read_from_broker(source: str) -> list[str]:
 # ═══════════════════════════════════════════════════════════════════
 
 def generate_reading(elapsed: float, drift_delta: float) -> float:
-    """Compute one sensor reading from the additive signal model.
-
-    reading = BASE + trend + seasonality + noise + drift_delta
-
-    Args:
-        elapsed:     Seconds since the simulation started for this node.
-        drift_delta: Accumulated drift shift applied by the active scenario.
-
-    Returns:
-        Scalar sensor reading.
-    """
+    """Compute one sensor reading from the additive signal model."""
     trend       = TREND_RATE * elapsed
     seasonality = SEASON_AMP * math.sin(2 * math.pi * elapsed / SEASON_PERIOD)
     noise       = random.gauss(0, NOISE_SIGMA)
     return BASE_VALUE + trend + seasonality + noise + drift_delta
 
 
-# ═══════════════════════════════════════════════════════════════════
-# SCENARIO LOGIC
-# ═══════════════════════════════════════════════════════════════════
-
-def _apply_scenario_shift(
+def calculate_drift(
     node_id: int,
     scenario: str,
     elapsed: float,
-    drift_delta: float,
+    drift_type: str,
     applied_shifts: set,
 ) -> float:
-    """Accumulate scenario-specific drift shifts onto drift_delta.
+    """Calculate scenario-specific drift shifts."""
+    if elapsed <= 60:
+        return 0.0
 
-    Each shift fires exactly once per trigger threshold, keyed by
-    (node_id, label) in applied_shifts.
+    time_since_drift = elapsed - 60
 
-    Args:
-        node_id:        Current node identifier (1–4).
-        scenario:       Drift scenario string ('1', '2a', '2b', '2c').
-        elapsed:        Seconds elapsed since the simulation started.
-        drift_delta:    Current accumulated drift offset.
-        applied_shifts: Mutable set tracking which shifts have fired.
+    if drift_type == "exponential":
+        magnitude = 0.5 * math.exp(0.1 * time_since_drift)
+    else:
+        magnitude = 5.0
 
-    Returns:
-        Updated drift_delta (possibly unchanged).
-    """
+    drift_delta = 0.0
     if scenario == "1":
-        # Global: ALL nodes add +5.0 after 60 s
-        key = (node_id, "global_60s")
-        if elapsed > 60 and key not in applied_shifts:
-            drift_delta += 5.0
+        # Global: ALL nodes experience the exact same drift
+        drift_delta = magnitude
+        key = (node_id, "scenario_1")
+        if key not in applied_shifts:
             applied_shifts.add(key)
-            print(
-                f"[Node {node_id}] Scenario 1 — drift_delta → {drift_delta:+.1f}",
-                flush=True,
-            )
+            print(f"[Node {node_id}] Scenario 1 ({drift_type}) drift started", flush=True)
 
-    elif scenario == "2a":
-        # Staggered local shifts, different magnitude and direction per node
-        triggers = {1: (60, +5.0), 2: (65, -5.0), 3: (70, +8.0), 4: (75, -8.0)}
-        if node_id in triggers:
-            t_trigger, delta = triggers[node_id]
-            key = (node_id, f"2a_{t_trigger}s")
-            if elapsed > t_trigger and key not in applied_shifts:
-                drift_delta += delta
-                applied_shifts.add(key)
-                print(
-                    f"[Node {node_id}] Scenario 2a — drift_delta → {drift_delta:+.1f}",
-                    flush=True,
-                )
-
-    elif scenario == "2b":
-        # Local (same direction): nodes 1 & 2 only, nodes 3 & 4 stay clean
-        if node_id in (1, 2):
-            key = (node_id, "2b_60s")
-            if elapsed > 60 and key not in applied_shifts:
-                drift_delta += 5.0
-                applied_shifts.add(key)
-                print(
-                    f"[Node {node_id}] Scenario 2b — drift_delta → {drift_delta:+.1f}",
-                    flush=True,
-                )
-
-    elif scenario == "2c":
-        # Node 1 shifts up at 60 s; Node 2 shifts down at 75 s
+    elif scenario == "2":
+        # Local: Node 1 positive, Node 2 negative inverse, 3 and 4 clean
         if node_id == 1:
-            key = (node_id, "2c_60s")
-            if elapsed > 60 and key not in applied_shifts:
-                drift_delta += 5.0
+            drift_delta = magnitude
+            key = (node_id, "scenario_2_pos")
+            if key not in applied_shifts:
                 applied_shifts.add(key)
-                print(
-                    f"[Node {node_id}] Scenario 2c — drift_delta → {drift_delta:+.1f}",
-                    flush=True,
-                )
+                print(f"[Node {node_id}] Scenario 2 ({drift_type}) positive drift started", flush=True)
         elif node_id == 2:
-            key = (node_id, "2c_75s")
-            if elapsed > 75 and key not in applied_shifts:
-                drift_delta -= 5.0
+            drift_delta = -magnitude
+            key = (node_id, "scenario_2_neg")
+            if key not in applied_shifts:
                 applied_shifts.add(key)
-                print(
-                    f"[Node {node_id}] Scenario 2c — drift_delta → {drift_delta:+.1f}",
-                    flush=True,
-                )
+                print(f"[Node {node_id}] Scenario 2 ({drift_type}) negative drift started", flush=True)
 
     return drift_delta
 
@@ -209,22 +123,18 @@ def _apply_scenario_shift(
 # EDGE NODE WORKER
 # ═══════════════════════════════════════════════════════════════════
 
-def run_node(node_id: int, scenario: str, destination: str) -> None:
-    """Simulate a single IoT edge node at ~10 Hz.
+def run_node(node_id: int, scenario: str, destination: str, detector_name: str, drift_type: str) -> None:
+    """Simulate a single IoT edge node at ~10 Hz."""
+    if detector_name == "adwin":
+        detector = ADWIN(delta=0.05)
+    elif detector_name == "ph":
+        detector = PageHinkley(min_instances=30, delta=0.005, threshold=50, alpha=1 - 0.0001)
+    elif detector_name == "kswin":
+        detector = KSWIN(alpha=0.005, window_size=100, stat_size=30)
+    else:
+        raise ValueError(f"Unknown detector {detector_name}")
 
-    Each tick generates a complex sensor reading via generate_reading(),
-    feeds it into ADWIN(delta=ADWIN_DELTA), and publishes:
-
-      • Every 10 s  → heartbeat JSON (status: "normal")
-      • On drift    → immediate JSON (status: "anomaly")
-
-    Args:
-        node_id:     Integer ID for this node (1–4).
-        scenario:    Drift scenario to simulate.
-        destination: Local broker directory path.
-    """
-    adwin = ADWIN(delta=ADWIN_DELTA)
-    drift_delta: float = 0.0         # accumulated scenario-driven offset
+    drift_delta: float = 0.0         
 
     start_time     = time.time()
     last_heartbeat = start_time
@@ -232,7 +142,7 @@ def run_node(node_id: int, scenario: str, destination: str) -> None:
 
     print(
         f"[Node {node_id}] ▶  Started | scenario='{scenario}' | "
-        f"ADWIN delta={ADWIN_DELTA}",
+        f"detector={detector_name} | drift_type={drift_type}",
         flush=True,
     )
 
@@ -240,50 +150,53 @@ def run_node(node_id: int, scenario: str, destination: str) -> None:
         now     = time.time()
         elapsed = now - start_time
 
-        # 1. Update drift_delta from scenario triggers
-        drift_delta = _apply_scenario_shift(
-            node_id, scenario, elapsed, drift_delta, applied_shifts
+        drift_delta = calculate_drift(
+            node_id, scenario, elapsed, drift_type, applied_shifts
         )
 
-        # 2. Generate complex additive signal reading
         value = generate_reading(elapsed, drift_delta)
-        adwin.update(value)
+        detector.update(value)
 
-        # 3. Anomaly path — immediate publish on drift detection
-        if adwin.drift_detected:
+        # Some detectors don't have .estimation, fallback to raw value
+        drift_score = getattr(detector, "estimation", value)
+
+        if detector.drift_detected:
             payload = {
                 "timestamp":   datetime.now(timezone.utc).isoformat(),
                 "node_id":     f"node_{node_id}",
                 "status":      "anomaly",
-                "drift_score": adwin.estimation,
+                "drift_score": drift_score,
                 "raw_value":   round(value, 4),
                 "drift_delta": round(drift_delta, 4),
                 "elapsed_s":   round(elapsed, 2),
                 "scenario":    scenario,
+                "detector":    detector_name,
+                "drift_type":  drift_type,
             }
             publish_event(payload, destination)
             print(
                 f"[Node {node_id}] ⚠  ANOMALY at t={elapsed:.1f}s | "
-                f"ADWIN={adwin.estimation:.4f} | raw={value:.4f}",
+                f"score={drift_score:.4f} | raw={value:.4f}",
                 flush=True,
             )
 
-        # 4. Heartbeat path — publish every 10 s
         if now - last_heartbeat >= 10.0:
             payload = {
                 "timestamp":   datetime.now(timezone.utc).isoformat(),
                 "node_id":     f"node_{node_id}",
                 "status":      "normal",
-                "drift_score": adwin.estimation,
+                "drift_score": drift_score,
                 "raw_value":   round(value, 4),
                 "drift_delta": round(drift_delta, 4),
                 "elapsed_s":   round(elapsed, 2),
                 "scenario":    scenario,
+                "detector":    detector_name,
+                "drift_type":  drift_type,
             }
             publish_event(payload, destination)
             print(
                 f"[Node {node_id}] ♡  Heartbeat at t={elapsed:.1f}s | "
-                f"ADWIN={adwin.estimation:.4f} | raw={value:.4f}",
+                f"score={drift_score:.4f} | raw={value:.4f}",
                 flush=True,
             )
             last_heartbeat = now
@@ -297,24 +210,25 @@ def run_node(node_id: int, scenario: str, destination: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="IoT Edge Node Drift Simulator — Complex Signal Model",
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog="""
-Signal model (per reading):
-  value = BASE(20) + TREND(0.01*t) + SEASON(2*sin(2πt/20)) + NOISE(σ=1.5) + drift_delta
-
-Scenarios:
-  1   Global drift: all 4 nodes add +5.0 after 60 s
-  2a  Local (diff): staggered shifts on each node from 60–75 s
-  2b  Local (same): nodes 1 & 2 add +5.0 after 60 s
-  2c  Local (diff2): node 1 +5 at 60 s, node 2 -5 at 75 s
-        """,
+        description="IoT Edge Node Drift Simulator — Experimental Automation"
     )
     parser.add_argument(
         "--scenario",
-        choices=["1", "2a", "2b", "2c"],
+        choices=["1", "2"],
         required=True,
-        help="Drift scenario to simulate.",
+        help="Drift scenario to simulate (1: Global, 2: Local).",
+    )
+    parser.add_argument(
+        "--detector",
+        choices=["adwin", "ph", "kswin"],
+        required=True,
+        help="Drift detection algorithm.",
+    )
+    parser.add_argument(
+        "--drift_type",
+        choices=["linear", "exponential"],
+        required=True,
+        help="Mathematical shape of the injected drift.",
     )
     parser.add_argument(
         "--destination",
@@ -334,12 +248,10 @@ Scenarios:
     print(
         f"\n🚀 Simulation starting\n"
         f"   Scenario    : {args.scenario}\n"
+        f"   Detector    : {args.detector}\n"
+        f"   Drift Type  : {args.drift_type}\n"
         f"   Duration    : {args.duration}s\n"
-        f"   Broker path : {args.destination}\n"
-        f"   Nodes       : 4\n"
-        f"   Signal      : BASE={BASE_VALUE} + TREND({TREND_RATE}/s) + "
-        f"SEASON(A={SEASON_AMP},T={SEASON_PERIOD}s) + NOISE(σ={NOISE_SIGMA})\n"
-        f"   ADWIN delta : {ADWIN_DELTA}\n",
+        f"   Broker path : {args.destination}\n",
         flush=True,
     )
 
@@ -347,7 +259,7 @@ Scenarios:
     for node_id in [1, 2, 3, 4]:
         p = multiprocessing.Process(
             target=run_node,
-            args=(node_id, args.scenario, args.destination),
+            args=(node_id, args.scenario, args.destination, args.detector, args.drift_type),
             daemon=True,
             name=f"EdgeNode-{node_id}",
         )

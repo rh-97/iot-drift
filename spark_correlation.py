@@ -20,6 +20,8 @@ Modularity note:
 
 import os
 import shutil
+import signal
+import sys
 
 import pyspark.sql.functions as F
 from pyspark.sql import DataFrame, SparkSession
@@ -45,6 +47,8 @@ EVENT_SCHEMA = StructType([
     StructField("drift_score", DoubleType(), True),
     StructField("elapsed_s",   DoubleType(), True),
     StructField("scenario",    StringType(), True),
+    StructField("detector",    StringType(), True),
+    StructField("drift_type",  StringType(), True),
 ])
 
 
@@ -269,12 +273,24 @@ def main() -> None:
         .writeStream
         .foreachBatch(process_batch)
         .option("checkpointLocation", CHECKPOINT_PATH)
-        .trigger(availableNow=True)     # process all current files then stop
+        .trigger(processingTime="2 seconds")     # run continuously
         .start()
     )
 
-    query.awaitTermination()
-    print("\n✅ Streaming complete — all source files processed and deleted.")
+    def signal_handler(sig, frame):
+        print("\n🛑 SIGTERM received — gracefully stopping Spark streaming query...", flush=True)
+        query.stop()
+        
+    signal.signal(signal.SIGTERM, signal_handler)
+    signal.signal(signal.SIGINT, signal_handler)
+
+    try:
+        query.awaitTermination()
+    except KeyboardInterrupt:
+        print("\n🛑 KeyboardInterrupt received...", flush=True)
+        query.stop()
+        
+    print("\n✅ Streaming stopped.")
 
     # ── Step 2: Batch — compute correlations on staged data ───────────────
     compute_final_analytics(spark)

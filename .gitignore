@@ -1,0 +1,12 @@
+# PySpark runtime artifacts
+checkpoints/
+results/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# macOS
+.DS_Store

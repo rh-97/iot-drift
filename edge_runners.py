@@ -23,6 +23,8 @@ import os
 import random
 import time
 import uuid
+import signal
+import sys
 from datetime import datetime, timezone
 
 from river.drift import ADWIN, PageHinkley, KSWIN
@@ -256,6 +258,19 @@ def main() -> None:
     )
 
     processes = []
+    
+    def signal_handler(sig, frame):
+        print("\n🛑 SIGTERM received — terminating all node processes...", flush=True)
+        for p in processes:
+            p.terminate()
+        for p in processes:
+            p.join()
+        print("✅  All nodes stopped.\n", flush=True)
+        sys.exit(0)
+        
+    signal.signal(signal.SIGTERM, signal_handler)
+    signal.signal(signal.SIGINT, signal_handler)
+
     for node_id in [1, 2, 3, 4]:
         p = multiprocessing.Process(
             target=run_node,

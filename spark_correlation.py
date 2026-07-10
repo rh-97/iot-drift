@@ -278,8 +278,8 @@ def main() -> None:
     )
 
     def signal_handler(sig, frame):
-        print("\n🛑 SIGTERM received — gracefully stopping Spark streaming query...", flush=True)
-        query.stop()
+        print("\n🛑 SIGTERM received — interrupting main thread...", flush=True)
+        raise KeyboardInterrupt
         
     signal.signal(signal.SIGTERM, signal_handler)
     signal.signal(signal.SIGINT, signal_handler)
@@ -287,8 +287,13 @@ def main() -> None:
     try:
         query.awaitTermination()
     except KeyboardInterrupt:
-        print("\n🛑 KeyboardInterrupt received...", flush=True)
-        query.stop()
+        print("\n🛑 KeyboardInterrupt caught in main thread. Stopping query...", flush=True)
+        try:
+            query.stop()
+        except Exception as e:
+            print(f"Exception during query.stop(): {e}", flush=True)
+    except Exception as e:
+        print(f"\n🛑 Exception during awaitTermination: {e}", flush=True)
         
     print("\n✅ Streaming stopped.")
 

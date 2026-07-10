@@ -247,8 +247,10 @@ def plot_timeseries(df: pd.DataFrame, output_path: str, scenario_label: str) -> 
     )
 
     # ── Sub-panel: cross-sectional stddev ──────────────────────────────────
-    std_vals = df["cross_sectional_stddev"].values
-    bar_colors = [ANOMALY if v == std_vals.max() else ACCENT for v in std_vals]
+    std_vals = df["cross_sectional_stddev"].fillna(0).values
+    max_std = np.nanmax(std_vals) if len(std_vals) > 0 and not np.isnan(np.nanmax(std_vals)) else 0.1
+    
+    bar_colors = [ANOMALY if v == max_std and max_std > 0 else ACCENT for v in std_vals]
     bars = ax_std.bar(x_idx, std_vals, color=bar_colors, width=0.5, alpha=0.85, zorder=3)
     for bar, val in zip(bars, std_vals):
         ax_std.text(
@@ -258,7 +260,7 @@ def plot_timeseries(df: pd.DataFrame, output_path: str, scenario_label: str) -> 
             ha="center", va="bottom", fontsize=9, color=TEXT_COL,
         )
     ax_std.set_ylabel("Cross-Sect.\nStddev", fontsize=9.5, labelpad=4)
-    ax_std.set_ylim(0, std_vals.max() * 1.5)
+    ax_std.set_ylim(0, max_std * 1.5 if max_std > 0 else 1.0)
     ax_std.set_xticks(x_idx)
     ax_std.set_xticklabels(x_labels, fontsize=10)
     ax_std.set_xlabel("Window Midpoint (UTC)", fontsize=11)

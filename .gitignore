@@ -1,13 +1,31 @@
-# PySpark runtime artifacts
-checkpoints/
-results/
+# Local configuration and secrets
+.env
+*.local
 
 # Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
 
-# macOS
-.DS_Store
+# Runtime data
+checkpoints/
+data/
+results/
 stream_data/
+test_out/
+visuals/
+*.log
+
+# Container volumes
+volumes/
+
+# Editors and operating systems
+.DS_Store
+.idea/
+.vscode/

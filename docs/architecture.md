@@ -11,11 +11,11 @@ are local, global, mixed, or normal.
 ```mermaid
 flowchart LR
     subgraph Edge[Independent edge containers]
-        E1[edge-1]
-        E2[edge-2]
-        E3[edge-3]
-        E4[edge-4]
-        E5[edge-5 optional]
+        E1[iot-edge-node-1]
+        E2[iot-edge-node-2]
+        E3[iot-edge-node-3]
+        E4[iot-edge-node-4]
+        E5[iot-edge-node-5 optional]
     end
 
     subgraph Kafka[Kafka event backbone]
@@ -26,7 +26,7 @@ flowchart LR
     end
 
     subgraph Central[Central processing]
-        S[Spark Structured Streaming]
+        S[iot-central-processor / Spark Structured Streaming]
         M[Network drift classifier]
     end
 
@@ -64,14 +64,18 @@ topics so raw data and decisions can be retained and scaled independently.
 ### Central processor
 
 The central processor uses event-time windows. It combines baseline-relative feature
-shifts with feature-level edge decisions, node consensus, change direction, dispersion,
-and correlation. Its first classifier is intentionally interpretable:
+shifts with feature-level edge decisions, node consensus, dispersion, and correlation.
+Its first classifier is intentionally interpretable:
 
 - `normal`: no sustained meaningful shift
 - `local_drift`: a minority of nodes is affected
 - `global_drift`: a configured majority changes consistently
 - `mixed_drift`: multiple inconsistent changes occur
 - `insufficient_data`: too many expected nodes are missing
+
+A local detector pulse is counted as an affected-node vote only when its feature also
+has a meaningful baseline-relative shift. This preserves the unchanged edge models
+while filtering isolated seasonal change pulses at the network layer.
 
 ### Storage and Grafana
 

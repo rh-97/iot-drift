@@ -10,6 +10,7 @@ through the `five-nodes` profile.
 | --- | --- |
 | Kafka broker | `iot-kafka-broker` |
 | One-shot topic initializer | `iot-kafka-topic-init` |
+| Spark central processor | `iot-central-processor` |
 | Edge publishers | `iot-edge-node-1` through `iot-edge-node-5` |
 
 Kafka uses `localhost:9092` from the host and `kafka:19092` inside Compose. Its named
@@ -21,9 +22,9 @@ Kafka uses `localhost:9092` from the host and `kafka:19092` inside Compose. Its 
 | --- | ---: | --- |
 | `sensor.telemetry` | one per configured edge node | Edge nodes |
 | `drift.edge` | one per configured edge node | Edge nodes |
-| `drift.central` | 1 | Central processor in Phase 5 |
+| `drift.central` | 1 | Central processor |
 | `experiment.ground_truth` | 1 | Edge scenario injector |
-| `pipeline.dlq` | 1 | Central validation in Phase 5 |
+| `pipeline.dlq` | 1 | Central validation |
 
 Later phases will add:
 

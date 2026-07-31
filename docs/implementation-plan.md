@@ -37,7 +37,7 @@ approval before the next phase starts.
 - Publish keyed telemetry and edge detections reliably.
 - Create the dead-letter topic; route malformed input from central ingestion in Phase 5.
 
-## Phase 5 — Central drift processor
+## Phase 5 — Central drift processor — complete
 
 - Consume Kafka with Spark Structured Streaming.
 - Add event-time windows, watermarks, deduplication, and checkpoints.

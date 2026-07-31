@@ -8,9 +8,9 @@ the results to a provisioned Grafana dashboard.
 
 ## Current status
 
-Phases 0 through 4 are complete: the repository foundation, event contracts, edge-node
-application, four-node Compose topology, and persistent Kafka backbone are in place.
-Phase 5 will add the central processor that combines telemetry with the local drift
+Phases 0 through 5 are complete: the repository foundation, event contracts, edge-node
+application, four-node Compose topology, persistent Kafka backbone, and Spark central
+processor are in place. The central service combines telemetry with the local drift
 decisions already published by every edge node.
 
 ## The three sensor features
@@ -65,6 +65,7 @@ The running containers have explicit, recognizable names:
 
 - `iot-kafka-broker`
 - `iot-kafka-topic-init`
+- `iot-central-processor`
 - `iot-edge-node-1` through `iot-edge-node-4`
 - `iot-edge-node-5` when the optional profile is enabled
 
@@ -100,6 +101,11 @@ Five topics are created automatically: `sensor.telemetry`, `drift.edge`,
 `drift.central`, `experiment.ground_truth`, and `pipeline.dlq`. Telemetry and edge
 detections are keyed by node ID so each node's records retain their Kafka partition
 ordering.
+
+Central decisions appear on `drift.central` after the event-time window and watermark
+close. Invalid telemetry or edge-detection messages are preserved on `pipeline.dlq`.
+See [apps/central_processor/README.md](apps/central_processor/README.md) for how the
+interpretable classifier combines local votes with central statistics.
 
 ## Working agreement
 

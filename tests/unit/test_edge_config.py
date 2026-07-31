@@ -1,0 +1,38 @@
+import unittest
+
+from apps.edge_node.config import EdgeConfig
+
+
+class EdgeConfigTests(unittest.TestCase):
+    def test_local_scenario_only_applies_to_selected_node(self) -> None:
+        affected = EdgeConfig(node_id="node_1", scenario="local")
+        unaffected = EdgeConfig(node_id="node_2", scenario="local")
+
+        self.assertTrue(affected.drift_applies_to_node)
+        self.assertFalse(unaffected.drift_applies_to_node)
+
+    def test_global_scenario_applies_to_every_node(self) -> None:
+        self.assertTrue(
+            EdgeConfig(node_id="node_4", scenario="global").drift_applies_to_node
+        )
+
+    def test_unknown_feature_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            EdgeConfig(drift_features=("pressure_kpa",))
+
+    def test_invalid_sampling_rate_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            EdgeConfig(sample_rate_hz=0)
+
+    def test_node_must_exist_in_expected_topology(self) -> None:
+        with self.assertRaises(ValueError):
+            EdgeConfig(node_id="node_5", expected_nodes=4)
+
+    def test_contract_incompatible_identifiers_are_rejected_early(self) -> None:
+        for values in (
+            {"node_id": "node_0"},
+            {"experiment_id": "contains spaces"},
+            {"drift_features": ("temperature_c", "temperature_c")},
+        ):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                EdgeConfig(**values)

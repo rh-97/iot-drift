@@ -1,4 +1,5 @@
 import json
+import tempfile
 import unittest
 from datetime import datetime, timezone
 from pathlib import Path
@@ -35,6 +36,18 @@ def validate_record(record: dict) -> None:
 
 
 class EdgeNodeServiceTests(unittest.TestCase):
+    def test_completed_sample_updates_health_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            health_file = Path(directory) / "health"
+            service = EdgeNodeService(
+                EdgeConfig(health_file=str(health_file)),
+                MemoryPublisher(),
+            )
+
+            service.process_sample(0, datetime(2026, 7, 31, tzinfo=timezone.utc))
+
+            self.assertEqual(health_file.read_text(encoding="utf-8"), "node_1 1\n")
+
     def test_every_detector_emits_contract_compliant_records(self) -> None:
         timestamp = datetime(2026, 7, 31, tzinfo=timezone.utc)
         for detector_name in ("adwin", "page_hinkley", "kswin"):

@@ -3,6 +3,7 @@ from __future__ import annotations
 import logging
 import time
 from datetime import datetime
+from pathlib import Path
 from typing import Protocol
 
 from .config import EdgeConfig, FEATURE_NAMES
@@ -67,6 +68,7 @@ class EdgeNodeService:
             self.publisher.publish(EDGE_DRIFT_TOPIC, self.config.node_id, decision)
 
         self.sequence += 1
+        self._write_health_file()
 
     def run(self) -> None:
         interval = 1.0 / self.config.sample_rate_hz
@@ -145,3 +147,11 @@ class EdgeNodeService:
         if elapsed_seconds < self.config.drift_start_seconds:
             return None
         return round((elapsed_seconds - self.config.drift_start_seconds) * 1000.0, 3)
+
+    def _write_health_file(self) -> None:
+        if self.config.health_file is None:
+            return
+        Path(self.config.health_file).write_text(
+            f"{self.config.node_id} {self.sequence}\n",
+            encoding="utf-8",
+        )

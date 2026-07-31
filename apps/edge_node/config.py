@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 
 FEATURE_NAMES = ("temperature_c", "vibration_rms", "humidity_pct")
@@ -30,6 +31,7 @@ class EdgeConfig:
     drift_shape: str = "step"
     drift_direction: str = "increase"
     drift_features: tuple[str, ...] = FEATURE_NAMES
+    health_file: str | None = None
 
     def __post_init__(self) -> None:
         if not NODE_ID_PATTERN.fullmatch(self.node_id):
@@ -68,6 +70,8 @@ class EdgeConfig:
         unknown_features = set(self.drift_features) - set(FEATURE_NAMES)
         if unknown_features:
             raise ValueError(f"unknown drift features: {sorted(unknown_features)}")
+        if self.health_file is not None and not Path(self.health_file).is_absolute():
+            raise ValueError("health_file must be an absolute path")
 
     @property
     def node_number(self) -> int:

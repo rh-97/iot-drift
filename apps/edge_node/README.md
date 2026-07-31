@@ -50,3 +50,10 @@ never included in telemetry or passed to the detector.
 
 These match the existing experimental models. Model tuning is intentionally deferred
 until the realistic transport and central pipeline are working.
+
+## Container behavior
+
+The image runs as an unprivileged user on a read-only filesystem. Compose gives it a
+small writable `/tmp` area containing a liveness file. The file is updated only after
+a complete telemetry-and-detection sample, so container health represents continuing
+work rather than merely a running Python process.

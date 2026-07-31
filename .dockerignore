@@ -1,0 +1,15 @@
+.git
+.gitignore
+.env
+.venv
+__pycache__
+*.py[cod]
+checkpoints
+data
+docs
+legacy
+results
+stream_data
+test_out
+tests
+visuals

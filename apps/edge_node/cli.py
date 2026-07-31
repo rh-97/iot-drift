@@ -72,6 +72,11 @@ def build_parser() -> argparse.ArgumentParser:
         default=os.getenv("EDGE_OUTPUT_PATH"),
         help="Optional JSON Lines file; defaults to stdout.",
     )
+    parser.add_argument(
+        "--health-file",
+        default=os.getenv("EDGE_HEALTH_FILE"),
+        help="Optional liveness file updated after every completed sample.",
+    )
     return parser
 
 
@@ -99,5 +104,6 @@ def main() -> None:
             for feature in args.drift_features.split(",")
             if feature.strip()
         ),
+        health_file=args.health_file,
     )
     EdgeNodeService(config, JsonLinesPublisher(args.output)).run()

@@ -36,3 +36,7 @@ class EdgeConfigTests(unittest.TestCase):
         ):
             with self.subTest(values=values), self.assertRaises(ValueError):
                 EdgeConfig(**values)
+
+    def test_health_file_must_be_absolute(self) -> None:
+        with self.assertRaises(ValueError):
+            EdgeConfig(health_file="relative-health-file")

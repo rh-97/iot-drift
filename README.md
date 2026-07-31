@@ -8,10 +8,10 @@ the results to a provisioned Grafana dashboard.
 
 ## Current status
 
-Phases 0 and 1 are complete: the repository foundation and versioned event contracts
-are in place. The realistic pipeline is intentionally not runnable yet; Phase 2 will
-build the first active edge-node application. Each phase is completed, tested,
-committed, and approved before the next begins.
+Phases 0 through 2 are complete: the repository foundation, versioned event contracts,
+and first active edge-node application are in place. The node runs locally for focused
+verification; Phase 3 will package it as one reusable Docker image and launch four
+independent instances with Compose.
 
 ## The three sensor features
 

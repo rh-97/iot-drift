@@ -1,0 +1,52 @@
+# Edge node
+
+This application represents exactly one IoT device. It generates temperature,
+vibration, and humidity readings, maintains one River drift detector per feature, and
+emits contract-compliant topic envelopes as JSON Lines. Kafka will replace only the
+publisher in Phase 4.
+
+From the repository root with the `iot-drift` Conda environment active:
+
+```bash
+python -m apps.edge_node \
+  --node-id node_1 \
+  --scenario local \
+  --drift-start 5 \
+  --duration 10 \
+  --sample-rate-hz 10 \
+  --output /tmp/node_1.jsonl
+```
+
+The normal default duration is `0`, meaning run until stopped. The local inspection
+file contains envelopes with `topic`, `key`, and `value`, matching the interface the
+Kafka publisher will implement.
+
+## What happens for each sample
+
+1. The node generates one temperature, vibration, and humidity observation.
+2. It publishes one `sensor.telemetry` record containing all three measurements.
+3. It updates three independent local detectors—one per feature.
+4. It publishes three `drift.edge` decisions linked to the telemetry event ID.
+
+Each signal combines a node-specific baseline, a slow trend, a periodic component,
+Gaussian noise, and an optional injected drift. Nodes therefore represent different
+equipment or locations instead of emitting identical data.
+
+## Scenarios
+
+- `none`: no injected drift
+- `local`: drift applies only to `--local-drift-node`
+- `global`: drift applies to every configured node
+
+Drift can be a `step`, `gradual`, or `exponential` increase or decrease and can target
+any subset of the three features. Ground truth is sent to its own logical topic and is
+never included in telemetry or passed to the detector.
+
+## Detector defaults
+
+- ADWIN: `delta=0.05`
+- Page-Hinkley: `min_instances=30`, `delta=0.005`, `threshold=50`, `alpha=0.9999`
+- KSWIN: `alpha=0.005`, `window_size=100`, `stat_size=30`
+
+These match the existing experimental models. Model tuning is intentionally deferred
+until the realistic transport and central pipeline are working.

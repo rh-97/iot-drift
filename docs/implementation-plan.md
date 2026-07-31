@@ -17,7 +17,7 @@ approval before the next phase starts.
 - Validate timestamps, identifiers, sequences, feature ranges, and model metadata.
 - Unit-test serialization and invalid messages.
 
-## Phase 2 — Single realistic edge node
+## Phase 2 — Single realistic edge node — complete
 
 - Turn the prototype into one independently configured node process.
 - Generate realistic signals for the three measurements.

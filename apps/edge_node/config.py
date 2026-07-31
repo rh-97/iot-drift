@@ -1,0 +1,82 @@
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+
+FEATURE_NAMES = ("temperature_c", "vibration_rms", "humidity_pct")
+DETECTOR_NAMES = ("adwin", "page_hinkley", "kswin")
+SCENARIOS = ("none", "local", "global")
+DRIFT_SHAPES = ("step", "gradual", "exponential")
+DRIFT_DIRECTIONS = ("increase", "decrease")
+NODE_ID_PATTERN = re.compile(r"^node_[1-9][0-9]*$")
+EXPERIMENT_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
+
+
+@dataclass(frozen=True)
+class EdgeConfig:
+    """Configuration for exactly one independently deployed edge node."""
+
+    node_id: str = "node_1"
+    experiment_id: str = "demo-001"
+    expected_nodes: int = 4
+    sample_rate_hz: float = 10.0
+    duration_seconds: float = 0.0
+    detector_name: str = "adwin"
+    random_seed: int = 42
+    scenario: str = "none"
+    local_drift_node: str = "node_1"
+    drift_start_seconds: float = 60.0
+    drift_shape: str = "step"
+    drift_direction: str = "increase"
+    drift_features: tuple[str, ...] = FEATURE_NAMES
+
+    def __post_init__(self) -> None:
+        if not NODE_ID_PATTERN.fullmatch(self.node_id):
+            raise ValueError("node_id must look like 'node_1'")
+        if not NODE_ID_PATTERN.fullmatch(self.local_drift_node):
+            raise ValueError("local_drift_node must look like 'node_1'")
+        if not EXPERIMENT_ID_PATTERN.fullmatch(self.experiment_id):
+            raise ValueError(
+                "experiment_id must use letters, numbers, dots, dashes, or underscores"
+            )
+        if self.expected_nodes < 1:
+            raise ValueError("expected_nodes must be at least 1")
+        if self.node_number > self.expected_nodes:
+            raise ValueError("node_id cannot exceed expected_nodes")
+        local_node_number = int(self.local_drift_node.removeprefix("node_"))
+        if local_node_number > self.expected_nodes:
+            raise ValueError("local_drift_node cannot exceed expected_nodes")
+        if self.sample_rate_hz <= 0:
+            raise ValueError("sample_rate_hz must be positive")
+        if self.duration_seconds < 0:
+            raise ValueError("duration_seconds cannot be negative")
+        if self.detector_name not in DETECTOR_NAMES:
+            raise ValueError(f"detector_name must be one of {DETECTOR_NAMES}")
+        if self.scenario not in SCENARIOS:
+            raise ValueError(f"scenario must be one of {SCENARIOS}")
+        if self.drift_start_seconds < 0:
+            raise ValueError("drift_start_seconds cannot be negative")
+        if self.drift_shape not in DRIFT_SHAPES:
+            raise ValueError(f"drift_shape must be one of {DRIFT_SHAPES}")
+        if self.drift_direction not in DRIFT_DIRECTIONS:
+            raise ValueError(f"drift_direction must be one of {DRIFT_DIRECTIONS}")
+        if not self.drift_features:
+            raise ValueError("drift_features cannot be empty")
+        if len(set(self.drift_features)) != len(self.drift_features):
+            raise ValueError("drift_features cannot contain duplicates")
+        unknown_features = set(self.drift_features) - set(FEATURE_NAMES)
+        if unknown_features:
+            raise ValueError(f"unknown drift features: {sorted(unknown_features)}")
+
+    @property
+    def node_number(self) -> int:
+        return int(self.node_id.removeprefix("node_"))
+
+    @property
+    def drift_applies_to_node(self) -> bool:
+        if self.scenario == "global":
+            return True
+        if self.scenario == "local":
+            return self.node_id == self.local_drift_node
+        return False

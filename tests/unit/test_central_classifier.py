@@ -3,6 +3,7 @@ from datetime import datetime, timedelta, timezone
 
 from apps.central_processor.classifier import ConsensusClassifier, JoinedRecord
 from apps.central_processor.config import CentralConfig
+from tests.unit.test_event_contracts import validator_for
 
 
 START = datetime(2026, 7, 31, 12, 0, tzinfo=timezone.utc)
@@ -18,15 +19,23 @@ def window_records(drift_by_feature=None, node_count=4):
                 ("temperature_c", "vibration_rms", "humidity_pct")
             ):
                 baseline = 10.0 * (feature_number + 1) + node_number
+                drifted = node_id in drift_by_feature.get(feature, set())
+                drift_magnitude = {
+                    "temperature_c": 5.0,
+                    "vibration_rms": 0.5,
+                    "humidity_pct": 8.0,
+                }[feature]
                 records.append(
                     JoinedRecord(
                         node_id=node_id,
                         source_event_id=f"event-{sequence}-{node_id}",
                         sequence=sequence,
                         feature=feature,
-                        observed_value=baseline + sequence,
+                        observed_value=(
+                            baseline + sequence + (drift_magnitude if drifted else 0.0)
+                        ),
                         baseline_estimate=baseline,
-                        drift_detected=(node_id in drift_by_feature.get(feature, set())),
+                        drift_detected=drifted,
                     )
                 )
     return records
@@ -95,6 +104,19 @@ class ConsensusClassifierTests(unittest.TestCase):
         self.assertAlmostEqual(temperature["mean_shift"], 1.5)
         self.assertAlmostEqual(temperature["average_correlation"], 1.0)
         self.assertIsNotNone(temperature["cross_sectional_stddev"])
+        validator_for("central-detection.schema.json").validate(first)
+
+    def test_uncorroborated_edge_pulse_does_not_raise_network_alert(self):
+        records = window_records()
+        records[0] = JoinedRecord(
+            **{
+                **records[0].__dict__,
+                "drift_detected": True,
+                "observed_value": records[0].baseline_estimate + 0.5,
+            }
+        )
+        result = self.classify(records)
+        self.assertEqual(result["classification"], "normal")
 
 
 if __name__ == "__main__":

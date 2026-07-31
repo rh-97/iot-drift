@@ -70,9 +70,7 @@ class ConsensusClassifier:
         drift_nodes_by_feature: dict[str, set[str]] = {}
         for feature in FEATURES:
             feature_records = [record for record in prepared if record.feature == feature]
-            drift_nodes = {
-                record.node_id for record in feature_records if record.drift_detected
-            }
+            drift_nodes = self._corroborated_drift_nodes(feature, feature_records)
             drift_nodes_by_feature[feature] = drift_nodes
             metrics[feature] = self._feature_metrics(feature_records, drift_nodes)
 
@@ -111,10 +109,34 @@ class ConsensusClassifier:
                 "parameters": {
                     "global_node_ratio": self.config.global_node_ratio,
                     "minimum_node_ratio": self.config.minimum_node_ratio,
+                    "feature_shift_thresholds": self.config.shift_thresholds,
                 },
             },
             "feature_metrics": metrics,
         }
+
+    def _corroborated_drift_nodes(
+        self,
+        feature: str,
+        records: list[JoinedRecord],
+    ) -> set[str]:
+        by_node: dict[str, list[JoinedRecord]] = defaultdict(list)
+        for record in records:
+            by_node[record.node_id].append(record)
+
+        affected = set()
+        threshold = self.config.shift_thresholds[feature]
+        for node_id, node_records in by_node.items():
+            if not any(record.drift_detected for record in node_records):
+                continue
+            shifts = [
+                record.observed_value - record.baseline_estimate
+                for record in node_records
+                if record.baseline_estimate is not None
+            ]
+            if shifts and abs(statistics.fmean(shifts)) >= threshold:
+                affected.add(node_id)
+        return affected
 
     def _feature_metrics(
         self,

@@ -34,7 +34,15 @@ class ComposeConfigurationTests(unittest.TestCase):
 
         self.assertEqual(
             set(services),
-            {"kafka", "kafka-init", "edge-1", "edge-2", "edge-3", "edge-4"},
+            {
+                "kafka",
+                "kafka-init",
+                "central-processor",
+                "edge-1",
+                "edge-2",
+                "edge-3",
+                "edge-4",
+            },
         )
         self.assertEqual(
             {service["environment"]["NODE_ID"] for service in edge_services.values()},
@@ -69,6 +77,10 @@ class ComposeConfigurationTests(unittest.TestCase):
                     service["depends_on"]["kafka-init"]["condition"],
                     "service_completed_successfully",
                 )
+                self.assertEqual(
+                    service["depends_on"]["central-processor"]["condition"],
+                    "service_healthy",
+                )
 
     def test_kafka_is_persistent_named_and_topics_are_explicit(self) -> None:
         services = compose_config()["services"]
@@ -92,6 +104,31 @@ class ComposeConfigurationTests(unittest.TestCase):
             "KAFKA_DLQ_TOPIC",
         ):
             self.assertIn(topic, topic_command)
+
+    def test_central_processor_is_named_persistent_and_health_checked(self) -> None:
+        config = compose_config()
+        central = config["services"]["central-processor"]
+
+        self.assertEqual(central["container_name"], "iot-central-processor")
+        self.assertEqual(central["image"], "iot-drift-central:local")
+        self.assertTrue(central["read_only"])
+        self.assertIn("healthcheck", central)
+        self.assertIn(
+            "CENTRAL_HEALTH_FILE", " ".join(central["healthcheck"]["test"])
+        )
+        self.assertEqual(
+            central["depends_on"]["kafka-init"]["condition"],
+            "service_completed_successfully",
+        )
+        self.assertEqual(
+            central["environment"]["KAFKA_BOOTSTRAP_SERVERS"], "kafka:19092"
+        )
+        self.assertTrue(
+            any(
+                volume["source"] == "central-checkpoints"
+                for volume in central["volumes"]
+            )
+        )
 
     def test_optional_profile_adds_a_consistent_fifth_node(self) -> None:
         environment = os.environ.copy()

@@ -12,11 +12,15 @@ class CentralConfig:
     central_drift_topic: str = "drift.central"
     dlq_topic: str = "pipeline.dlq"
     checkpoint_root: str = "/tmp/iot-drift-central-checkpoints"
+    health_file: str = "/tmp/central-processor-health"
     expected_nodes: int = 4
     window_seconds: int = 10
     watermark_seconds: int = 10
     minimum_node_ratio: float = 0.75
     global_node_ratio: float = 0.75
+    temperature_shift_threshold: float = 2.5
+    vibration_shift_threshold: float = 0.25
+    humidity_shift_threshold: float = 4.0
 
     @classmethod
     def from_environment(cls) -> "CentralConfig":
@@ -29,11 +33,23 @@ class CentralConfig:
             checkpoint_root=os.getenv(
                 "CENTRAL_CHECKPOINT_ROOT", "/tmp/iot-drift-central-checkpoints"
             ),
+            health_file=os.getenv(
+                "CENTRAL_HEALTH_FILE", "/tmp/central-processor-health"
+            ),
             expected_nodes=int(os.getenv("EXPECTED_NODES", "4")),
             window_seconds=int(os.getenv("CENTRAL_WINDOW_SECONDS", "10")),
             watermark_seconds=int(os.getenv("CENTRAL_WATERMARK_SECONDS", "10")),
             minimum_node_ratio=float(os.getenv("CENTRAL_MINIMUM_NODE_RATIO", "0.75")),
             global_node_ratio=float(os.getenv("CENTRAL_GLOBAL_NODE_RATIO", "0.75")),
+            temperature_shift_threshold=float(
+                os.getenv("CENTRAL_TEMPERATURE_SHIFT_THRESHOLD", "2.5")
+            ),
+            vibration_shift_threshold=float(
+                os.getenv("CENTRAL_VIBRATION_SHIFT_THRESHOLD", "0.25")
+            ),
+            humidity_shift_threshold=float(
+                os.getenv("CENTRAL_HUMIDITY_SHIFT_THRESHOLD", "4.0")
+            ),
         )
         config.validate()
         return config
@@ -49,3 +65,13 @@ class CentralConfig:
         ):
             if not 0 < value <= 1:
                 raise ValueError(f"{name} must be greater than 0 and at most 1")
+        if any(value <= 0 for value in self.shift_thresholds.values()):
+            raise ValueError("central feature shift thresholds must be positive")
+
+    @property
+    def shift_thresholds(self) -> dict[str, float]:
+        return {
+            "temperature_c": self.temperature_shift_threshold,
+            "vibration_rms": self.vibration_shift_threshold,
+            "humidity_pct": self.humidity_shift_threshold,
+        }

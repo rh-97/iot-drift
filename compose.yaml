@@ -19,6 +19,24 @@ x-edge-environment: &edge-environment
   KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
   KAFKA_GROUND_TRUTH_TOPIC: ${KAFKA_GROUND_TRUTH_TOPIC:-experiment.ground_truth}
 
+x-central-environment: &central-environment
+  EXPECTED_NODES: ${EXPECTED_NODES:-4}
+  KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+  KAFKA_TELEMETRY_TOPIC: ${KAFKA_TELEMETRY_TOPIC:-sensor.telemetry}
+  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
+  KAFKA_CENTRAL_DRIFT_TOPIC: ${KAFKA_CENTRAL_DRIFT_TOPIC:-drift.central}
+  KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC:-pipeline.dlq}
+  CENTRAL_CHECKPOINT_ROOT: /opt/iot-drift/checkpoints
+  CENTRAL_HEALTH_FILE: /tmp/central-processor-health
+  CENTRAL_WINDOW_SECONDS: ${CENTRAL_WINDOW_SECONDS:-10}
+  CENTRAL_WATERMARK_SECONDS: ${CENTRAL_WATERMARK_SECONDS:-10}
+  CENTRAL_MINIMUM_NODE_RATIO: ${CENTRAL_MINIMUM_NODE_RATIO:-0.75}
+  CENTRAL_GLOBAL_NODE_RATIO: ${CENTRAL_GLOBAL_NODE_RATIO:-0.75}
+  CENTRAL_TEMPERATURE_SHIFT_THRESHOLD: ${CENTRAL_TEMPERATURE_SHIFT_THRESHOLD:-2.5}
+  CENTRAL_VIBRATION_SHIFT_THRESHOLD: ${CENTRAL_VIBRATION_SHIFT_THRESHOLD:-0.25}
+  CENTRAL_HUMIDITY_SHIFT_THRESHOLD: ${CENTRAL_HUMIDITY_SHIFT_THRESHOLD:-4.0}
+  SPARK_LOCAL_DIRS: /tmp/spark
+
 x-edge-service: &edge-service
   image: iot-drift-edge:local
   build:
@@ -51,6 +69,8 @@ x-edge-service: &edge-service
   depends_on:
     kafka-init:
       condition: service_completed_successfully
+    central-processor:
+      condition: service_healthy
 
 services:
   kafka:
@@ -121,6 +141,44 @@ services:
     networks:
       - pipeline
 
+  central-processor:
+    image: iot-drift-central:local
+    build:
+      context: .
+      dockerfile: apps/central_processor/Dockerfile
+    container_name: iot-central-processor
+    init: true
+    restart: unless-stopped
+    read_only: true
+    environment:
+      <<: *central-environment
+    volumes:
+      - central-checkpoints:/opt/iot-drift/checkpoints
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import os,time; path=os.environ['CENTRAL_HEALTH_FILE']; assert time.time()-os.path.getmtime(path)<30
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "2"
+    networks:
+      - pipeline
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+
   edge-1:
     <<: *edge-service
     container_name: iot-edge-node-1
@@ -170,3 +228,5 @@ networks:
 volumes:
   kafka-data:
     name: iot-kafka-data
+  central-checkpoints:
+    name: iot-central-checkpoints

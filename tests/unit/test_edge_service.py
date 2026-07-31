@@ -138,3 +138,37 @@ class EdgeNodeServiceTests(unittest.TestCase):
             sum(r["topic"] == GROUND_TRUTH_TOPIC for r in other_node_output.records),
             0,
         )
+
+    def test_mixed_ground_truth_names_the_minority_cohort_once(self) -> None:
+        timestamp = datetime(2026, 7, 31, tzinfo=timezone.utc)
+        coordinator_output = MemoryPublisher()
+        other_node_output = MemoryPublisher()
+        coordinator = EdgeNodeService(
+            EdgeConfig(node_id="node_1", scenario="mixed", drift_start_seconds=0),
+            coordinator_output,
+        )
+        other_node = EdgeNodeService(
+            EdgeConfig(node_id="node_2", scenario="mixed", drift_start_seconds=0),
+            other_node_output,
+        )
+
+        coordinator.process_sample(0, timestamp)
+        other_node.process_sample(0, timestamp)
+
+        truth = next(
+            record["value"]
+            for record in coordinator_output.records
+            if record["topic"] == GROUND_TRUTH_TOPIC
+        )
+        self.assertEqual(truth["scope"], "mixed")
+        self.assertEqual(truth["affected_nodes"], ["node_1", "node_2"])
+        self.assertFalse(
+            any(r["topic"] == GROUND_TRUTH_TOPIC for r in other_node_output.records)
+        )
+        validate_record(
+            next(
+                record
+                for record in coordinator_output.records
+                if record["topic"] == GROUND_TRUTH_TOPIC
+            )
+        )

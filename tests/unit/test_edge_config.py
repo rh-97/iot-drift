@@ -16,6 +16,22 @@ class EdgeConfigTests(unittest.TestCase):
             EdgeConfig(node_id="node_4", scenario="global").drift_applies_to_node
         )
 
+    def test_mixed_scenario_applies_to_a_minority_cohort(self) -> None:
+        configs = [
+            EdgeConfig(node_id=f"node_{number}", scenario="mixed")
+            for number in range(1, 5)
+        ]
+
+        self.assertEqual(
+            [config.node_id for config in configs if config.drift_applies_to_node],
+            ["node_1", "node_2"],
+        )
+        self.assertEqual(configs[0].affected_node_ids, ("node_1", "node_2"))
+
+    def test_mixed_scenario_needs_multiple_nodes(self) -> None:
+        with self.assertRaises(ValueError):
+            EdgeConfig(expected_nodes=1, scenario="mixed")
+
     def test_unknown_feature_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             EdgeConfig(drift_features=("pressure_kpa",))

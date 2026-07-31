@@ -112,22 +112,15 @@ class EdgeNodeService:
             return False
         if elapsed_seconds < self.config.drift_start_seconds:
             return False
-        # A global scenario affects every node, but only node_1 declares the shared
-        # evaluation event. This avoids four duplicate truth records in Compose.
-        return self.config.scenario != "global" or self.config.node_id == "node_1"
+        # Shared scenarios affect several nodes, but only node_1 declares their one
+        # evaluation event. This avoids duplicate truth records in Compose.
+        return self.config.scenario not in ("global", "mixed") or self.config.node_id == "node_1"
 
     def _publish_ground_truth(self, event_time: datetime) -> None:
-        if self.config.scenario == "global":
-            affected_nodes = [
-                f"node_{number}" for number in range(1, self.config.expected_nodes + 1)
-            ]
-        else:
-            affected_nodes = [self.config.local_drift_node]
-
         event = ground_truth_event(
             self.config,
             event_time,
-            affected_nodes,
+            list(self.config.affected_node_ids),
             self.signals.target_drift_magnitudes(),
         )
         self.publisher.publish(

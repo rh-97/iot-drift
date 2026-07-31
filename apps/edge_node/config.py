@@ -7,7 +7,7 @@ from pathlib import Path
 
 FEATURE_NAMES = ("temperature_c", "vibration_rms", "humidity_pct")
 DETECTOR_NAMES = ("adwin", "page_hinkley", "kswin")
-SCENARIOS = ("none", "local", "global")
+SCENARIOS = ("none", "local", "global", "mixed")
 DRIFT_SHAPES = ("step", "gradual", "exponential")
 DRIFT_DIRECTIONS = ("increase", "decrease")
 NODE_ID_PATTERN = re.compile(r"^node_[1-9][0-9]*$")
@@ -57,6 +57,8 @@ class EdgeConfig:
             raise ValueError(f"detector_name must be one of {DETECTOR_NAMES}")
         if self.scenario not in SCENARIOS:
             raise ValueError(f"scenario must be one of {SCENARIOS}")
+        if self.scenario == "mixed" and self.expected_nodes < 2:
+            raise ValueError("mixed scenario requires at least two nodes")
         if self.drift_start_seconds < 0:
             raise ValueError("drift_start_seconds cannot be negative")
         if self.drift_shape not in DRIFT_SHAPES:
@@ -81,6 +83,25 @@ class EdgeConfig:
     def drift_applies_to_node(self) -> bool:
         if self.scenario == "global":
             return True
+        if self.scenario == "mixed":
+            return self.node_number <= self.mixed_drift_node_count
         if self.scenario == "local":
             return self.node_id == self.local_drift_node
         return False
+
+    @property
+    def mixed_drift_node_count(self) -> int:
+        """A minority cohort that cannot be mistaken for network-wide drift."""
+        return max(2, (self.expected_nodes - 1) // 2)
+
+    @property
+    def affected_node_ids(self) -> tuple[str, ...]:
+        if self.scenario == "global":
+            count = self.expected_nodes
+        elif self.scenario == "mixed":
+            count = self.mixed_drift_node_count
+        elif self.scenario == "local":
+            return (self.local_drift_node,)
+        else:
+            return ()
+        return tuple(f"node_{number}" for number in range(1, count + 1))

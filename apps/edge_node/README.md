@@ -37,6 +37,7 @@ equipment or locations instead of emitting identical data.
 - `none`: no injected drift
 - `local`: drift applies only to `--local-drift-node`
 - `global`: drift applies to every configured node
+- `mixed`: drift applies to a minority cohort (`node_1` and `node_2` with four nodes)
 
 Drift can be a `step`, `gradual`, or `exponential` increase or decrease and can target
 any subset of the three features. Ground truth is sent to its own logical topic and is

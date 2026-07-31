@@ -2,8 +2,8 @@
 
 This application represents exactly one IoT device. It generates temperature,
 vibration, and humidity readings, maintains one River drift detector per feature, and
-emits contract-compliant topic envelopes as JSON Lines. Kafka will replace only the
-publisher in Phase 4.
+publishes contract-compliant records to Kafka. A JSON Lines publisher remains
+available for short local inspection and unit tests.
 
 From the repository root with the `iot-drift` Conda environment active:
 
@@ -18,8 +18,8 @@ python -m apps.edge_node \
 ```
 
 The normal default duration is `0`, meaning run until stopped. The local inspection
-file contains envelopes with `topic`, `key`, and `value`, matching the interface the
-Kafka publisher will implement.
+file contains envelopes with `topic`, `key`, and `value`, matching the Kafka publisher
+boundary.
 
 ## What happens for each sample
 
@@ -56,4 +56,6 @@ until the realistic transport and central pipeline are working.
 The image runs as an unprivileged user on a read-only filesystem. Compose gives it a
 small writable `/tmp` area containing a liveness file. The file is updated only after
 a complete telemetry-and-detection sample, so container health represents continuing
-work rather than merely a running Python process.
+work rather than merely a running Python process. In Compose, the node uses Kafka with
+idempotent production, full acknowledgements, bounded delivery time, and node-ID keys.
+It retries temporary local queue pressure and reconnects when the broker restarts.

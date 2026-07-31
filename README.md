@@ -8,9 +8,10 @@ the results to a provisioned Grafana dashboard.
 
 ## Current status
 
-Phases 0 through 3 are complete: the repository foundation, event contracts, edge-node
-application, and four-node Compose topology are in place. Phase 4 will replace the
-temporary JSON Lines output with Kafka topics while preserving the edge logic.
+Phases 0 through 4 are complete: the repository foundation, event contracts, edge-node
+application, four-node Compose topology, and persistent Kafka backbone are in place.
+Phase 5 will add the central processor that combines telemetry with the local drift
+decisions already published by every edge node.
 
 ## The three sensor features
 
@@ -60,7 +61,14 @@ docker compose up --detach --build
 docker compose ps
 ```
 
-Follow one node’s output:
+The running containers have explicit, recognizable names:
+
+- `iot-kafka-broker`
+- `iot-kafka-topic-init`
+- `iot-edge-node-1` through `iot-edge-node-4`
+- `iot-edge-node-5` when the optional profile is enabled
+
+Follow one node’s lifecycle output:
 
 ```bash
 docker compose logs --follow edge-1
@@ -84,8 +92,14 @@ Stop the topology:
 docker compose down
 ```
 
-Until Kafka is added, each container writes topic-shaped JSON records to its Docker
-logs. Log rotation is enabled to keep this temporary output bounded.
+Kafka is available to host tools at `localhost:9092`. Containers use the internal
+`kafka:19092` listener. The broker stores its log in the named `iot-kafka-data` volume,
+so a normal `docker compose down` does not delete streamed data.
+
+Five topics are created automatically: `sensor.telemetry`, `drift.edge`,
+`drift.central`, `experiment.ground_truth`, and `pipeline.dlq`. Telemetry and edge
+detections are keyed by node ID so each node's records retain their Kafka partition
+ordering.
 
 ## Working agreement
 

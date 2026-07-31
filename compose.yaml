@@ -6,6 +6,7 @@ x-edge-environment: &edge-environment
   EDGE_SAMPLE_RATE_HZ: ${EDGE_SAMPLE_RATE_HZ:-10}
   EDGE_DURATION_SECONDS: ${EDGE_DURATION_SECONDS:-0}
   EDGE_MODEL: ${EDGE_MODEL:-adwin}
+  EDGE_PUBLISHER: kafka
   SCENARIO: ${SCENARIO:-none}
   LOCAL_DRIFT_NODE: ${LOCAL_DRIFT_NODE:-node_1}
   DRIFT_START_SECONDS: ${DRIFT_START_SECONDS:-60}
@@ -13,6 +14,10 @@ x-edge-environment: &edge-environment
   DRIFT_DIRECTION: ${DRIFT_DIRECTION:-increase}
   DRIFT_FEATURES: ${DRIFT_FEATURES:-temperature_c,vibration_rms,humidity_pct}
   EDGE_HEALTH_FILE: /tmp/edge-node-health
+  KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+  KAFKA_TELEMETRY_TOPIC: ${KAFKA_TELEMETRY_TOPIC:-sensor.telemetry}
+  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
+  KAFKA_GROUND_TRUTH_TOPIC: ${KAFKA_GROUND_TRUTH_TOPIC:-experiment.ground_truth}
 
 x-edge-service: &edge-service
   image: iot-drift-edge:local
@@ -43,10 +48,82 @@ x-edge-service: &edge-service
       max-file: "2"
   networks:
     - pipeline
+  depends_on:
+    kafka-init:
+      condition: service_completed_successfully
 
 services:
+  kafka:
+    image: apache/kafka:4.3.1
+    container_name: iot-kafka-broker
+    restart: unless-stopped
+    ports:
+      - "9092:9092"
+    environment:
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: CONTROLLER://:9093,INTERNAL://:19092,EXTERNAL://:9092
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:19092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    healthcheck:
+      test:
+        - CMD
+        - /opt/kafka/bin/kafka-topics.sh
+        - --bootstrap-server
+        - localhost:19092
+        - --list
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "2"
+    networks:
+      - pipeline
+
+  kafka-init:
+    image: apache/kafka:4.3.1
+    container_name: iot-kafka-topic-init
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -e
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists --topic "$${KAFKA_TELEMETRY_TOPIC}" --partitions "$${KAFKA_NODE_PARTITIONS}" --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists --topic "$${KAFKA_EDGE_DRIFT_TOPIC}" --partitions "$${KAFKA_NODE_PARTITIONS}" --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists --topic "$${KAFKA_CENTRAL_DRIFT_TOPIC}" --partitions 1 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists --topic "$${KAFKA_GROUND_TRUTH_TOPIC}" --partitions 1 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists --topic "$${KAFKA_DLQ_TOPIC}" --partitions 1 --replication-factor 1
+    environment:
+      KAFKA_NODE_PARTITIONS: ${KAFKA_NODE_PARTITIONS:-4}
+      KAFKA_TELEMETRY_TOPIC: ${KAFKA_TELEMETRY_TOPIC:-sensor.telemetry}
+      KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
+      KAFKA_CENTRAL_DRIFT_TOPIC: ${KAFKA_CENTRAL_DRIFT_TOPIC:-drift.central}
+      KAFKA_GROUND_TRUTH_TOPIC: ${KAFKA_GROUND_TRUTH_TOPIC:-experiment.ground_truth}
+      KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC:-pipeline.dlq}
+    networks:
+      - pipeline
+
   edge-1:
     <<: *edge-service
+    container_name: iot-edge-node-1
     environment:
       <<: *edge-environment
       NODE_ID: node_1
@@ -54,6 +131,7 @@ services:
 
   edge-2:
     <<: *edge-service
+    container_name: iot-edge-node-2
     environment:
       <<: *edge-environment
       NODE_ID: node_2
@@ -61,6 +139,7 @@ services:
 
   edge-3:
     <<: *edge-service
+    container_name: iot-edge-node-3
     environment:
       <<: *edge-environment
       NODE_ID: node_3
@@ -68,6 +147,7 @@ services:
 
   edge-4:
     <<: *edge-service
+    container_name: iot-edge-node-4
     environment:
       <<: *edge-environment
       NODE_ID: node_4
@@ -75,6 +155,7 @@ services:
 
   edge-5:
     <<: *edge-service
+    container_name: iot-edge-node-5
     profiles: [five-nodes]
     environment:
       <<: *edge-environment
@@ -84,4 +165,8 @@ services:
 
 networks:
   pipeline:
-    name: iot-drift-pipeline
+    name: iot-drift-network
+
+volumes:
+  kafka-data:
+    name: iot-kafka-data

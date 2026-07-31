@@ -31,11 +31,11 @@ approval before the next phase starts.
 - Add an optional fifth service through a Compose profile.
 - Prove that one node can restart without stopping the others.
 
-## Phase 4 — Kafka backbone
+## Phase 4 — Kafka backbone — complete
 
 - Add container-safe Kafka listeners, health checks, durable data, and topic creation.
 - Publish keyed telemetry and edge detections reliably.
-- Route invalid events to a dead-letter topic.
+- Create the dead-letter topic; route malformed input from central ingestion in Phase 5.
 
 ## Phase 5 — Central drift processor
 

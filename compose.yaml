@@ -26,7 +26,7 @@ x-central-environment: &central-environment
   KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
   KAFKA_CENTRAL_DRIFT_TOPIC: ${KAFKA_CENTRAL_DRIFT_TOPIC:-drift.central}
   KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC:-pipeline.dlq}
-  CENTRAL_CHECKPOINT_ROOT: /opt/iot-drift/checkpoints
+  CENTRAL_CHECKPOINT_ROOT: ${CENTRAL_CHECKPOINT_ROOT:-/opt/iot-drift/checkpoints}
   CENTRAL_HEALTH_FILE: /tmp/central-processor-health
   CENTRAL_WINDOW_SECONDS: ${CENTRAL_WINDOW_SECONDS:-10}
   CENTRAL_WATERMARK_SECONDS: ${CENTRAL_WATERMARK_SECONDS:-10}
@@ -117,8 +117,8 @@ services:
         - localhost:19092
         - --list
       interval: 5s
-      timeout: 5s
-      retries: 12
+      timeout: 15s
+      retries: 8
       start_period: 20s
     logging:
       driver: json-file

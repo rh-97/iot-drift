@@ -1,0 +1,12 @@
+{
+  "sample_rate_hz": 5,
+  "drift_start_seconds": 15,
+  "scenario_timeout_seconds": 150,
+  "classification_scenarios": [
+    {"name": "no_drift", "scenario": "none", "expected": "normal"},
+    {"name": "local_drift", "scenario": "local", "expected": "local_drift"},
+    {"name": "global_drift", "scenario": "global", "expected": "global_drift"},
+    {"name": "mixed_drift", "scenario": "mixed", "expected": "mixed_drift"}
+  ],
+  "fault_scenarios": ["dropout", "malformed", "late_data", "kafka_restart"]
+}

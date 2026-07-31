@@ -8,9 +8,10 @@ the results to a provisioned Grafana dashboard.
 
 ## Current status
 
-Phase 0 is complete: the repository has been cleaned and its target structure is in
-place. The realistic pipeline is intentionally not runnable yet. Each implementation
-phase will be completed, tested, committed, and approved before the next begins.
+Phases 0 and 1 are complete: the repository foundation and versioned event contracts
+are in place. The realistic pipeline is intentionally not runnable yet; Phase 2 will
+build the first active edge-node application. Each phase is completed, tested,
+committed, and approved before the next begins.
 
 ## The three sensor features
 
@@ -30,6 +31,7 @@ first working pipeline will use ADWIN by default and run one detector per featur
 .
 ├── apps/                    Active edge and central applications
 ├── config/                  Human-readable node and scenario configuration
+├── contracts/               Versioned Kafka event schemas and examples
 ├── docs/                    Architecture and phased implementation notes
 ├── infrastructure/          Docker, Kafka, database, and Grafana configuration
 ├── legacy/                  Preserved prototypes; not part of the new runtime
@@ -38,6 +40,17 @@ first working pipeline will use ADWIN by default and run one detector per featur
 
 Start with [docs/architecture.md](docs/architecture.md), then follow
 [docs/implementation-plan.md](docs/implementation-plan.md).
+
+## Host-side contract tests
+
+Runtime packages will be installed in Docker images. The small host-side contract test
+suite uses the requested Conda environment:
+
+```bash
+conda env update --file environment.yml
+conda activate iot-drift
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
 
 ## Working agreement
 

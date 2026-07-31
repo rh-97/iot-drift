@@ -3,14 +3,14 @@
 Every phase ends with verification, meaningful commits, a short handoff, and explicit
 approval before the next phase starts.
 
-## Phase 0 — Repository foundation
+## Phase 0 — Repository foundation — complete
 
 - Create the implementation branch.
 - Remove generated and obsolete root-level material.
 - Preserve useful prototypes under `legacy/`.
 - Document architecture, configuration boundaries, and repository layout.
 
-## Phase 1 — Event contracts
+## Phase 1 — Event contracts — complete
 
 - Define versioned telemetry, edge-detection, central-detection, and dead-letter events.
 - Require temperature, vibration, and humidity measurements.

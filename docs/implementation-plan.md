@@ -44,7 +44,7 @@ approval before the next phase starts.
 - Classify normal, local, global, mixed, and insufficient-data states.
 - Publish central decisions continuously.
 
-## Phase 6 — Queryable storage
+## Phase 6 — Queryable storage — complete
 
 - Add PostgreSQL/TimescaleDB.
 - Persist telemetry summaries, edge detections, central decisions, and experiment data.

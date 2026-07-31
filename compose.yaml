@@ -37,6 +37,18 @@ x-central-environment: &central-environment
   CENTRAL_HUMIDITY_SHIFT_THRESHOLD: ${CENTRAL_HUMIDITY_SHIFT_THRESHOLD:-4.0}
   SPARK_LOCAL_DIRS: /tmp/spark
 
+x-storage-environment: &storage-environment
+  KAFKA_BOOTSTRAP_SERVERS: kafka:19092
+  KAFKA_TELEMETRY_TOPIC: ${KAFKA_TELEMETRY_TOPIC:-sensor.telemetry}
+  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
+  KAFKA_CENTRAL_DRIFT_TOPIC: ${KAFKA_CENTRAL_DRIFT_TOPIC:-drift.central}
+  KAFKA_GROUND_TRUTH_TOPIC: ${KAFKA_GROUND_TRUTH_TOPIC:-experiment.ground_truth}
+  KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC:-pipeline.dlq}
+  DATABASE_URL: postgresql://${POSTGRES_USER:-iot_drift}:${POSTGRES_PASSWORD:-change-me}@timescaledb:5432/${POSTGRES_DB:-iot_drift}
+  STORAGE_CONSUMER_GROUP: ${STORAGE_CONSUMER_GROUP:-iot-storage-writer-v1}
+  STORAGE_BATCH_SIZE: ${STORAGE_BATCH_SIZE:-500}
+  STORAGE_HEALTH_FILE: /tmp/storage-writer-health
+
 x-edge-service: &edge-service
   image: iot-drift-edge:local
   build:
@@ -179,6 +191,73 @@ services:
       kafka-init:
         condition: service_completed_successfully
 
+  timescaledb:
+    image: timescale/timescaledb:2.28.3-pg17
+    container_name: iot-timescaledb
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-iot_drift}
+      POSTGRES_USER: ${POSTGRES_USER:-iot_drift}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - timescaledb-data:/var/lib/postgresql/data
+      - ./infrastructure/timescaledb/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 20m
+        max-file: "2"
+    networks:
+      - pipeline
+
+  storage-writer:
+    image: iot-drift-storage:local
+    build:
+      context: .
+      dockerfile: apps/storage_writer/Dockerfile
+    container_name: iot-storage-writer
+    init: true
+    restart: unless-stopped
+    read_only: true
+    environment:
+      <<: *storage-environment
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import os,time; path=os.environ['STORAGE_HEALTH_FILE']; assert time.time()-os.path.getmtime(path)<10
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "2"
+    networks:
+      - pipeline
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+      timescaledb:
+        condition: service_healthy
+
   edge-1:
     <<: *edge-service
     container_name: iot-edge-node-1
@@ -230,3 +309,5 @@ volumes:
     name: iot-kafka-data
   central-checkpoints:
     name: iot-central-checkpoints
+  timescaledb-data:
+    name: iot-timescaledb-data

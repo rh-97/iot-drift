@@ -11,6 +11,8 @@ through the `five-nodes` profile.
 | Kafka broker | `iot-kafka-broker` |
 | One-shot topic initializer | `iot-kafka-topic-init` |
 | Spark central processor | `iot-central-processor` |
+| TimescaleDB serving store | `iot-timescaledb` |
+| Kafka-to-database writer | `iot-storage-writer` |
 | Edge publishers | `iot-edge-node-1` through `iot-edge-node-5` |
 
 Kafka uses `localhost:9092` from the host and `kafka:19092` inside Compose. Its named
@@ -26,11 +28,21 @@ Kafka uses `localhost:9092` from the host and `kafka:19092` inside Compose. Its 
 | `experiment.ground_truth` | 1 | Edge scenario injector |
 | `pipeline.dlq` | 1 | Central validation |
 
-Later phases will add:
+## Queryable storage
 
-- PostgreSQL/TimescaleDB schema and initialization
+TimescaleDB listens only on `127.0.0.1:5432`. Its `iot-timescaledb-data` volume survives
+ordinary container replacement. The schema in `timescaledb/001_schema.sql` creates
+hypertables for high-rate telemetry and local detections, regular tables for central
+decisions, ground truth, and dead letters, dashboard-oriented views, and 30-day retention
+policies for the high-rate tables.
+
+The independent `iot-storage-writer` consumer commits Kafka offsets only after its
+database transaction succeeds. Every table has conflict-safe event keys, making Kafka
+replay safe.
+
+The remaining infrastructure phase will add:
+
 - Grafana data-source and dashboard provisioning
-- Prometheus and exporter configuration
 
 Shared service configuration uses YAML anchors to keep the file readable while each
 node retains an explicit service name, node ID, and random seed.

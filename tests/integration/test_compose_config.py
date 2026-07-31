@@ -38,6 +38,8 @@ class ComposeConfigurationTests(unittest.TestCase):
                 "kafka",
                 "kafka-init",
                 "central-processor",
+                "timescaledb",
+                "storage-writer",
                 "edge-1",
                 "edge-2",
                 "edge-3",
@@ -128,6 +130,27 @@ class ComposeConfigurationTests(unittest.TestCase):
                 volume["source"] == "central-checkpoints"
                 for volume in central["volumes"]
             )
+        )
+
+    def test_storage_services_are_named_persistent_and_ordered(self) -> None:
+        config = compose_config()
+        database = config["services"]["timescaledb"]
+        writer = config["services"]["storage-writer"]
+
+        self.assertEqual(database["container_name"], "iot-timescaledb")
+        self.assertEqual(database["image"], "timescale/timescaledb:2.28.3-pg17")
+        self.assertIn("healthcheck", database)
+        self.assertTrue(
+            any(volume["source"] == "timescaledb-data" for volume in database["volumes"])
+        )
+        self.assertEqual(writer["container_name"], "iot-storage-writer")
+        self.assertTrue(writer["read_only"])
+        self.assertEqual(
+            writer["depends_on"]["timescaledb"]["condition"], "service_healthy"
+        )
+        self.assertEqual(
+            writer["depends_on"]["kafka-init"]["condition"],
+            "service_completed_successfully",
         )
 
     def test_optional_profile_adds_a_consistent_fifth_node(self) -> None:

@@ -8,10 +8,11 @@ the results to a provisioned Grafana dashboard.
 
 ## Current status
 
-Phases 0 through 5 are complete: the repository foundation, event contracts, edge-node
-application, four-node Compose topology, persistent Kafka backbone, and Spark central
-processor are in place. The central service combines telemetry with the local drift
-decisions already published by every edge node.
+Phases 0 through 6 are complete: the repository foundation, event contracts, edge-node
+application, four-node Compose topology, persistent Kafka backbone, Spark central
+processor, and queryable TimescaleDB storage are in place. The central service combines
+telemetry with the local drift decisions already published by every edge node, while a
+separate storage consumer materializes all five event types for dashboards and analysis.
 
 ## The three sensor features
 
@@ -66,6 +67,8 @@ The running containers have explicit, recognizable names:
 - `iot-kafka-broker`
 - `iot-kafka-topic-init`
 - `iot-central-processor`
+- `iot-timescaledb`
+- `iot-storage-writer`
 - `iot-edge-node-1` through `iot-edge-node-4`
 - `iot-edge-node-5` when the optional profile is enabled
 
@@ -106,6 +109,12 @@ Central decisions appear on `drift.central` after the event-time window and wate
 close. Invalid telemetry or edge-detection messages are preserved on `pipeline.dlq`.
 See [apps/central_processor/README.md](apps/central_processor/README.md) for how the
 interpretable classifier combines local votes with central statistics.
+
+TimescaleDB is available to host tools at `localhost:5432`. The default development
+database, user, and password are all documented in `.env.example`; override the password
+before deploying beyond a local machine. See
+[apps/storage_writer/README.md](apps/storage_writer/README.md) for the persisted tables
+and useful inspection queries.
 
 ## Working agreement
 

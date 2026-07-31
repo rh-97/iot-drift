@@ -8,12 +8,13 @@ the results to a provisioned Grafana dashboard.
 
 ## Current status
 
-Phases 0 through 7 are complete: the repository foundation, event contracts, edge-node
+Phases 0 through 8 are complete: the repository foundation, event contracts, edge-node
 application, four-node Compose topology, persistent Kafka backbone, Spark central
 processor, and queryable TimescaleDB storage are in place. The central service combines
 telemetry with the local drift decisions already published by every edge node, while a
 separate storage consumer materializes all five event types for a provisioned Grafana
-dashboard and later analysis.
+dashboard and later analysis. A repeatable reliability runner now covers the four
+classification modes, dropout, malformed and late records, and Kafka restart recovery.
 
 ## The three sensor features
 
@@ -123,6 +124,20 @@ Open the live dashboard at
 It is anonymously viewable on the local machine; administrative credentials come from
 `.env`. The repository provisions the data source, experiment and node filters, three
 feature plots, local alerts, central classification, ground truth, and rejected events.
+
+## Validate the complete pipeline
+
+Run the container-backed reliability suite from the requested Conda environment:
+
+```bash
+conda activate iot-drift
+python scripts/validate_pipeline.py --build
+```
+
+Generated JSON reports go to ignored `results/reliability/`. The runner preserves named
+volumes and leaves the core services running, but stops edge traffic when it finishes.
+See [docs/reliability-baseline.md](docs/reliability-baseline.md) for the measured baseline
+and [tests/e2e/README.md](tests/e2e/README.md) for focused reruns.
 
 ## Working agreement
 

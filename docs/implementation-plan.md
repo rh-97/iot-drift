@@ -56,7 +56,7 @@ approval before the next phase starts.
 - Show multivariate telemetry, local detections, central classifications, and health.
 - Add drift ground-truth annotations for evaluation views.
 
-## Phase 8 — Reliability validation
+## Phase 8 — Reliability validation — complete
 
 - Automate no-drift, local, global, mixed, late-data, dropout, and restart cases.
 - Measure accuracy, delay, throughput, lag, resource use, and recovery.

@@ -258,6 +258,46 @@ services:
       timescaledb:
         condition: service_healthy
 
+  grafana:
+    image: grafana/grafana:13.1.0
+    container_name: iot-grafana-dashboard
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-change-me}
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      POSTGRES_DB: ${POSTGRES_DB:-iot_drift}
+      POSTGRES_USER: ${POSTGRES_USER:-iot_drift}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./infrastructure/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./infrastructure/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./infrastructure/grafana/dashboards:/var/lib/grafana/dashboards:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -q -O - http://localhost:3000/api/health | grep -q '\"database\": \"ok\"'"
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "2"
+    networks:
+      - pipeline
+    depends_on:
+      timescaledb:
+        condition: service_healthy
+
   edge-1:
     <<: *edge-service
     container_name: iot-edge-node-1
@@ -311,3 +351,5 @@ volumes:
     name: iot-central-checkpoints
   timescaledb-data:
     name: iot-timescaledb-data
+  grafana-data:
+    name: iot-grafana-data

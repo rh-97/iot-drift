@@ -40,6 +40,7 @@ class ComposeConfigurationTests(unittest.TestCase):
                 "central-processor",
                 "timescaledb",
                 "storage-writer",
+                "grafana",
                 "edge-1",
                 "edge-2",
                 "edge-3",
@@ -174,3 +175,18 @@ class ComposeConfigurationTests(unittest.TestCase):
                 for service in edge_services.values()
             )
         )
+
+    def test_grafana_is_named_provisioned_and_local_only(self) -> None:
+        config = compose_config()
+        grafana = config["services"]["grafana"]
+
+        self.assertEqual(grafana["container_name"], "iot-grafana-dashboard")
+        self.assertEqual(grafana["image"], "grafana/grafana:13.1.0")
+        self.assertIn("healthcheck", grafana)
+        self.assertEqual(
+            grafana["depends_on"]["timescaledb"]["condition"], "service_healthy"
+        )
+        self.assertTrue(
+            any(volume["source"] == "grafana-data" for volume in grafana["volumes"])
+        )
+        self.assertEqual(grafana["ports"][0]["host_ip"], "127.0.0.1")

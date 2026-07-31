@@ -50,7 +50,7 @@ approval before the next phase starts.
 - Persist telemetry summaries, edge detections, central decisions, and experiment data.
 - Make writes idempotent and add retention rules.
 
-## Phase 7 — Grafana interface
+## Phase 7 — Grafana interface — complete
 
 - Provision data sources and dashboards from repository files.
 - Show multivariate telemetry, local detections, central classifications, and health.

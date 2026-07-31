@@ -1,0 +1,26 @@
+apiVersion: 1
+
+deleteDatasources:
+  - name: IoT Drift TimescaleDB
+    orgId: 1
+
+datasources:
+  - name: IoT Drift TimescaleDB
+    uid: iot-drift-timescaledb
+    type: postgres
+    access: proxy
+    url: timescaledb:5432
+    user: $POSTGRES_USER
+    database: $POSTGRES_DB
+    isDefault: true
+    editable: false
+    jsonData:
+      database: $POSTGRES_DB
+      sslmode: disable
+      postgresVersion: 1700
+      timescaledb: true
+      maxOpenConns: 20
+      maxIdleConns: 5
+      connMaxLifetime: 14400
+    secureJsonData:
+      password: $POSTGRES_PASSWORD

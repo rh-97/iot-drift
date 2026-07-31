@@ -8,11 +8,12 @@ the results to a provisioned Grafana dashboard.
 
 ## Current status
 
-Phases 0 through 6 are complete: the repository foundation, event contracts, edge-node
+Phases 0 through 7 are complete: the repository foundation, event contracts, edge-node
 application, four-node Compose topology, persistent Kafka backbone, Spark central
 processor, and queryable TimescaleDB storage are in place. The central service combines
 telemetry with the local drift decisions already published by every edge node, while a
-separate storage consumer materializes all five event types for dashboards and analysis.
+separate storage consumer materializes all five event types for a provisioned Grafana
+dashboard and later analysis.
 
 ## The three sensor features
 
@@ -69,6 +70,7 @@ The running containers have explicit, recognizable names:
 - `iot-central-processor`
 - `iot-timescaledb`
 - `iot-storage-writer`
+- `iot-grafana-dashboard`
 - `iot-edge-node-1` through `iot-edge-node-4`
 - `iot-edge-node-5` when the optional profile is enabled
 
@@ -115,6 +117,12 @@ database, user, and password are all documented in `.env.example`; override the 
 before deploying beyond a local machine. See
 [apps/storage_writer/README.md](apps/storage_writer/README.md) for the persisted tables
 and useful inspection queries.
+
+Open the live dashboard at
+[http://localhost:3000/d/iot-drift-overview](http://localhost:3000/d/iot-drift-overview).
+It is anonymously viewable on the local machine; administrative credentials come from
+`.env`. The repository provisions the data source, experiment and node filters, three
+feature plots, local alerts, central classification, ground truth, and rejected events.
 
 ## Working agreement
 

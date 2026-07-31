@@ -311,6 +311,9 @@ def main() -> None:
         .queryName("invalid-event-routing")
         .start()
     )
+    # Kafka can legitimately be idle for long periods. The container runtime already
+    # detects a dead Spark process, so readiness means both streaming queries started.
+    Path(config.health_file).touch()
     LOGGER.info(
         "central processor started expected_nodes=%s window_seconds=%s topics=%s,%s",
         config.expected_nodes,

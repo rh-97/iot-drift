@@ -28,3 +28,7 @@ payload, and validation failure context.
 
 The Spark infrastructure is isolated in `stream.py`; `classifier.py` has no Spark or
 Kafka dependency. This is the seam for later central-model experiments.
+
+Container readiness means both Spark streaming queries started successfully. An idle
+Kafka topic is valid, so the health check does not treat a quiet sensor network as a
+failed central processor; an exited Spark process still stops the container.

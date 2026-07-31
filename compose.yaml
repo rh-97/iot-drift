@@ -175,7 +175,7 @@ services:
         - CMD
         - python3
         - -c
-        - import os,time; path=os.environ['CENTRAL_HEALTH_FILE']; assert time.time()-os.path.getmtime(path)<30
+        - import os; assert os.path.isfile(os.environ['CENTRAL_HEALTH_FILE'])
       interval: 10s
       timeout: 5s
       retries: 6

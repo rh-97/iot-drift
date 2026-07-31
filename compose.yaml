@@ -1,0 +1,87 @@
+name: iot-drift
+
+x-edge-environment: &edge-environment
+  EXPERIMENT_ID: ${EXPERIMENT_ID:-demo-001}
+  EXPECTED_NODES: ${EXPECTED_NODES:-4}
+  EDGE_SAMPLE_RATE_HZ: ${EDGE_SAMPLE_RATE_HZ:-10}
+  EDGE_DURATION_SECONDS: ${EDGE_DURATION_SECONDS:-0}
+  EDGE_MODEL: ${EDGE_MODEL:-adwin}
+  SCENARIO: ${SCENARIO:-none}
+  LOCAL_DRIFT_NODE: ${LOCAL_DRIFT_NODE:-node_1}
+  DRIFT_START_SECONDS: ${DRIFT_START_SECONDS:-60}
+  DRIFT_SHAPE: ${DRIFT_SHAPE:-step}
+  DRIFT_DIRECTION: ${DRIFT_DIRECTION:-increase}
+  DRIFT_FEATURES: ${DRIFT_FEATURES:-temperature_c,vibration_rms,humidity_pct}
+  EDGE_HEALTH_FILE: /tmp/edge-node-health
+
+x-edge-service: &edge-service
+  image: iot-drift-edge:local
+  build:
+    context: .
+    dockerfile: apps/edge_node/Dockerfile
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:size=16m,mode=1777
+  security_opt:
+    - no-new-privileges:true
+  healthcheck:
+    test:
+      - CMD
+      - python
+      - -c
+      - import os,time; path=os.environ['EDGE_HEALTH_FILE']; assert time.time()-os.path.getmtime(path)<5
+    interval: 5s
+    timeout: 2s
+    retries: 3
+    start_period: 15s
+  logging:
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "2"
+  networks:
+    - pipeline
+
+services:
+  edge-1:
+    <<: *edge-service
+    environment:
+      <<: *edge-environment
+      NODE_ID: node_1
+      EDGE_RANDOM_SEED: ${EDGE_1_RANDOM_SEED:-101}
+
+  edge-2:
+    <<: *edge-service
+    environment:
+      <<: *edge-environment
+      NODE_ID: node_2
+      EDGE_RANDOM_SEED: ${EDGE_2_RANDOM_SEED:-202}
+
+  edge-3:
+    <<: *edge-service
+    environment:
+      <<: *edge-environment
+      NODE_ID: node_3
+      EDGE_RANDOM_SEED: ${EDGE_3_RANDOM_SEED:-303}
+
+  edge-4:
+    <<: *edge-service
+    environment:
+      <<: *edge-environment
+      NODE_ID: node_4
+      EDGE_RANDOM_SEED: ${EDGE_4_RANDOM_SEED:-404}
+
+  edge-5:
+    <<: *edge-service
+    profiles: [five-nodes]
+    environment:
+      <<: *edge-environment
+      NODE_ID: node_5
+      EXPECTED_NODES: ${EXPECTED_NODES:-5}
+      EDGE_RANDOM_SEED: ${EDGE_5_RANDOM_SEED:-505}
+
+networks:
+  pipeline:
+    name: iot-drift-pipeline

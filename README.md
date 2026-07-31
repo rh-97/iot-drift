@@ -8,10 +8,9 @@ the results to a provisioned Grafana dashboard.
 
 ## Current status
 
-Phases 0 through 2 are complete: the repository foundation, versioned event contracts,
-and first active edge-node application are in place. The node runs locally for focused
-verification; Phase 3 will package it as one reusable Docker image and launch four
-independent instances with Compose.
+Phases 0 through 3 are complete: the repository foundation, event contracts, edge-node
+application, and four-node Compose topology are in place. Phase 4 will replace the
+temporary JSON Lines output with Kafka topics while preserving the edge logic.
 
 ## The three sensor features
 
@@ -51,6 +50,42 @@ conda env update --file environment.yml
 conda activate iot-drift
 python -m unittest discover -s tests -p 'test_*.py' -v
 ```
+
+## Run the edge topology
+
+Build and start four independent nodes:
+
+```bash
+docker compose up --detach --build
+docker compose ps
+```
+
+Follow one node’s output:
+
+```bash
+docker compose logs --follow edge-1
+```
+
+Run a short local-drift scenario by placing overrides in `.env`, or directly:
+
+```bash
+SCENARIO=local DRIFT_START_SECONDS=10 docker compose up --detach --force-recreate
+```
+
+Enable the optional fifth node with a consistent topology size:
+
+```bash
+EXPECTED_NODES=5 docker compose --profile five-nodes up --detach
+```
+
+Stop the topology:
+
+```bash
+docker compose down
+```
+
+Until Kafka is added, each container writes topic-shaped JSON records to its Docker
+logs. Log rotation is enabled to keep this temporary output bounded.
 
 ## Working agreement
 

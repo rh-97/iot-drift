@@ -24,7 +24,7 @@ approval before the next phase starts.
 - Keep current detector algorithms behind a small detector factory.
 - Produce telemetry and immediate feature-level local decisions.
 
-## Phase 3 — Independent edge containers
+## Phase 3 — Independent edge containers — complete
 
 - Build one reusable edge image.
 - Run four explicitly configured edge services.

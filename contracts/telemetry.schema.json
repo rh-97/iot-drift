@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-drift.local/schemas/telemetry/1.0.0",
+  "title": "IoT telemetry event",
+  "description": "One multivariate sensor observation produced by an edge node.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_type",
+    "event_id",
+    "event_time",
+    "experiment_id",
+    "node_id",
+    "sequence",
+    "features"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "event_type": {"const": "telemetry"},
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "node_id": {"type": "string", "pattern": "^node_[1-9][0-9]*$"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["temperature_c", "vibration_rms", "humidity_pct"],
+      "properties": {
+        "temperature_c": {"type": "number", "minimum": -50, "maximum": 150},
+        "vibration_rms": {"type": "number", "minimum": 0, "maximum": 100},
+        "humidity_pct": {"type": "number", "minimum": 0, "maximum": 100}
+      }
+    }
+  }
+}

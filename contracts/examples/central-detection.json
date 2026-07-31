@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0.0",
+  "event_type": "central_detection",
+  "event_id": "37de641e-26c8-49ca-b5b3-e137453371ee",
+  "event_time": "2026-07-31T10:16:00Z",
+  "experiment_id": "demo-001",
+  "window_start": "2026-07-31T10:15:30Z",
+  "window_end": "2026-07-31T10:16:00Z",
+  "classification": "local_drift",
+  "confidence": 0.91,
+  "expected_nodes": 4,
+  "observed_nodes": 4,
+  "input_event_count": 1200,
+  "affected_nodes": ["node_1"],
+  "affected_features": ["temperature_c"],
+  "model": {
+    "name": "consensus",
+    "version": "1.0.0",
+    "parameters": {"global_node_ratio": 0.75}
+  },
+  "feature_metrics": {
+    "temperature_c": {
+      "status": "drift",
+      "consensus_ratio": 0.25,
+      "mean_shift": 1.4,
+      "cross_sectional_stddev": 2.1,
+      "average_correlation": 0.34
+    },
+    "vibration_rms": {
+      "status": "normal",
+      "consensus_ratio": 0.0,
+      "mean_shift": 0.01,
+      "cross_sectional_stddev": 0.08,
+      "average_correlation": 0.72
+    },
+    "humidity_pct": {
+      "status": "normal",
+      "consensus_ratio": 0.0,
+      "mean_shift": -0.2,
+      "cross_sectional_stddev": 1.3,
+      "average_correlation": 0.65
+    }
+  }
+}

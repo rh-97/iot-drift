@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-drift.local/schemas/ground-truth/1.0.0",
+  "title": "Experiment drift ground truth",
+  "description": "Evaluation-only drift metadata that detection models must never consume.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_type",
+    "event_id",
+    "event_time",
+    "experiment_id",
+    "scope",
+    "shape",
+    "affected_nodes",
+    "affected_features",
+    "direction",
+    "magnitude"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "event_type": {"const": "ground_truth"},
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "scope": {"enum": ["local", "global", "mixed"]},
+    "shape": {"enum": ["step", "gradual", "exponential"]},
+    "affected_nodes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^node_[1-9][0-9]*$"}
+    },
+    "affected_features": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {"enum": ["temperature_c", "vibration_rms", "humidity_pct"]}
+    },
+    "direction": {"enum": ["increase", "decrease", "mixed"]},
+    "magnitude": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "temperature_c": {"type": "number", "minimum": 0},
+        "vibration_rms": {"type": "number", "minimum": 0},
+        "humidity_pct": {"type": "number", "minimum": 0}
+      }
+    }
+  }
+}

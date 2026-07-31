@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0.0",
+  "event_type": "ground_truth",
+  "event_id": "be4ad5a4-71f5-4c3e-b8dd-b58424a2c421",
+  "event_time": "2026-07-31T10:16:30Z",
+  "experiment_id": "demo-001",
+  "scope": "global",
+  "shape": "gradual",
+  "affected_nodes": ["node_1", "node_2", "node_3", "node_4"],
+  "affected_features": ["temperature_c", "vibration_rms"],
+  "direction": "increase",
+  "magnitude": {
+    "temperature_c": 5.0,
+    "vibration_rms": 0.5
+  }
+}

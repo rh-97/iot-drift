@@ -1,0 +1,21 @@
+{
+  "schema_version": "1.0.0",
+  "event_type": "edge_detection",
+  "event_id": "08689683-fc8a-4eb1-beab-fc5662340e18",
+  "event_time": "2026-07-31T10:15:30.130Z",
+  "experiment_id": "demo-001",
+  "node_id": "node_1",
+  "source_event_id": "f6ac9b1d-2ab5-48fb-a47b-6a24d0657341",
+  "sequence": 42,
+  "feature": "temperature_c",
+  "observed_value": 24.75,
+  "detector": {
+    "name": "adwin",
+    "version": "river-0.25.0",
+    "parameters": {"delta": 0.05}
+  },
+  "drift_detected": false,
+  "score": 21.36,
+  "baseline_estimate": 21.36,
+  "detection_delay_ms": null
+}

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-drift.local/schemas/edge-detection/1.0.0",
+  "title": "Edge drift detection event",
+  "description": "A feature-level decision made locally by one edge node.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "event_type",
+    "event_id",
+    "event_time",
+    "experiment_id",
+    "node_id",
+    "source_event_id",
+    "sequence",
+    "feature",
+    "observed_value",
+    "detector",
+    "drift_detected",
+    "score",
+    "baseline_estimate",
+    "detection_delay_ms"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "event_type": {"const": "edge_detection"},
+    "event_id": {"type": "string", "format": "uuid"},
+    "event_time": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$"
+    },
+    "experiment_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "node_id": {"type": "string", "pattern": "^node_[1-9][0-9]*$"},
+    "source_event_id": {"type": "string", "format": "uuid"},
+    "sequence": {"type": "integer", "minimum": 0},
+    "feature": {
+      "enum": ["temperature_c", "vibration_rms", "humidity_pct"]
+    },
+    "observed_value": {"type": "number"},
+    "detector": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version", "parameters"],
+      "properties": {
+        "name": {"enum": ["adwin", "page_hinkley", "kswin"]},
+        "version": {"type": "string", "minLength": 1, "maxLength": 50},
+        "parameters": {"type": "object"}
+      }
+    },
+    "drift_detected": {"type": "boolean"},
+    "score": {"type": ["number", "null"]},
+    "baseline_estimate": {"type": ["number", "null"]},
+    "detection_delay_ms": {
+      "oneOf": [
+        {"type": "number", "minimum": 0},
+        {"type": "null"}
+      ]
+    }
+  }
+}

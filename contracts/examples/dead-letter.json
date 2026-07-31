@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0.0",
+  "event_type": "dead_letter",
+  "event_id": "c68756f6-6767-4899-8c5d-2d8f05a82b84",
+  "event_time": "2026-07-31T10:15:31Z",
+  "original_topic": "sensor.telemetry",
+  "original_partition": 0,
+  "original_offset": 125,
+  "failure_stage": "central_parse",
+  "error_type": "SchemaValidationError",
+  "error_message": "features.humidity_pct is required",
+  "original_payload": {"node_id": "node_1"}
+}

@@ -1,0 +1,14 @@
+{
+  "schema_version": "1.0.0",
+  "event_type": "telemetry",
+  "event_id": "f6ac9b1d-2ab5-48fb-a47b-6a24d0657341",
+  "event_time": "2026-07-31T10:15:30.125Z",
+  "experiment_id": "demo-001",
+  "node_id": "node_1",
+  "sequence": 42,
+  "features": {
+    "temperature_c": 24.75,
+    "vibration_rms": 0.82,
+    "humidity_pct": 53.2
+  }
+}

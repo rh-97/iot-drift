@@ -12,7 +12,13 @@ from .config import (
     SCENARIOS,
     EdgeConfig,
 )
-from .publishers import JsonLinesPublisher
+from .kafka_publisher import KafkaPublisher
+from .publishers import (
+    EDGE_DRIFT_TOPIC,
+    GROUND_TRUTH_TOPIC,
+    TELEMETRY_TOPIC,
+    JsonLinesPublisher,
+)
 from .service import EdgeNodeService
 
 
@@ -68,6 +74,12 @@ def build_parser() -> argparse.ArgumentParser:
         help="Comma-separated subset of temperature_c,vibration_rms,humidity_pct.",
     )
     parser.add_argument(
+        "--publisher",
+        choices=("jsonl", "kafka"),
+        default=env("EDGE_PUBLISHER", "jsonl"),
+        help="Output transport. Containers use Kafka; local inspection can use JSON Lines.",
+    )
+    parser.add_argument(
         "--output",
         default=os.getenv("EDGE_OUTPUT_PATH"),
         help="Optional JSON Lines file; defaults to stdout.",
@@ -76,6 +88,22 @@ def build_parser() -> argparse.ArgumentParser:
         "--health-file",
         default=os.getenv("EDGE_HEALTH_FILE"),
         help="Optional liveness file updated after every completed sample.",
+    )
+    parser.add_argument(
+        "--kafka-bootstrap-servers",
+        default=env("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
+    )
+    parser.add_argument(
+        "--telemetry-topic",
+        default=env("KAFKA_TELEMETRY_TOPIC", TELEMETRY_TOPIC),
+    )
+    parser.add_argument(
+        "--edge-drift-topic",
+        default=env("KAFKA_EDGE_DRIFT_TOPIC", EDGE_DRIFT_TOPIC),
+    )
+    parser.add_argument(
+        "--ground-truth-topic",
+        default=env("KAFKA_GROUND_TRUTH_TOPIC", GROUND_TRUTH_TOPIC),
     )
     return parser
 
@@ -106,4 +134,16 @@ def main() -> None:
         ),
         health_file=args.health_file,
     )
-    EdgeNodeService(config, JsonLinesPublisher(args.output)).run()
+    if args.publisher == "kafka":
+        publisher = KafkaPublisher.from_settings(
+            bootstrap_servers=args.kafka_bootstrap_servers,
+            client_id=config.node_id,
+            topic_mapping={
+                TELEMETRY_TOPIC: args.telemetry_topic,
+                EDGE_DRIFT_TOPIC: args.edge_drift_topic,
+                GROUND_TRUTH_TOPIC: args.ground_truth_topic,
+            },
+        )
+    else:
+        publisher = JsonLinesPublisher(args.output)
+    EdgeNodeService(config, publisher).run()

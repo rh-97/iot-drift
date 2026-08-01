@@ -40,10 +40,23 @@ class GrafanaProvisioningTests(unittest.TestCase):
                 "Temperature by Edge Node",
                 "Vibration RMS by Node",
                 "Humidity by Edge Node",
+                "Recent Local Classifications",
                 "Recent Central Decisions",
                 "Experiment Ground Truth",
             },
         )
+
+    def test_local_classification_table_exposes_edge_decisions(self) -> None:
+        panel = next(
+            item
+            for item in self.dashboard["panels"]
+            if item["title"] == "Recent Local Classifications"
+        )
+        query = panel["targets"][0]["rawSql"]
+        self.assertIn("edge_detections", query)
+        self.assertIn("drift_detected", query)
+        self.assertIn("node_id IN (${node:sqlstring})", query)
+        self.assertIn('AS "Classification"', query)
 
     def test_every_query_uses_the_provisioned_datasource(self) -> None:
         for panel in self.dashboard["panels"]:

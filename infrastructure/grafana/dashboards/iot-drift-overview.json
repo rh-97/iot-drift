@@ -97,6 +97,17 @@
       "fieldConfig": {"defaults": {}, "overrides": []},
       "gridPos": {"h": 8, "w": 24, "x": 0, "y": 21},
       "id": 8,
+      "description": "Feature-level drift classifications emitted by the local ADWIN detector on each edge node. Normal per-sample decisions are omitted to keep the event history readable.",
+      "options": {"cellHeight": "sm", "footer": {"countRows": false, "enablePagination": true, "fields": "", "reducer": ["sum"], "show": false}, "showHeader": true},
+      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT event_time AS \"Detected at\", node_id AS \"Node\", feature AS \"Feature\", 'local_drift' AS \"Classification\", ROUND(observed_value::numeric, 3) AS \"Observed\", ROUND(baseline_estimate::numeric, 3) AS \"Baseline\", ROUND(score::numeric, 3) AS \"Score\", ROUND(detection_delay_ms::numeric, 1) AS \"Delay (ms)\" FROM edge_detections WHERE $__timeFilter(event_time) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) AND drift_detected ORDER BY event_time DESC LIMIT 100", "refId": "A"}],
+      "title": "Recent Local Classifications",
+      "type": "table"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 29},
+      "id": 9,
       "options": {"cellHeight": "sm", "footer": {"countRows": false, "enablePagination": true, "fields": "", "reducer": ["sum"], "show": false}, "showHeader": true},
       "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT window_end AS \"Window end\", classification AS \"Classification\", ROUND(confidence::numeric, 3) AS \"Confidence\", observed_nodes || '/' || expected_nodes AS \"Nodes\", array_to_string(affected_nodes, ', ') AS \"Affected nodes\", array_to_string(affected_features, ', ') AS \"Features\" FROM central_detections WHERE $__timeFilter(window_end) AND experiment_id = '$experiment' ORDER BY window_end DESC LIMIT 100", "refId": "A"}],
       "title": "Recent Central Decisions",
@@ -105,8 +116,8 @@
     {
       "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
       "fieldConfig": {"defaults": {}, "overrides": []},
-      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 29},
-      "id": 9,
+      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 37},
+      "id": 10,
       "options": {"cellHeight": "sm", "footer": {"countRows": false, "enablePagination": false, "fields": "", "reducer": ["sum"], "show": false}, "showHeader": true},
       "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT event_time AS \"Injected at\", scope AS \"Scope\", shape AS \"Shape\", direction AS \"Direction\", array_to_string(affected_nodes, ', ') AS \"Affected nodes\", array_to_string(affected_features, ', ') AS \"Features\" FROM experiment_ground_truth WHERE experiment_id = '$experiment' ORDER BY event_time DESC", "refId": "A"}],
       "title": "Experiment Ground Truth",

@@ -97,6 +97,18 @@ SELECT
 FROM telemetry
 GROUP BY bucket, experiment_id, node_id;
 
+CREATE OR REPLACE VIEW telemetry_1s AS
+SELECT
+    time_bucket(INTERVAL '1 second', event_time) AS bucket,
+    experiment_id,
+    node_id,
+    AVG(temperature_c) AS temperature_c,
+    AVG(vibration_rms) AS vibration_rms,
+    AVG(humidity_pct) AS humidity_pct,
+    COUNT(*) AS sample_count
+FROM telemetry
+GROUP BY bucket, experiment_id, node_id;
+
 CREATE OR REPLACE VIEW latest_pipeline_status AS
 SELECT
     (SELECT MAX(event_time) FROM telemetry) AS latest_telemetry,

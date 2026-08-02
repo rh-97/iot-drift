@@ -73,6 +73,22 @@ class GrafanaProvisioningTests(unittest.TestCase):
         self.assertEqual(len(annotations), 1)
         self.assertIn("experiment_ground_truth", annotations[0]["rawQuery"])
 
+    def test_sensor_panels_preserve_short_term_variability(self) -> None:
+        sensor_titles = {
+            "Temperature by Edge Node",
+            "Vibration RMS by Node",
+            "Humidity by Edge Node",
+        }
+        for panel in self.dashboard["panels"]:
+            if panel["title"] not in sensor_titles:
+                continue
+            with self.subTest(panel=panel["title"]):
+                self.assertIn("telemetry_1s", panel["targets"][0]["rawSql"])
+                self.assertEqual(
+                    panel["fieldConfig"]["defaults"]["custom"]["lineInterpolation"],
+                    "linear",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()

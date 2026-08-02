@@ -64,31 +64,31 @@
     },
     {
       "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
-      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "smooth", "lineWidth": 2, "pointSize": 3, "showPoints": "never", "spanNulls": false}, "unit": "celsius"}, "overrides": []},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 3, "showPoints": "never", "spanNulls": false}, "unit": "celsius"}, "overrides": []},
       "gridPos": {"h": 8, "w": 24, "x": 0, "y": 5},
       "id": 5,
       "options": {"legend": {"calcs": ["lastNotNull", "mean"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
-      "targets": [{"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, temperature_c AS value FROM telemetry_10s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"}],
+      "targets": [{"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, temperature_c AS value FROM telemetry_1s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"}],
       "title": "Temperature by Edge Node",
       "type": "timeseries"
     },
     {
       "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
-      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "smooth", "lineWidth": 2, "pointSize": 3, "showPoints": "never", "spanNulls": false}}, "overrides": []},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 3, "showPoints": "never", "spanNulls": false}}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 13},
       "id": 6,
       "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
-      "targets": [{"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, vibration_rms AS value FROM telemetry_10s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"}],
+      "targets": [{"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, vibration_rms AS value FROM telemetry_1s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"}],
       "title": "Vibration RMS by Node",
       "type": "timeseries"
     },
     {
       "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
-      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "smooth", "lineWidth": 2, "pointSize": 3, "showPoints": "never", "spanNulls": false}, "unit": "percent"}, "overrides": []},
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 10, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 3, "showPoints": "never", "spanNulls": false}, "unit": "percent"}, "overrides": []},
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 13},
       "id": 7,
       "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
-      "targets": [{"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, humidity_pct AS value FROM telemetry_10s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"}],
+      "targets": [{"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, humidity_pct AS value FROM telemetry_1s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"}],
       "title": "Humidity by Edge Node",
       "type": "timeseries"
     },

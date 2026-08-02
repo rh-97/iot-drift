@@ -10,6 +10,7 @@ from .config import (
     DRIFT_SHAPES,
     FEATURE_NAMES,
     SCENARIOS,
+    SIGNAL_VARIABILITY_MODES,
     EdgeConfig,
 )
 from .kafka_publisher import KafkaPublisher
@@ -47,6 +48,22 @@ def build_parser() -> argparse.ArgumentParser:
         default=env("EDGE_MODEL", "adwin"),
     )
     parser.add_argument("--seed", type=int, default=int(env("EDGE_RANDOM_SEED", "42")))
+    parser.add_argument(
+        "--signal-variability",
+        choices=SIGNAL_VARIABILITY_MODES,
+        default=env("SIGNAL_VARIABILITY", "realistic"),
+        help="Synthetic signal model. Use simple only for historical comparisons.",
+    )
+    parser.add_argument(
+        "--transient-rate-multiplier",
+        type=float,
+        default=float(env("SIGNAL_TRANSIENT_RATE_MULTIPLIER", "1.0")),
+    )
+    parser.add_argument(
+        "--shared-environment-strength",
+        type=float,
+        default=float(env("SIGNAL_SHARED_ENVIRONMENT_STRENGTH", "1.0")),
+    )
     parser.add_argument(
         "--scenario", choices=SCENARIOS, default=env("SCENARIO", "none")
     )
@@ -122,6 +139,9 @@ def main() -> None:
         duration_seconds=args.duration,
         detector_name=args.detector,
         random_seed=args.seed,
+        signal_variability=args.signal_variability,
+        transient_rate_multiplier=args.transient_rate_multiplier,
+        shared_environment_strength=args.shared_environment_strength,
         scenario=args.scenario,
         local_drift_node=args.local_drift_node,
         drift_start_seconds=args.drift_start,

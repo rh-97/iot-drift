@@ -1,3 +1,4 @@
+import statistics
 import unittest
 
 from apps.edge_node.config import EdgeConfig
@@ -5,6 +6,33 @@ from apps.edge_node.signals import SignalGenerator, drift_fraction
 
 
 class SignalGeneratorTests(unittest.TestCase):
+    @staticmethod
+    def generated_series(
+        duration_seconds: int = 300,
+        sample_rate_hz: int = 10,
+    ) -> dict[str, list[list[float]]]:
+        generators = [
+            SignalGenerator(
+                EdgeConfig(
+                    node_id=f"node_{number}",
+                    random_seed=number * 101,
+                    sample_rate_hz=sample_rate_hz,
+                )
+            )
+            for number in range(1, 5)
+        ]
+        series = {
+            feature: [[] for _ in generators]
+            for feature in ("temperature_c", "vibration_rms", "humidity_pct")
+        }
+        for sample in range(duration_seconds * sample_rate_hz):
+            elapsed = sample / sample_rate_hz
+            for index, generator in enumerate(generators):
+                values = generator.values_at(elapsed)
+                for feature in series:
+                    series[feature][index].append(values[feature])
+        return series
+
     def test_every_sample_has_three_bounded_features(self) -> None:
         values = SignalGenerator(EdgeConfig()).values_at(12.5)
 
@@ -75,3 +103,49 @@ class SignalGeneratorTests(unittest.TestCase):
         self.assertGreater(drift_fraction("exponential", 15), 0)
         self.assertLess(drift_fraction("exponential", 15), 0.5)
         self.assertAlmostEqual(drift_fraction("exponential", 30), 1)
+
+    def test_same_seed_reproduces_the_complete_stateful_sequence(self) -> None:
+        config = EdgeConfig(random_seed=777)
+        first = SignalGenerator(config)
+        second = SignalGenerator(config)
+
+        first_values = [first.values_at(index / 10) for index in range(500)]
+        second_values = [second.values_at(index / 10) for index in range(500)]
+
+        self.assertEqual(first_values, second_values)
+
+    def test_realistic_nodes_do_not_share_one_parallel_waveform(self) -> None:
+        series = self.generated_series()
+
+        for feature, nodes in series.items():
+            correlations = [
+                statistics.correlation(nodes[left], nodes[right])
+                for left in range(len(nodes))
+                for right in range(left + 1, len(nodes))
+            ]
+            with self.subTest(feature=feature):
+                self.assertLess(max(correlations), 0.90)
+
+    def test_colored_variability_survives_ten_second_aggregation(self) -> None:
+        series = self.generated_series()
+        bucket_size = 100
+
+        for feature, nodes in series.items():
+            for node_index, raw in enumerate(nodes):
+                aggregated = [
+                    statistics.fmean(raw[start : start + bucket_size])
+                    for start in range(0, len(raw), bucket_size)
+                ]
+                with self.subTest(feature=feature, node=node_index + 1):
+                    self.assertGreater(statistics.correlation(raw[:-1], raw[1:]), 0.70)
+                    self.assertGreater(
+                        statistics.pstdev(aggregated),
+                        statistics.pstdev(raw) * 0.25,
+                    )
+
+    def test_elapsed_time_must_be_monotonic_for_stateful_model(self) -> None:
+        generator = SignalGenerator(EdgeConfig())
+        generator.values_at(1.0)
+
+        with self.assertRaises(ValueError):
+            generator.values_at(0.9)

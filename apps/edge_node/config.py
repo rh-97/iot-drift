@@ -10,6 +10,7 @@ DETECTOR_NAMES = ("adwin", "page_hinkley", "kswin")
 SCENARIOS = ("none", "local", "global", "mixed")
 DRIFT_SHAPES = ("step", "gradual", "exponential")
 DRIFT_DIRECTIONS = ("increase", "decrease")
+SIGNAL_VARIABILITY_MODES = ("simple", "realistic")
 NODE_ID_PATTERN = re.compile(r"^node_[1-9][0-9]*$")
 EXPERIMENT_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
@@ -25,6 +26,9 @@ class EdgeConfig:
     duration_seconds: float = 0.0
     detector_name: str = "adwin"
     random_seed: int = 42
+    signal_variability: str = "realistic"
+    transient_rate_multiplier: float = 1.0
+    shared_environment_strength: float = 1.0
     scenario: str = "none"
     local_drift_node: str = "node_1"
     drift_start_seconds: float = 60.0
@@ -55,6 +59,14 @@ class EdgeConfig:
             raise ValueError("duration_seconds cannot be negative")
         if self.detector_name not in DETECTOR_NAMES:
             raise ValueError(f"detector_name must be one of {DETECTOR_NAMES}")
+        if self.signal_variability not in SIGNAL_VARIABILITY_MODES:
+            raise ValueError(
+                f"signal_variability must be one of {SIGNAL_VARIABILITY_MODES}"
+            )
+        if self.transient_rate_multiplier < 0:
+            raise ValueError("transient_rate_multiplier cannot be negative")
+        if self.shared_environment_strength < 0:
+            raise ValueError("shared_environment_strength cannot be negative")
         if self.scenario not in SCENARIOS:
             raise ValueError(f"scenario must be one of {SCENARIOS}")
         if self.scenario == "mixed" and self.expected_nodes < 2:

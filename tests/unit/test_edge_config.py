@@ -40,6 +40,18 @@ class EdgeConfigTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             EdgeConfig(sample_rate_hz=0)
 
+    def test_invalid_signal_variability_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            EdgeConfig(signal_variability="chaotic")
+
+    def test_signal_variability_controls_must_be_nonnegative(self) -> None:
+        for values in (
+            {"transient_rate_multiplier": -0.1},
+            {"shared_environment_strength": -0.1},
+        ):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                EdgeConfig(**values)
+
     def test_node_must_exist_in_expected_topology(self) -> None:
         with self.assertRaises(ValueError):
             EdgeConfig(node_id="node_5", expected_nodes=4)

@@ -77,6 +77,9 @@ class ComposeConfigurationTests(unittest.TestCase):
                 )
                 self.assertEqual(service["environment"]["EDGE_PUBLISHER"], "kafka")
                 self.assertEqual(
+                    service["environment"]["SIGNAL_VARIABILITY"], "realistic"
+                )
+                self.assertEqual(
                     service["depends_on"]["kafka-init"]["condition"],
                     "service_completed_successfully",
                 )

@@ -20,7 +20,7 @@ class CentralConfig:
     global_node_ratio: float = 0.75
     temperature_shift_threshold: float = 2.5
     vibration_shift_threshold: float = 0.25
-    humidity_shift_threshold: float = 4.0
+    humidity_shift_threshold: float = 5.0
 
     @classmethod
     def from_environment(cls) -> "CentralConfig":
@@ -48,7 +48,7 @@ class CentralConfig:
                 os.getenv("CENTRAL_VIBRATION_SHIFT_THRESHOLD", "0.25")
             ),
             humidity_shift_threshold=float(
-                os.getenv("CENTRAL_HUMIDITY_SHIFT_THRESHOLD", "4.0")
+                os.getenv("CENTRAL_HUMIDITY_SHIFT_THRESHOLD", "5.0")
             ),
         )
         config.validate()

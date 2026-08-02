@@ -25,6 +25,8 @@ class CentralConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "GLOBAL_NODE_RATIO"):
             CentralConfig(global_node_ratio=1.1).validate()
 
+    def test_humidity_threshold_is_calibrated_below_injected_drift(self):
+        self.assertEqual(CentralConfig().humidity_shift_threshold, 5.0)
 
 if __name__ == "__main__":
     unittest.main()

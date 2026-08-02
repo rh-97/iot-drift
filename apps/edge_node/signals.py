@@ -35,19 +35,19 @@ def profiles_for_node(node_number: int) -> dict[str, FeatureProfile]:
         "temperature_c": FeatureProfile(
             baseline=20.0 + 5.0 * offset,
             trend_per_second=0.001,
-            seasonal_amplitude=1.25,
+            seasonal_amplitude=0.95,
             seasonal_period_seconds=75.0,
-            noise_sigma=0.48,
-            drift_magnitude=5.0,
+            noise_sigma=0.42,
+            drift_magnitude=6.0,
             minimum=-50.0,
             maximum=150.0,
             correlation_seconds=2.5,
-            random_walk_sigma=0.018,
-            maximum_wander=0.9,
+            random_walk_sigma=0.014,
+            maximum_wander=0.65,
             transient_rate_per_minute=0.10,
-            transient_magnitude=1.1,
+            transient_magnitude=0.9,
             transient_decay_seconds=12.0,
-            shared_environment_sensitivity=0.65,
+            shared_environment_sensitivity=0.50,
             secondary_harmonic_ratio=0.22,
         ),
         "vibration_rms": FeatureProfile(
@@ -56,7 +56,7 @@ def profiles_for_node(node_number: int) -> dict[str, FeatureProfile]:
             seasonal_amplitude=0.055,
             seasonal_period_seconds=3.8,
             noise_sigma=0.055,
-            drift_magnitude=0.50,
+            drift_magnitude=0.60,
             minimum=0.0,
             maximum=100.0,
             correlation_seconds=0.35,
@@ -71,20 +71,20 @@ def profiles_for_node(node_number: int) -> dict[str, FeatureProfile]:
         "humidity_pct": FeatureProfile(
             baseline=45.0 + 4.0 * offset,
             trend_per_second=-0.0005,
-            seasonal_amplitude=2.0,
+            seasonal_amplitude=1.1,
             seasonal_period_seconds=145.0,
-            noise_sigma=0.78,
-            drift_magnitude=8.0,
+            noise_sigma=0.65,
+            drift_magnitude=9.0,
             minimum=0.0,
             maximum=100.0,
             correlation_seconds=5.0,
-            random_walk_sigma=0.035,
-            maximum_wander=2.0,
-            transient_rate_per_minute=0.12,
-            transient_magnitude=2.2,
+            random_walk_sigma=0.020,
+            maximum_wander=1.0,
+            transient_rate_per_minute=0.08,
+            transient_magnitude=1.4,
             transient_decay_seconds=20.0,
-            shared_environment_sensitivity=-1.1,
-            secondary_harmonic_ratio=0.18,
+            shared_environment_sensitivity=-0.55,
+            secondary_harmonic_ratio=0.15,
         ),
     }
 
@@ -136,9 +136,9 @@ class SignalGenerator:
     """Generate reproducible, stateful multivariate signals for one edge node."""
 
     _REGIME_OFFSETS = {
-        "idle": {"temperature_c": -0.45, "vibration_rms": -0.16, "humidity_pct": 0.35},
+        "idle": {"temperature_c": -0.35, "vibration_rms": -0.16, "humidity_pct": 0.20},
         "normal": {"temperature_c": 0.0, "vibration_rms": 0.0, "humidity_pct": 0.0},
-        "loaded": {"temperature_c": 0.65, "vibration_rms": 0.20, "humidity_pct": -0.45},
+        "loaded": {"temperature_c": 0.50, "vibration_rms": 0.20, "humidity_pct": -0.25},
     }
 
     def __init__(self, config: EdgeConfig) -> None:

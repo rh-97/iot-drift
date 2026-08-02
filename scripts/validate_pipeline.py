@@ -234,13 +234,16 @@ class Pipeline:
         self.compose("stop", "--timeout", "20", *EDGE_SERVICES, check=False)
 
     def classification(self, experiment_id: str, expected: str) -> str | None:
+        values = self.classifications(experiment_id)
+        return expected if expected in values else None
+
+    def classifications(self, experiment_id: str) -> list[str]:
         output = self.sql(
             "SELECT classification FROM central_detections "
             f"WHERE experiment_id = '{experiment_id}' "
             "ORDER BY window_end DESC LIMIT 20;"
         )
-        values = [line for line in output.splitlines() if line]
-        return expected if expected in values else None
+        return [line for line in output.splitlines() if line]
 
     def truth_exists(self, experiment_id: str) -> bool:
         return self.sql(
@@ -394,6 +397,14 @@ def run_classification_scenario(
             lambda: pipeline.classification(experiment_id, expected),
             settings.scenario_timeout_seconds,
         )
+        if scenario == "none":
+            unexpected = sorted(
+                set(pipeline.classifications(experiment_id)) - {"normal"}
+            )
+            if unexpected:
+                raise ValidationError(
+                    f"no-drift scenario produced false classifications: {unexpected}"
+                )
         passed = True
         error = None
     except ValidationError as exc:

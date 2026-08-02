@@ -93,7 +93,7 @@ class SignalGeneratorTests(unittest.TestCase):
         unaffected = SignalGenerator(unaffected_config).values_at(11)
         clean_node_two = SignalGenerator(node_two_clean).values_at(11)
 
-        self.assertAlmostEqual(affected["temperature_c"] - clean["temperature_c"], 5.0)
+        self.assertAlmostEqual(affected["temperature_c"] - clean["temperature_c"], 6.0)
         self.assertEqual(unaffected, clean_node_two)
 
     def test_gradual_and_exponential_shapes_reach_target(self) -> None:

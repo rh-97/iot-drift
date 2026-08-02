@@ -28,9 +28,21 @@ boundary.
 3. It updates three independent local detectors—one per feature.
 4. It publishes three `drift.edge` decisions linked to the telemetry event ID.
 
-Each signal combines a node-specific baseline, a slow trend, a periodic component,
-Gaussian noise, and an optional injected drift. Nodes therefore represent different
-equipment or locations instead of emitting identical data.
+The default `realistic` model combines a node-specific baseline, independently phased
+seasonality, a shared environmental factor, autocorrelated sensor noise, bounded
+baseline wander, operating regimes, and occasional decaying transients. Temperature,
+vibration, and humidity use different dynamics. Every stochastic component is seeded,
+so a run remains exactly reproducible without making the nodes move in parallel.
+
+Use `--signal-variability simple` only to compare against the earlier sinusoid-plus-
+white-noise model. Transient frequency and shared-environment strength can be adjusted
+with `--transient-rate-multiplier` and `--shared-environment-strength`.
+
+Inspect a ten-minute four-node sample statistically with:
+
+```bash
+python scripts/analyze_signals.py
+```
 
 ## Scenarios
 

@@ -58,6 +58,24 @@ class GrafanaProvisioningTests(unittest.TestCase):
         self.assertIn("node_id IN (${node:sqlstring})", query)
         self.assertIn('AS "Classification"', query)
 
+    def test_current_classification_maps_central_contract_values(self) -> None:
+        panel = next(
+            item
+            for item in self.dashboard["panels"]
+            if item["title"] == "Current Central Classification"
+        )
+        query = panel["targets"][0]["rawSql"]
+        for classification in (
+            "normal",
+            "local_drift",
+            "mixed_drift",
+            "global_drift",
+            "insufficient_data",
+        ):
+            with self.subTest(classification=classification):
+                self.assertIn(f"WHEN '{classification}'", query)
+        self.assertIn("ELSE NULL", query)
+
     def test_every_query_uses_the_provisioned_datasource(self) -> None:
         for panel in self.dashboard["panels"]:
             with self.subTest(panel=panel["title"]):

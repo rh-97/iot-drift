@@ -18,7 +18,7 @@
   "fiscalYearStartMonth": 0,
   "graphTooltip": 1,
   "id": null,
-  "links": [],
+  "links": [{"asDropdown": false, "icon": "dashboard", "includeVars": true, "keepTime": true, "targetBlank": false, "title": "Model Evaluation", "tooltip": "Open baseline model performance", "type": "link", "url": "/d/iot-drift-model-evaluation"}],
   "liveNow": true,
   "panels": [
     {

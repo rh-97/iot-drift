@@ -127,6 +127,15 @@ It is anonymously viewable on the local machine; administrative credentials come
 `.env`. The repository provisions the data source, experiment and node filters, three
 feature plots, local alerts, central classification, ground truth, and rejected events.
 
+The linked [baseline model evaluation dashboard](http://localhost:3000/d/iot-drift-model-evaluation)
+compares injected ground truth with local detector events and central 10-second
+classification windows. Its headline metrics use the selected Grafana time range
+(30 minutes by default). Local detections are matched to affected node-feature targets
+within a fixed 60-second tolerance; unmatched alerts are false positives and expired
+unmatched targets are false negatives. Ground truth is used only for evaluation and is
+never fed into either model. Database migrations are reapplied idempotently by the
+one-shot `database-migrations` Compose service whenever the dependent services start.
+
 ## Validate the complete pipeline
 
 Run the container-backed reliability suite from the requested Conda environment:
@@ -145,7 +154,8 @@ and [tests/e2e/README.md](tests/e2e/README.md) for focused reruns.
 
 ## Working agreement
 
-- Development happens on `codex/realistic-streaming-pipeline`.
+- Each code task starts from the latest `master` on a new `codex/` branch.
+- Changes are pushed for pull-request review before they are merged into `master`.
 - One concern is kept per commit so any change is easy to revert.
 - Generated telemetry, checkpoints, dashboards images, and secrets are not committed.
 - A phase must pass its acceptance checks before work begins on the next phase.

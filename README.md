@@ -2,7 +2,7 @@
 
 This project is being rebuilt as an understandable, containerized edge-to-central
 streaming system. Four independent IoT edge nodes will generate multivariate
-telemetry, detect drift locally, publish through Kafka, and feed a central processor
+telemetry, evaluate drift locally, publish through Kafka, and feed a central processor
 that distinguishes local, global, and mixed drift. PostgreSQL/TimescaleDB will serve
 the results to a provisioned Grafana dashboard.
 
@@ -13,17 +13,19 @@ application, four-node Compose topology, persistent Kafka backbone, Spark centra
 processor, and queryable TimescaleDB storage are in place. The central service combines
 telemetry with the local drift decisions already published by every edge node, while a
 separate storage consumer materializes all five event types for a provisioned Grafana
-dashboard and later analysis. A repeatable reliability runner now covers the four
-classification modes, dropout, malformed and late records, and Kafka restart recovery.
+dashboard and later analysis. A repeatable reliability runner verifies delivery for
+four ground-truth scenarios plus dropout, malformed and late records, and Kafka restart
+recovery. Model classifications are recorded as experimental outputs rather than
+conditions for pipeline success.
 
 ## The three sensor features
 
 Every node will publish three actual measurements rather than treating metadata as
 features:
 
-- `temperature_c` — slow thermal cycles, trend, noise, and injected drift
-- `vibration_rms` — faster periodic motion, equipment noise, and injected drift
-- `humidity_pct` — bounded environmental cycles, noise, and injected drift
+- `temperature_c` — inertial thermal response, environmental forcing, and disturbances
+- `vibration_rms` — load-dependent equipment motion, bursts, and sensor noise
+- `humidity_pct` — bounded, slow environmental and operational response
 
 The existing ADWIN, Page-Hinkley, and KSWIN algorithms will remain available. The
 first working pipeline will use ADWIN by default and run one detector per feature.
@@ -136,6 +138,8 @@ python scripts/validate_pipeline.py --build
 
 Generated JSON reports go to ignored `results/reliability/`. The runner preserves named
 volumes and leaves the core services running, but stops edge traffic when it finishes.
+Classification results in these reports do not determine whether transport reliability
+passes. Run `python scripts/benchmark_detector.py` for an explicit model-quality report.
 See [docs/reliability-baseline.md](docs/reliability-baseline.md) for the measured baseline
 and [tests/e2e/README.md](tests/e2e/README.md) for focused reruns.
 

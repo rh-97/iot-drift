@@ -377,7 +377,7 @@ def run_classification_scenario(
     scenario = definition["scenario"]
     expected = definition["expected"]
     experiment_id = f"validation-{run_id}-{name}"
-    print(f"\n[{name}] expecting {expected}", flush=True)
+    print(f"\n[{name}] evaluating model against {expected!r} ground truth", flush=True)
     started = time.monotonic()
     pipeline.start_edges(
         experiment_id=experiment_id,
@@ -392,22 +392,15 @@ def run_classification_scenario(
                 lambda: pipeline.truth_exists(experiment_id),
                 settings.drift_start_seconds + 40,
             )
-        pipeline.wait_for(
-            f"central classification {expected}",
-            lambda: pipeline.classification(experiment_id, expected),
+        observed = pipeline.wait_for(
+            "at least one central model decision",
+            lambda: pipeline.classifications(experiment_id),
             settings.scenario_timeout_seconds,
         )
-        if scenario == "none":
-            unexpected = sorted(
-                set(pipeline.classifications(experiment_id)) - {"normal"}
-            )
-            if unexpected:
-                raise ValidationError(
-                    f"no-drift scenario produced false classifications: {unexpected}"
-                )
         passed = True
         error = None
     except ValidationError as exc:
+        observed = pipeline.classifications(experiment_id)
         passed = False
         error = str(exc)
     elapsed = time.monotonic() - started
@@ -417,8 +410,9 @@ def run_classification_scenario(
         "name": name,
         "experiment_id": experiment_id,
         "expected_classification": expected,
+        "observed_classifications": observed,
+        "expected_classification_observed": expected in observed,
         "passed": passed,
-        "accuracy": 1.0 if passed else 0.0,
         "error": error,
         "metrics": metrics,
     }

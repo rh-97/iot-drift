@@ -16,6 +16,13 @@ from apps.edge_node.config import EdgeConfig, FEATURE_NAMES
 from apps.edge_node.signals import SignalGenerator
 
 
+LEGACY_PERIOD_SECONDS = {
+    "temperature_c": 60,
+    "vibration_rms": 5,
+    "humidity_pct": 120,
+}
+
+
 def bucketed(values: list[float], size: int) -> list[float]:
     return [
         statistics.fmean(values[start : start + size])
@@ -28,8 +35,18 @@ def pairwise_correlations(series: list[list[float]]) -> list[float]:
     return [statistics.correlation(left, right) for left, right in combinations(series, 2)]
 
 
-def range_summary(values: list[float]) -> dict[str, float]:
+def range_summary(values: list[float]) -> dict[str, float | None]:
+    if not values:
+        return {"minimum": None, "maximum": None}
     return {"minimum": round(min(values), 6), "maximum": round(max(values), 6)}
+
+
+def rolling_stddev(values: list[float], size: int) -> list[float]:
+    return [
+        statistics.pstdev(values[start : start + size])
+        for start in range(0, len(values), size)
+        if len(values[start : start + size]) == size
+    ]
 
 
 def analyze(
@@ -54,10 +71,15 @@ def analyze(
         feature: [[] for _ in generators]
         for feature in FEATURE_NAMES
     }
+    previous_regimes = [generator.current_regime for generator in generators]
+    regime_transitions = [0 for _ in generators]
     for sample in range(sample_count):
         elapsed = sample / sample_rate_hz
         for node_index, generator in enumerate(generators):
             values = generator.values_at(elapsed)
+            if generator.current_regime != previous_regimes[node_index]:
+                regime_transitions[node_index] += 1
+                previous_regimes[node_index] = generator.current_regime
             for feature in FEATURE_NAMES:
                 series[feature][node_index].append(values[feature])
 
@@ -65,6 +87,10 @@ def analyze(
     for feature, raw in series.items():
         one_second = [bucketed(node, sample_rate_hz) for node in raw]
         ten_seconds = [bucketed(node, sample_rate_hz * 10) for node in raw]
+        rolling_volatility = [
+            rolling_stddev(node, sample_rate_hz * 10) for node in raw
+        ]
+        legacy_lag = LEGACY_PERIOD_SECONDS[feature] * sample_rate_hz
         feature_reports[feature] = {
             "node_mean_range": range_summary([statistics.fmean(node) for node in raw]),
             "raw_stddev_range": range_summary([statistics.pstdev(node) for node in raw]),
@@ -83,12 +109,45 @@ def analyze(
             "lag_one_correlation_range": range_summary(
                 [statistics.correlation(node[:-1], node[1:]) for node in raw]
             ),
+            "legacy_period_correlation_range": range_summary(
+                [
+                    statistics.correlation(node[:-legacy_lag], node[legacy_lag:])
+                    for node in raw
+                    if len(node) > legacy_lag
+                ]
+            ),
+            "rolling_10s_volatility_ratio_range": range_summary(
+                [max(node) / max(min(node), 1e-12) for node in rolling_volatility]
+            ),
         }
+    node_reports = []
+    for node_index in range(expected_nodes):
+        node_reports.append(
+            {
+                "node_id": f"node_{node_index + 1}",
+                "regime_transitions": regime_transitions[node_index],
+                "temperature_vibration_correlation": round(
+                    statistics.correlation(
+                        series["temperature_c"][node_index],
+                        series["vibration_rms"][node_index],
+                    ),
+                    6,
+                ),
+                "temperature_humidity_correlation": round(
+                    statistics.correlation(
+                        series["temperature_c"][node_index],
+                        series["humidity_pct"][node_index],
+                    ),
+                    6,
+                ),
+            }
+        )
     return {
         "duration_seconds": duration_seconds,
         "sample_rate_hz": sample_rate_hz,
         "expected_nodes": expected_nodes,
         "features": feature_reports,
+        "nodes": node_reports,
     }
 
 

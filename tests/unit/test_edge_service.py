@@ -61,7 +61,7 @@ class EdgeNodeServiceTests(unittest.TestCase):
                 for record in publisher.records:
                     validate_record(record)
 
-    def test_sample_emits_one_telemetry_and_three_local_decisions(self) -> None:
+    def test_sample_emits_one_telemetry_and_one_local_decision_batch(self) -> None:
         publisher = MemoryPublisher()
         service = EdgeNodeService(EdgeConfig(scenario="none"), publisher)
 
@@ -69,10 +69,20 @@ class EdgeNodeServiceTests(unittest.TestCase):
 
         topics = [record["topic"] for record in publisher.records]
         self.assertEqual(topics.count(TELEMETRY_TOPIC), 1)
-        self.assertEqual(topics.count(EDGE_DRIFT_TOPIC), 3)
+        self.assertEqual(topics.count(EDGE_DRIFT_TOPIC), 1)
         self.assertNotIn(GROUND_TRUTH_TOPIC, topics)
         for record in publisher.records:
             validate_record(record)
+        batch = next(
+            record["value"]
+            for record in publisher.records
+            if record["topic"] == EDGE_DRIFT_TOPIC
+        )
+        self.assertEqual(len(batch["decisions"]), 3)
+        self.assertEqual(
+            {decision["feature"] for decision in batch["decisions"]},
+            {"temperature_c", "vibration_rms", "humidity_pct"},
+        )
 
     def test_drift_start_emits_ground_truth_once_on_separate_topic(self) -> None:
         publisher = MemoryPublisher()

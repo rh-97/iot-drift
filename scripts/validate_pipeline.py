@@ -477,7 +477,7 @@ def run_malformed(pipeline: Pipeline, run_id: str) -> dict[str, Any]:
         return {"name": "malformed", "passed": False, "error": str(exc)}
 
 
-def event_pair(experiment_id: str, timestamp: datetime) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+def event_pair(experiment_id: str, timestamp: datetime) -> tuple[dict[str, Any], dict[str, Any]]:
     source_id = str(uuid4())
     event_time = timestamp.isoformat(timespec="milliseconds").replace("+00:00", "Z")
     features = {"temperature_c": 20.0, "vibration_rms": 0.4, "humidity_pct": 45.0}
@@ -491,18 +491,11 @@ def event_pair(experiment_id: str, timestamp: datetime) -> tuple[dict[str, Any],
         "sequence": 0,
         "features": features,
     }
-    edges = []
+    decisions = []
     for feature, value in features.items():
-        edges.append(
+        decisions.append(
             {
-                "schema_version": "1.0.0",
-                "event_type": "edge_detection",
                 "event_id": str(uuid4()),
-                "event_time": event_time,
-                "experiment_id": experiment_id,
-                "node_id": "node_1",
-                "source_event_id": source_id,
-                "sequence": 0,
                 "feature": feature,
                 "observed_value": value,
                 "detector": {"name": "adwin", "version": "validation", "parameters": {}},
@@ -512,16 +505,27 @@ def event_pair(experiment_id: str, timestamp: datetime) -> tuple[dict[str, Any],
                 "detection_delay_ms": None,
             }
         )
-    return telemetry, edges
+    batch = {
+        "schema_version": "2.0.0",
+        "event_type": "edge_detection_batch",
+        "event_id": str(uuid4()),
+        "event_time": event_time,
+        "experiment_id": experiment_id,
+        "node_id": "node_1",
+        "source_event_id": source_id,
+        "sequence": 0,
+        "decisions": decisions,
+    }
+    return telemetry, batch
 
 
 def run_late_data(pipeline: Pipeline, run_id: str) -> dict[str, Any]:
     print("\n[late_data] sending an event behind the active watermark", flush=True)
     experiment_id = f"validation-{run_id}-late"
     old_time = datetime.now(timezone.utc) - timedelta(minutes=5)
-    telemetry, edges = event_pair(experiment_id, old_time)
+    telemetry, edge_batch = event_pair(experiment_id, old_time)
     pipeline.publish("sensor.telemetry", [("node_1", telemetry)])
-    pipeline.publish("drift.edge", [("node_1", edge) for edge in edges])
+    pipeline.publish("drift.edge.v2", [("node_1", edge_batch)])
     try:
         pipeline.wait_for(
             "late telemetry persistence",

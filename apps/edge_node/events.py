@@ -11,6 +11,7 @@ from .detectors import DetectionResult
 
 
 SCHEMA_VERSION = "1.0.0"
+EDGE_BATCH_SCHEMA_VERSION = "2.0.0"
 
 
 def utc_now() -> datetime:
@@ -41,25 +42,15 @@ def telemetry_event(
     }
 
 
-def edge_detection_event(
+def edge_detection_decision(
     config: EdgeConfig,
-    event_time: datetime,
-    source_event_id: str,
-    sequence: int,
     feature: str,
     observed_value: float,
     result: DetectionResult,
     detection_delay_ms: float | None,
 ) -> dict[str, Any]:
     return {
-        "schema_version": SCHEMA_VERSION,
-        "event_type": "edge_detection",
         "event_id": str(uuid4()),
-        "event_time": format_utc(event_time),
-        "experiment_id": config.experiment_id,
-        "node_id": config.node_id,
-        "source_event_id": source_event_id,
-        "sequence": sequence,
         "feature": feature,
         "observed_value": observed_value,
         "detector": {
@@ -71,6 +62,26 @@ def edge_detection_event(
         "score": result.score,
         "baseline_estimate": round(result.baseline_estimate, 6),
         "detection_delay_ms": detection_delay_ms,
+    }
+
+
+def edge_detection_batch_event(
+    config: EdgeConfig,
+    event_time: datetime,
+    source_event_id: str,
+    sequence: int,
+    decisions: list[dict[str, Any]],
+) -> dict[str, Any]:
+    return {
+        "schema_version": EDGE_BATCH_SCHEMA_VERSION,
+        "event_type": "edge_detection_batch",
+        "event_id": str(uuid4()),
+        "event_time": format_utc(event_time),
+        "experiment_id": config.experiment_id,
+        "node_id": config.node_id,
+        "source_event_id": source_event_id,
+        "sequence": sequence,
+        "decisions": decisions,
     }
 
 

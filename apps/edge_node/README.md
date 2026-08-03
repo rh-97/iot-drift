@@ -26,7 +26,8 @@ boundary.
 1. The node generates one temperature, vibration, and humidity observation.
 2. It publishes one `sensor.telemetry` record containing all three measurements.
 3. It updates three independent local detectors—one per feature.
-4. It publishes three `drift.edge` decisions linked to the telemetry event ID.
+4. It publishes one `drift.edge.v2` batch containing all three local decisions,
+   linked to the telemetry event ID.
 
 The default `realistic` model combines irregular node traits, semi-Markov operating
 regimes, inertial sensor response, shared and node-local environmental forcing,

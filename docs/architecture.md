@@ -20,7 +20,7 @@ flowchart LR
 
     subgraph Kafka[Kafka event backbone]
         T[sensor.telemetry]
-        L[drift.edge]
+        L[drift.edge.v2]
         C[drift.central]
         D[pipeline.dlq]
     end

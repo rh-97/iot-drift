@@ -9,7 +9,8 @@ from typing import Protocol
 from .config import EdgeConfig, FEATURE_NAMES
 from .detectors import DetectorBank
 from .events import (
-    edge_detection_event,
+    edge_detection_batch_event,
+    edge_detection_decision,
     ground_truth_event,
     telemetry_event,
     utc_now,
@@ -52,20 +53,27 @@ class EdgeNodeService:
         )
         self.publisher.publish(TELEMETRY_TOPIC, self.config.node_id, telemetry)
 
+        decisions = []
         for feature in FEATURE_NAMES:
             result = self.detectors.update(feature, features[feature])
             delay = self._detection_delay_ms(result.drift_detected, elapsed_seconds)
-            decision = edge_detection_event(
-                config=self.config,
-                event_time=event_time,
-                source_event_id=telemetry["event_id"],
-                sequence=self.sequence,
-                feature=feature,
-                observed_value=features[feature],
-                result=result,
-                detection_delay_ms=delay,
+            decisions.append(
+                edge_detection_decision(
+                    config=self.config,
+                    feature=feature,
+                    observed_value=features[feature],
+                    result=result,
+                    detection_delay_ms=delay,
+                )
             )
-            self.publisher.publish(EDGE_DRIFT_TOPIC, self.config.node_id, decision)
+        batch = edge_detection_batch_event(
+            config=self.config,
+            event_time=event_time,
+            source_event_id=telemetry["event_id"],
+            sequence=self.sequence,
+            decisions=decisions,
+        )
+        self.publisher.publish(EDGE_DRIFT_TOPIC, self.config.node_id, batch)
 
         self.sequence += 1
         self._write_health_file()

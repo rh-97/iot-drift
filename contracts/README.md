@@ -1,13 +1,13 @@
 # Event contracts
 
 These JSON Schemas are the shared boundary between edge nodes, Kafka, the central
-processor, storage, and tests. Version `1.0.0` is deliberately small and strict:
+processor, storage, and tests. Contracts are deliberately small and strict:
 unknown fields are rejected so accidental producer/consumer differences fail visibly.
 
 | Contract | Kafka topic | Purpose |
 |---|---|---|
 | `telemetry.schema.json` | `sensor.telemetry` | Three-feature observations from edge nodes |
-| `edge-detection.schema.json` | `drift.edge` | Per-feature local detector decisions |
+| `edge-detection.schema.json` | `drift.edge.v2` | Three local feature decisions for one sample |
 | `central-detection.schema.json` | `drift.central` | Windowed network classification |
 | `dead-letter.schema.json` | `pipeline.dlq` | Rejected payload and diagnostic context |
 | `ground-truth.schema.json` | `experiment.ground_truth` | Evaluation-only injected-drift record |
@@ -30,7 +30,7 @@ ground-truth event and evaluation store. Edge and central models must not subscr
 
 ## Kafka keys
 
-- Telemetry and edge detections are keyed by `node_id` to preserve per-node ordering.
+- Telemetry and edge-detection batches are keyed by `node_id` to preserve per-node ordering.
 - Central detections and ground truth are keyed by `experiment_id`.
 - Dead letters retain their original topic, partition, offset, and payload when known.
 

@@ -7,7 +7,7 @@ from typing import Any, TextIO
 
 
 TELEMETRY_TOPIC = "sensor.telemetry"
-EDGE_DRIFT_TOPIC = "drift.edge"
+EDGE_DRIFT_TOPIC = "drift.edge.v2"
 GROUND_TRUTH_TOPIC = "experiment.ground_truth"
 
 

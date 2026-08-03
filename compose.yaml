@@ -19,14 +19,13 @@ x-edge-environment: &edge-environment
   EDGE_HEALTH_FILE: /tmp/edge-node-health
   KAFKA_BOOTSTRAP_SERVERS: kafka:19092
   KAFKA_TELEMETRY_TOPIC: ${KAFKA_TELEMETRY_TOPIC:-sensor.telemetry}
-  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
+  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge.v2}
   KAFKA_GROUND_TRUTH_TOPIC: ${KAFKA_GROUND_TRUTH_TOPIC:-experiment.ground_truth}
 
 x-central-environment: &central-environment
   EXPECTED_NODES: ${EXPECTED_NODES:-4}
   KAFKA_BOOTSTRAP_SERVERS: kafka:19092
-  KAFKA_TELEMETRY_TOPIC: ${KAFKA_TELEMETRY_TOPIC:-sensor.telemetry}
-  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
+  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge.v2}
   KAFKA_CENTRAL_DRIFT_TOPIC: ${KAFKA_CENTRAL_DRIFT_TOPIC:-drift.central}
   KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC:-pipeline.dlq}
   CENTRAL_CHECKPOINT_ROOT: ${CENTRAL_CHECKPOINT_ROOT:-/opt/iot-drift/checkpoints}
@@ -43,7 +42,7 @@ x-central-environment: &central-environment
 x-storage-environment: &storage-environment
   KAFKA_BOOTSTRAP_SERVERS: kafka:19092
   KAFKA_TELEMETRY_TOPIC: ${KAFKA_TELEMETRY_TOPIC:-sensor.telemetry}
-  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
+  KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge.v2}
   KAFKA_CENTRAL_DRIFT_TOPIC: ${KAFKA_CENTRAL_DRIFT_TOPIC:-drift.central}
   KAFKA_GROUND_TRUTH_TOPIC: ${KAFKA_GROUND_TRUTH_TOPIC:-experiment.ground_truth}
   KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC:-pipeline.dlq}
@@ -119,10 +118,10 @@ services:
         - --bootstrap-server
         - localhost:19092
         - --list
-      interval: 5s
-      timeout: 15s
-      retries: 8
-      start_period: 20s
+      interval: 30s
+      timeout: 30s
+      retries: 4
+      start_period: 90s
     logging:
       driver: json-file
       options:
@@ -149,7 +148,7 @@ services:
     environment:
       KAFKA_NODE_PARTITIONS: ${KAFKA_NODE_PARTITIONS:-4}
       KAFKA_TELEMETRY_TOPIC: ${KAFKA_TELEMETRY_TOPIC:-sensor.telemetry}
-      KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge}
+      KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge.v2}
       KAFKA_CENTRAL_DRIFT_TOPIC: ${KAFKA_CENTRAL_DRIFT_TOPIC:-drift.central}
       KAFKA_GROUND_TRUTH_TOPIC: ${KAFKA_GROUND_TRUTH_TOPIC:-experiment.ground_truth}
       KAFKA_DLQ_TOPIC: ${KAFKA_DLQ_TOPIC:-pipeline.dlq}

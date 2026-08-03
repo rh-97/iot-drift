@@ -7,8 +7,7 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class CentralConfig:
     bootstrap_servers: str = "localhost:9092"
-    telemetry_topic: str = "sensor.telemetry"
-    edge_drift_topic: str = "drift.edge"
+    edge_drift_topic: str = "drift.edge.v2"
     central_drift_topic: str = "drift.central"
     dlq_topic: str = "pipeline.dlq"
     checkpoint_root: str = "/tmp/iot-drift-central-checkpoints"
@@ -26,8 +25,7 @@ class CentralConfig:
     def from_environment(cls) -> "CentralConfig":
         config = cls(
             bootstrap_servers=os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
-            telemetry_topic=os.getenv("KAFKA_TELEMETRY_TOPIC", "sensor.telemetry"),
-            edge_drift_topic=os.getenv("KAFKA_EDGE_DRIFT_TOPIC", "drift.edge"),
+            edge_drift_topic=os.getenv("KAFKA_EDGE_DRIFT_TOPIC", "drift.edge.v2"),
             central_drift_topic=os.getenv("KAFKA_CENTRAL_DRIFT_TOPIC", "drift.central"),
             dlq_topic=os.getenv("KAFKA_DLQ_TOPIC", "pipeline.dlq"),
             checkpoint_root=os.getenv(

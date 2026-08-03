@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import StorageConfig
-from .records import database_record
+from .records import database_records
 
 
 LOGGER = logging.getLogger(__name__)
@@ -33,9 +33,10 @@ class StorageWriter:
                         continue
                     try:
                         event = json.loads(message.value())
-                        record = database_record(event, self.json_adapter)
-                        cursor.execute(record.statement, record.parameters)
-                        stored += 1
+                        records = database_records(event, self.json_adapter)
+                        for record in records:
+                            cursor.execute(record.statement, record.parameters)
+                        stored += len(records)
                     except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
                         LOGGER.warning(
                             "Skipping invalid storage input topic=%s partition=%s offset=%s error=%s",

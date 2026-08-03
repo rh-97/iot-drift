@@ -97,7 +97,13 @@ class ComposeConfigurationTests(unittest.TestCase):
         self.assertEqual(kafka["container_name"], "iot-kafka-broker")
         self.assertEqual(kafka["image"], "apache/kafka:4.3.1")
         self.assertIn("healthcheck", kafka)
+        self.assertEqual(kafka["healthcheck"]["interval"], "30s")
+        self.assertEqual(kafka["healthcheck"]["timeout"], "30s")
         self.assertEqual(topic_init["container_name"], "iot-kafka-topic-init")
+        self.assertEqual(
+            topic_init["environment"]["KAFKA_EDGE_DRIFT_TOPIC"],
+            "drift.edge.v2",
+        )
         self.assertEqual(
             topic_init["depends_on"]["kafka"]["condition"],
             "service_healthy",

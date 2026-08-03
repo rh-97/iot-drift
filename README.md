@@ -105,13 +105,14 @@ Kafka is available to host tools at `localhost:9092`. Containers use the interna
 `kafka:19092` listener. The broker stores its log in the named `iot-kafka-data` volume,
 so a normal `docker compose down` does not delete streamed data.
 
-Five topics are created automatically: `sensor.telemetry`, `drift.edge`,
+Five topics are created automatically: `sensor.telemetry`, `drift.edge.v2`,
 `drift.central`, `experiment.ground_truth`, and `pipeline.dlq`. Telemetry and edge
 detections are keyed by node ID so each node's records retain their Kafka partition
 ordering.
 
 Central decisions appear on `drift.central` after the event-time window and watermark
-close. Invalid telemetry or edge-detection messages are preserved on `pipeline.dlq`.
+close. Invalid edge-detection messages seen by the central processor are preserved
+on `pipeline.dlq`.
 See [apps/central_processor/README.md](apps/central_processor/README.md) for how the
 interpretable classifier combines local votes with central statistics.
 

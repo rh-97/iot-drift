@@ -28,7 +28,7 @@
       "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0},
       "id": 1,
       "options": {"colorMode": "background", "graphMode": "none", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "value_and_name", "wideLayout": true},
-      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT CASE classification WHEN 'normal' THEN 0 WHEN 'local' THEN 1 WHEN 'mixed' THEN 2 WHEN 'global' THEN 3 ELSE 4 END AS \"Current classification\" FROM central_detections WHERE experiment_id = '$experiment' ORDER BY window_end DESC LIMIT 1", "refId": "A"}],
+      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT CASE classification WHEN 'normal' THEN 0 WHEN 'local_drift' THEN 1 WHEN 'mixed_drift' THEN 2 WHEN 'global_drift' THEN 3 WHEN 'insufficient_data' THEN 4 ELSE NULL END AS \"Current classification\" FROM central_detections WHERE experiment_id = '$experiment' ORDER BY window_end DESC LIMIT 1", "refId": "A"}],
       "title": "Current Central Classification",
       "type": "stat"
     },

@@ -206,7 +206,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
     volumes:
       - timescaledb-data:/var/lib/postgresql/data
-      - ./infrastructure/timescaledb/001_schema.sql:/docker-entrypoint-initdb.d/001_schema.sql:ro
+      - ./infrastructure/timescaledb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test:
         - CMD-SHELL
@@ -222,6 +222,31 @@ services:
         max-file: "2"
     networks:
       - pipeline
+
+  database-migrations:
+    image: timescale/timescaledb:2.28.3-pg17
+    container_name: iot-database-migrations
+    restart: "no"
+    environment:
+      PGHOST: timescaledb
+      PGDATABASE: ${POSTGRES_DB:-iot_drift}
+      PGUSER: ${POSTGRES_USER:-iot_drift}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - ./infrastructure/timescaledb:/migrations:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -eu
+        for migration in /migrations/*.sql; do
+          echo "applying $${migration}"
+          psql --set ON_ERROR_STOP=1 --file "$${migration}"
+        done
+    networks:
+      - pipeline
+    depends_on:
+      timescaledb:
+        condition: service_healthy
 
   storage-writer:
     image: iot-drift-storage:local
@@ -258,8 +283,8 @@ services:
     depends_on:
       kafka-init:
         condition: service_completed_successfully
-      timescaledb:
-        condition: service_healthy
+      database-migrations:
+        condition: service_completed_successfully
 
   grafana:
     image: grafana/grafana:13.1.0
@@ -298,8 +323,8 @@ services:
     networks:
       - pipeline
     depends_on:
-      timescaledb:
-        condition: service_healthy
+      database-migrations:
+        condition: service_completed_successfully
 
   edge-1:
     <<: *edge-service

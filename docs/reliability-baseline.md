@@ -1,5 +1,10 @@
 # Reliability baseline
 
+> Historical note: this report predates the realism-first generator correction. Its
+> 4/4 classification result was produced by a generator calibrated against the current
+> detector and is retained only as an infrastructure checkpoint, not as evidence of
+> model quality or a current acceptance target.
+
 The realistic four-node pipeline was validated locally on 1 August 2026 with ADWIN at
 5 samples per second per node. Each sample produced one telemetry event and three local
 feature decisions. The tests used isolated experiment IDs and a fresh Spark checkpoint,

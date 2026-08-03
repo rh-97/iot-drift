@@ -28,11 +28,13 @@ boundary.
 3. It updates three independent local detectors—one per feature.
 4. It publishes three `drift.edge` decisions linked to the telemetry event ID.
 
-The default `realistic` model combines a node-specific baseline, independently phased
-seasonality, a shared environmental factor, autocorrelated sensor noise, bounded
-baseline wander, operating regimes, and occasional decaying transients. Temperature,
-vibration, and humidity use different dynamics. Every stochastic component is seeded,
-so a run remains exactly reproducible without making the nodes move in parallel.
+The default `realistic` model combines irregular node traits, semi-Markov operating
+regimes, inertial sensor response, shared and node-local environmental forcing,
+heteroskedastic autocorrelated noise, mean-reverting sensor wander, and occasional
+decaying disturbances. There is no sinusoidal component in this model. Temperature,
+vibration, and humidity have different response times and react coherently to equipment
+load. Every stochastic component is seeded, so a run remains exactly reproducible
+without making the nodes move in parallel.
 
 Use `--signal-variability simple` only to compare against the earlier sinusoid-plus-
 white-noise model. Transient frequency and shared-environment strength can be adjusted
@@ -43,6 +45,17 @@ Inspect a ten-minute four-node sample statistically with:
 ```bash
 python scripts/analyze_signals.py
 ```
+
+The generator is evaluated only with signal-level statistical checks. Detector results
+are deliberately excluded from its acceptance criteria. To measure the current model
+against ground truth without tuning the generator, run:
+
+```bash
+python scripts/benchmark_detector.py
+```
+
+The benchmark reports the observed confusion matrix, per-class precision and recall,
+normal false-alarm rate, and detection delays even when performance is poor.
 
 ## Scenarios
 

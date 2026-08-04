@@ -12,40 +12,9 @@ from apps.central_processor.config import CentralConfig
 LOGGER = logging.getLogger(__name__)
 
 
-def telemetry_schema() -> Any:
+def edge_detection_batch_schema() -> Any:
     from pyspark.sql.types import (
-        DoubleType,
-        LongType,
-        StringType,
-        StructField,
-        StructType,
-    )
-
-    return StructType(
-        [
-            StructField("schema_version", StringType()),
-            StructField("event_type", StringType()),
-            StructField("event_id", StringType()),
-            StructField("event_time", StringType()),
-            StructField("experiment_id", StringType()),
-            StructField("node_id", StringType()),
-            StructField("sequence", LongType()),
-            StructField(
-                "features",
-                StructType(
-                    [
-                        StructField("temperature_c", DoubleType()),
-                        StructField("vibration_rms", DoubleType()),
-                        StructField("humidity_pct", DoubleType()),
-                    ]
-                ),
-            ),
-        ]
-    )
-
-
-def edge_detection_schema() -> Any:
-    from pyspark.sql.types import (
+        ArrayType,
         BooleanType,
         DoubleType,
         LongType,
@@ -64,10 +33,20 @@ def edge_detection_schema() -> Any:
             StructField("node_id", StringType()),
             StructField("source_event_id", StringType()),
             StructField("sequence", LongType()),
-            StructField("feature", StringType()),
-            StructField("observed_value", DoubleType()),
-            StructField("drift_detected", BooleanType()),
-            StructField("baseline_estimate", DoubleType()),
+            StructField(
+                "decisions",
+                ArrayType(
+                    StructType(
+                        [
+                            StructField("event_id", StringType()),
+                            StructField("feature", StringType()),
+                            StructField("observed_value", DoubleType()),
+                            StructField("drift_detected", BooleanType()),
+                            StructField("baseline_estimate", DoubleType()),
+                        ]
+                    )
+                ),
+            ),
         ]
     )
 
@@ -76,7 +55,7 @@ def read_kafka(spark: Any, config: CentralConfig) -> Any:
     return (
         spark.readStream.format("kafka")
         .option("kafka.bootstrap.servers", config.bootstrap_servers)
-        .option("subscribe", f"{config.telemetry_topic},{config.edge_drift_topic}")
+        .option("subscribe", config.edge_drift_topic)
         .option("startingOffsets", "latest")
         .option("failOnDataLoss", "true")
         .load()
@@ -91,113 +70,58 @@ def read_kafka(spark: Any, config: CentralConfig) -> Any:
     )
 
 
-def parsed_inputs(raw: Any, config: CentralConfig) -> tuple[Any, Any, Any]:
+def parsed_inputs(raw: Any, config: CentralConfig) -> tuple[Any, Any]:
     from pyspark.sql import functions as F
 
-    telemetry_parsed = raw.filter(F.col("topic") == config.telemetry_topic).withColumn(
-        "event", F.from_json("raw_value", telemetry_schema())
+    parsed = raw.filter(F.col("topic") == config.edge_drift_topic).withColumn(
+        "event", F.from_json("raw_value", edge_detection_batch_schema())
     )
-    telemetry_validity = (
-        (F.col("event.schema_version") == "1.0.0")
-        & (F.col("event.event_type") == "telemetry")
-        & F.col("event.event_id").isNotNull()
-        & F.col("event.event_time").isNotNull()
-        & F.col("event.experiment_id").isNotNull()
-        & F.col("event.node_id").isNotNull()
-        & F.col("event.sequence").isNotNull()
-        & F.col("event.features.temperature_c").isNotNull()
-        & F.col("event.features.vibration_rms").isNotNull()
-        & F.col("event.features.humidity_pct").isNotNull()
-    )
-    telemetry = (
-        telemetry_parsed.filter(telemetry_validity)
-        .select(
-            F.col("event.event_id").alias("telemetry_event_id"),
-            F.to_timestamp("event.event_time").alias("telemetry_time"),
-            F.col("event.experiment_id").alias("telemetry_experiment_id"),
-            F.col("event.node_id").alias("telemetry_node_id"),
-            F.col("event.sequence").alias("telemetry_sequence"),
-            F.col("event.features.temperature_c").alias("temperature_c"),
-            F.col("event.features.vibration_rms").alias("vibration_rms"),
-            F.col("event.features.humidity_pct").alias("humidity_pct"),
-        )
-        .withWatermark("telemetry_time", f"{config.watermark_seconds} seconds")
-        .dropDuplicatesWithinWatermark(["telemetry_event_id"])
-    )
-
-    edge_parsed = raw.filter(F.col("topic") == config.edge_drift_topic).withColumn(
-        "event", F.from_json("raw_value", edge_detection_schema())
-    )
-    edge_validity = (
-        (F.col("event.schema_version") == "1.0.0")
-        & (F.col("event.event_type") == "edge_detection")
+    validity = (
+        (F.col("event.schema_version") == "2.0.0")
+        & (F.col("event.event_type") == "edge_detection_batch")
         & F.col("event.event_id").isNotNull()
         & F.col("event.event_time").isNotNull()
         & F.col("event.experiment_id").isNotNull()
         & F.col("event.node_id").isNotNull()
         & F.col("event.source_event_id").isNotNull()
         & F.col("event.sequence").isNotNull()
-        & F.col("event.feature").isin(
-            "temperature_c", "vibration_rms", "humidity_pct"
-        )
-        & F.col("event.observed_value").isNotNull()
-        & F.col("event.drift_detected").isNotNull()
+        & (F.size("event.decisions") == 3)
     )
     edges = (
-        edge_parsed.filter(edge_validity)
+        parsed.filter(validity)
+        .select("event", F.explode("event.decisions").alias("decision"))
         .select(
-            F.col("event.event_id").alias("edge_event_id"),
+            F.col("decision.event_id").alias("edge_event_id"),
             F.to_timestamp("event.event_time").alias("edge_time"),
-            F.col("event.experiment_id").alias("edge_experiment_id"),
-            F.col("event.node_id").alias("edge_node_id"),
+            F.col("event.experiment_id").alias("experiment_id"),
+            F.col("event.node_id").alias("node_id"),
             F.col("event.source_event_id").alias("source_event_id"),
-            F.col("event.sequence").alias("edge_sequence"),
-            F.col("event.feature").alias("feature"),
-            F.col("event.drift_detected").alias("drift_detected"),
-            F.col("event.baseline_estimate").alias("baseline_estimate"),
+            F.col("event.sequence").alias("sequence"),
+            F.col("decision.feature").alias("feature"),
+            F.col("decision.observed_value").alias("observed_value"),
+            F.col("decision.drift_detected").alias("drift_detected"),
+            F.col("decision.baseline_estimate").alias("baseline_estimate"),
+        )
+        .filter(
+            F.col("feature").isin("temperature_c", "vibration_rms", "humidity_pct")
+            & F.col("observed_value").isNotNull()
+            & F.col("drift_detected").isNotNull()
         )
         .withWatermark("edge_time", f"{config.watermark_seconds} seconds")
         .dropDuplicatesWithinWatermark(["edge_event_id"])
     )
 
-    invalid = telemetry_parsed.filter(~telemetry_validity).select(
+    invalid = parsed.filter(~validity).select(
         "topic", "message_key", "raw_value", "partition", "offset"
-    ).unionByName(
-        edge_parsed.filter(~edge_validity).select(
-            "topic", "message_key", "raw_value", "partition", "offset"
-        )
     )
-    return telemetry, edges, invalid
+    return edges, invalid
 
 
-def joined_windows(telemetry: Any, edges: Any, config: CentralConfig) -> Any:
+def edge_windows(edges: Any, config: CentralConfig) -> Any:
     from pyspark.sql import functions as F
 
-    tolerance = F.expr(f"INTERVAL {config.watermark_seconds} SECONDS")
-    condition = (
-        (telemetry.telemetry_event_id == edges.source_event_id)
-        & (telemetry.telemetry_experiment_id == edges.edge_experiment_id)
-        & (telemetry.telemetry_node_id == edges.edge_node_id)
-        & (telemetry.telemetry_sequence == edges.edge_sequence)
-        & (edges.edge_time >= telemetry.telemetry_time - tolerance)
-        & (edges.edge_time <= telemetry.telemetry_time + tolerance)
-    )
-    joined = telemetry.join(edges, condition, "inner").select(
-        F.col("telemetry_experiment_id").alias("experiment_id"),
-        "telemetry_time",
-        F.col("telemetry_node_id").alias("node_id"),
-        "source_event_id",
-        F.col("telemetry_sequence").alias("sequence"),
-        "feature",
-        F.when(F.col("feature") == "temperature_c", F.col("temperature_c"))
-        .when(F.col("feature") == "vibration_rms", F.col("vibration_rms"))
-        .otherwise(F.col("humidity_pct"))
-        .alias("observed_value"),
-        "baseline_estimate",
-        "drift_detected",
-    )
-    return joined.groupBy(
-        F.window("telemetry_time", f"{config.window_seconds} seconds"),
+    return edges.groupBy(
+        F.window("edge_time", f"{config.window_seconds} seconds"),
         "experiment_id",
     ).agg(
         F.collect_list(
@@ -282,7 +206,7 @@ def main() -> None:
     Path(config.checkpoint_root).mkdir(parents=True, exist_ok=True)
     spark = (
         SparkSession.builder.appName("iot-drift-central-processor")
-        .master("local[*]")
+        .master("local[2]")
         .config("spark.sql.session.timeZone", "UTC")
         .config("spark.sql.shuffle.partitions", str(config.expected_nodes))
         .config("spark.ui.port", "4040")
@@ -291,12 +215,12 @@ def main() -> None:
     spark.sparkContext.setLogLevel("WARN")
 
     raw = read_kafka(spark, config)
-    telemetry, edges, invalid = parsed_inputs(raw, config)
-    windows = joined_windows(telemetry, edges, config)
+    edges, invalid = parsed_inputs(raw, config)
+    windows = edge_windows(edges, config)
 
     central_query = (
         windows.writeStream.outputMode("append")
-        .option("checkpointLocation", f"{config.checkpoint_root}/central")
+        .option("checkpointLocation", f"{config.checkpoint_root}/central-v2")
         .foreachBatch(central_batch_writer(config))
         .queryName("central-drift-classification")
         .start()
@@ -307,7 +231,7 @@ def main() -> None:
         .outputMode("append")
         .option("kafka.bootstrap.servers", config.bootstrap_servers)
         .option("topic", config.dlq_topic)
-        .option("checkpointLocation", f"{config.checkpoint_root}/dlq")
+        .option("checkpointLocation", f"{config.checkpoint_root}/dlq-v2")
         .queryName("invalid-event-routing")
         .start()
     )
@@ -315,10 +239,9 @@ def main() -> None:
     # detects a dead Spark process, so readiness means both streaming queries started.
     Path(config.health_file).touch()
     LOGGER.info(
-        "central processor started expected_nodes=%s window_seconds=%s topics=%s,%s",
+        "central processor started expected_nodes=%s window_seconds=%s topic=%s",
         config.expected_nodes,
         config.window_seconds,
-        config.telemetry_topic,
         config.edge_drift_topic,
     )
     try:

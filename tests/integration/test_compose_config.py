@@ -39,6 +39,7 @@ class ComposeConfigurationTests(unittest.TestCase):
                 "kafka-init",
                 "central-processor",
                 "timescaledb",
+                "database-migrations",
                 "storage-writer",
                 "grafana",
                 "edge-1",
@@ -96,7 +97,13 @@ class ComposeConfigurationTests(unittest.TestCase):
         self.assertEqual(kafka["container_name"], "iot-kafka-broker")
         self.assertEqual(kafka["image"], "apache/kafka:4.3.1")
         self.assertIn("healthcheck", kafka)
+        self.assertEqual(kafka["healthcheck"]["interval"], "30s")
+        self.assertEqual(kafka["healthcheck"]["timeout"], "30s")
         self.assertEqual(topic_init["container_name"], "iot-kafka-topic-init")
+        self.assertEqual(
+            topic_init["environment"]["KAFKA_EDGE_DRIFT_TOPIC"],
+            "drift.edge.v2",
+        )
         self.assertEqual(
             topic_init["depends_on"]["kafka"]["condition"],
             "service_healthy",
@@ -139,6 +146,7 @@ class ComposeConfigurationTests(unittest.TestCase):
     def test_storage_services_are_named_persistent_and_ordered(self) -> None:
         config = compose_config()
         database = config["services"]["timescaledb"]
+        migrations = config["services"]["database-migrations"]
         writer = config["services"]["storage-writer"]
 
         self.assertEqual(database["container_name"], "iot-timescaledb")
@@ -147,10 +155,17 @@ class ComposeConfigurationTests(unittest.TestCase):
         self.assertTrue(
             any(volume["source"] == "timescaledb-data" for volume in database["volumes"])
         )
+        self.assertEqual(migrations["container_name"], "iot-database-migrations")
+        self.assertEqual(
+            migrations["depends_on"]["timescaledb"]["condition"],
+            "service_healthy",
+        )
+        self.assertIn("/migrations/*.sql", " ".join(migrations["command"]))
         self.assertEqual(writer["container_name"], "iot-storage-writer")
         self.assertTrue(writer["read_only"])
         self.assertEqual(
-            writer["depends_on"]["timescaledb"]["condition"], "service_healthy"
+            writer["depends_on"]["database-migrations"]["condition"],
+            "service_completed_successfully",
         )
         self.assertEqual(
             writer["depends_on"]["kafka-init"]["condition"],
@@ -187,7 +202,8 @@ class ComposeConfigurationTests(unittest.TestCase):
         self.assertEqual(grafana["image"], "grafana/grafana:13.1.0")
         self.assertIn("healthcheck", grafana)
         self.assertEqual(
-            grafana["depends_on"]["timescaledb"]["condition"], "service_healthy"
+            grafana["depends_on"]["database-migrations"]["condition"],
+            "service_completed_successfully",
         )
         self.assertTrue(
             any(volume["source"] == "grafana-data" for volume in grafana["volumes"])

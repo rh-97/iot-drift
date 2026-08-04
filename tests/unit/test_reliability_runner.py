@@ -9,7 +9,7 @@ class ReliabilityRunnerTests(unittest.TestCase):
         output = """
 GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG CONSUMER-ID
 iot-storage-writer-v1 sensor.telemetry 0 100 103 3 consumer-a
-iot-storage-writer-v1 drift.edge 0 200 205 5 consumer-a
+iot-storage-writer-v1 drift.edge.v2 0 200 205 5 consumer-a
 """
 
         result = parse_consumer_group_lag(output)
@@ -18,17 +18,17 @@ iot-storage-writer-v1 drift.edge 0 200 205 5 consumer-a
         self.assertEqual(len(result["partitions"]), 2)
 
     def test_late_probe_pair_links_all_three_features(self) -> None:
-        telemetry, edges = event_pair(
+        telemetry, edge_batch = event_pair(
             "validation-probe", datetime(2026, 8, 1, tzinfo=timezone.utc)
         )
 
-        self.assertEqual(len(edges), 3)
+        self.assertEqual(len(edge_batch["decisions"]), 3)
         self.assertEqual(
-            {edge["feature"] for edge in edges},
+            {edge["feature"] for edge in edge_batch["decisions"]},
             {"temperature_c", "vibration_rms", "humidity_pct"},
         )
         self.assertTrue(
-            all(edge["source_event_id"] == telemetry["event_id"] for edge in edges)
+            edge_batch["source_event_id"] == telemetry["event_id"]
         )
 
 

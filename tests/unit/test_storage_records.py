@@ -1,6 +1,6 @@
 import unittest
 
-from apps.storage_writer.records import database_record
+from apps.storage_writer.records import database_record, database_records
 
 
 def wrapped(value):
@@ -54,6 +54,35 @@ class StorageRecordTests(unittest.TestCase):
             record.parameters[-1],
             ("json", {"temperature_c": {"status": "normal"}}),
         )
+
+    def test_edge_batch_expands_to_three_database_rows(self):
+        event = {
+            "event_type": "edge_detection_batch",
+            "event_time": "2026-08-01T00:00:00Z",
+            "experiment_id": "exp",
+            "node_id": "node_1",
+            "source_event_id": "source",
+            "sequence": 7,
+            "decisions": [],
+        }
+        for feature in ("temperature_c", "vibration_rms", "humidity_pct"):
+            event["decisions"].append(
+                {
+                    "event_id": feature,
+                    "feature": feature,
+                    "observed_value": 1.0,
+                    "detector": {"name": "adwin"},
+                    "drift_detected": False,
+                    "score": 0.0,
+                    "baseline_estimate": 1.0,
+                    "detection_delay_ms": None,
+                }
+            )
+
+        records = database_records(event, wrapped)
+
+        self.assertEqual(len(records), 3)
+        self.assertTrue(all("INSERT INTO edge_detections" in r.statement for r in records))
 
     def test_unknown_event_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unsupported event_type"):

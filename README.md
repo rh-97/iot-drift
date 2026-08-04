@@ -105,13 +105,14 @@ Kafka is available to host tools at `localhost:9092`. Containers use the interna
 `kafka:19092` listener. The broker stores its log in the named `iot-kafka-data` volume,
 so a normal `docker compose down` does not delete streamed data.
 
-Five topics are created automatically: `sensor.telemetry`, `drift.edge`,
+Five topics are created automatically: `sensor.telemetry`, `drift.edge.v2`,
 `drift.central`, `experiment.ground_truth`, and `pipeline.dlq`. Telemetry and edge
 detections are keyed by node ID so each node's records retain their Kafka partition
 ordering.
 
 Central decisions appear on `drift.central` after the event-time window and watermark
-close. Invalid telemetry or edge-detection messages are preserved on `pipeline.dlq`.
+close. Invalid edge-detection messages seen by the central processor are preserved
+on `pipeline.dlq`.
 See [apps/central_processor/README.md](apps/central_processor/README.md) for how the
 interpretable classifier combines local votes with central statistics.
 
@@ -126,6 +127,15 @@ Open the live dashboard at
 It is anonymously viewable on the local machine; administrative credentials come from
 `.env`. The repository provisions the data source, experiment and node filters, three
 feature plots, local alerts, central classification, ground truth, and rejected events.
+
+The linked [baseline model evaluation dashboard](http://localhost:3000/d/iot-drift-model-evaluation)
+compares injected ground truth with local detector events and central 10-second
+classification windows. Its headline metrics use the selected Grafana time range
+(30 minutes by default). Local detections are matched to affected node-feature targets
+within a fixed 60-second tolerance; unmatched alerts are false positives and expired
+unmatched targets are false negatives. Ground truth is used only for evaluation and is
+never fed into either model. Database migrations are reapplied idempotently by the
+one-shot `database-migrations` Compose service whenever the dependent services start.
 
 ## Validate the complete pipeline
 
@@ -145,7 +155,8 @@ and [tests/e2e/README.md](tests/e2e/README.md) for focused reruns.
 
 ## Working agreement
 
-- Development happens on `codex/realistic-streaming-pipeline`.
+- Each code task starts from the latest `master` on a new `codex/` branch.
+- Changes are pushed for pull-request review before they are merged into `master`.
 - One concern is kept per commit so any change is easy to revert.
 - Generated telemetry, checkpoints, dashboards images, and secrets are not committed.
 - A phase must pass its acceptance checks before work begins on the next phase.

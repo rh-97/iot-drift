@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://iot-drift.local/schemas/edge-detection/1.0.0",
-  "title": "Edge drift detection event",
-  "description": "A feature-level decision made locally by one edge node.",
+  "$id": "https://iot-drift.local/schemas/edge-detection/2.0.0",
+  "title": "Edge drift detection batch",
+  "description": "The three feature-level decisions for one edge-node sample.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -14,17 +14,11 @@
     "node_id",
     "source_event_id",
     "sequence",
-    "feature",
-    "observed_value",
-    "detector",
-    "drift_detected",
-    "score",
-    "baseline_estimate",
-    "detection_delay_ms"
+    "decisions"
   ],
   "properties": {
-    "schema_version": {"const": "1.0.0"},
-    "event_type": {"const": "edge_detection"},
+    "schema_version": {"const": "2.0.0"},
+    "event_type": {"const": "edge_detection_batch"},
     "event_id": {"type": "string", "format": "uuid"},
     "event_time": {
       "type": "string",
@@ -40,28 +34,50 @@
     "node_id": {"type": "string", "pattern": "^node_[1-9][0-9]*$"},
     "source_event_id": {"type": "string", "format": "uuid"},
     "sequence": {"type": "integer", "minimum": 0},
-    "feature": {
-      "enum": ["temperature_c", "vibration_rms", "humidity_pct"]
-    },
-    "observed_value": {"type": "number"},
-    "detector": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["name", "version", "parameters"],
-      "properties": {
-        "name": {"enum": ["adwin", "page_hinkley", "kswin"]},
-        "version": {"type": "string", "minLength": 1, "maxLength": 50},
-        "parameters": {"type": "object"}
+    "decisions": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "feature",
+          "observed_value",
+          "detector",
+          "drift_detected",
+          "score",
+          "baseline_estimate",
+          "detection_delay_ms"
+        ],
+        "properties": {
+          "event_id": {"type": "string", "format": "uuid"},
+          "feature": {
+            "enum": ["temperature_c", "vibration_rms", "humidity_pct"]
+          },
+          "observed_value": {"type": "number"},
+          "detector": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "version", "parameters"],
+            "properties": {
+              "name": {"enum": ["adwin", "page_hinkley", "kswin"]},
+              "version": {"type": "string", "minLength": 1, "maxLength": 50},
+              "parameters": {"type": "object"}
+            }
+          },
+          "drift_detected": {"type": "boolean"},
+          "score": {"type": ["number", "null"]},
+          "baseline_estimate": {"type": ["number", "null"]},
+          "detection_delay_ms": {
+            "oneOf": [
+              {"type": "number", "minimum": 0},
+              {"type": "null"}
+            ]
+          }
+        }
       }
-    },
-    "drift_detected": {"type": "boolean"},
-    "score": {"type": ["number", "null"]},
-    "baseline_estimate": {"type": ["number", "null"]},
-    "detection_delay_ms": {
-      "oneOf": [
-        {"type": "number", "minimum": 0},
-        {"type": "null"}
-      ]
     }
   }
 }

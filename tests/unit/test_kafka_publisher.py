@@ -67,9 +67,9 @@ class KafkaPublisherTests(unittest.TestCase):
         publisher = KafkaPublisher(producer)
 
         publisher.publish(
-            "drift.edge",
+            "drift.edge.v2",
             "node_1",
-            {"schema_version": "1.0.0", "event_type": "edge_detection"},
+            {"schema_version": "2.0.0", "event_type": "edge_detection_batch"},
         )
 
         self.assertEqual(len(producer.produced), 1)
@@ -85,9 +85,9 @@ class KafkaPublisherTests(unittest.TestCase):
         producer = FakeProducer(delivery_error="broker rejected record")
         publisher = KafkaPublisher(producer)
         publisher.publish(
-            "drift.edge",
+            "drift.edge.v2",
             "node_1",
-            {"schema_version": "1.0.0", "event_type": "edge_detection"},
+            {"schema_version": "2.0.0", "event_type": "edge_detection_batch"},
         )
 
         with self.assertRaisesRegex(RuntimeError, "broker rejected record"):

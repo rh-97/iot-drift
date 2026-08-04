@@ -109,3 +109,34 @@ def database_record(event: dict[str, Any], json_adapter: Any) -> DatabaseRecord:
             ),
         )
     raise ValueError(f"unsupported event_type: {event_type!r}")
+
+
+def database_records(
+    event: dict[str, Any], json_adapter: Any
+) -> list[DatabaseRecord]:
+    if event.get("event_type") != "edge_detection_batch":
+        return [database_record(event, json_adapter)]
+
+    records = []
+    for decision in event["decisions"]:
+        records.append(
+            DatabaseRecord(
+                EDGE_SQL,
+                (
+                    event["event_time"],
+                    decision["event_id"],
+                    event["experiment_id"],
+                    event["node_id"],
+                    event["source_event_id"],
+                    event["sequence"],
+                    decision["feature"],
+                    decision["observed_value"],
+                    json_adapter(decision["detector"]),
+                    decision["drift_detected"],
+                    decision["score"],
+                    decision["baseline_estimate"],
+                    decision["detection_delay_ms"],
+                ),
+            )
+        )
+    return records

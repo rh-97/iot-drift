@@ -24,7 +24,7 @@ Kafka uses `localhost:9092` from the host and `kafka:19092` inside Compose. Its 
 | Topic | Partitions | Producer in the current phase |
 | --- | ---: | --- |
 | `sensor.telemetry` | one per configured edge node | Edge nodes |
-| `drift.edge` | one per configured edge node | Edge nodes |
+| `drift.edge.v2` | one per configured edge node | Edge nodes |
 | `drift.central` | 1 | Central processor |
 | `experiment.ground_truth` | 1 | Edge scenario injector |
 | `pipeline.dlq` | 1 | Central validation |

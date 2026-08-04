@@ -60,7 +60,7 @@ class EventContractTests(unittest.TestCase):
 
     def test_edge_detection_only_accepts_known_features(self) -> None:
         event = load_json(EXAMPLES / "edge-detection.json")
-        event["feature"] = "pressure_kpa"
+        event["decisions"][0]["feature"] = "pressure_kpa"
 
         with self.assertRaises(ValidationError):
             validator_for("edge-detection.schema.json").validate(event)
@@ -68,6 +68,13 @@ class EventContractTests(unittest.TestCase):
     def test_edge_detection_requires_source_event_link(self) -> None:
         event = load_json(EXAMPLES / "edge-detection.json")
         del event["source_event_id"]
+
+        with self.assertRaises(ValidationError):
+            validator_for("edge-detection.schema.json").validate(event)
+
+    def test_edge_detection_batch_requires_exactly_three_decisions(self) -> None:
+        event = load_json(EXAMPLES / "edge-detection.json")
+        event["decisions"].pop()
 
         with self.assertRaises(ValidationError):
             validator_for("edge-detection.schema.json").validate(event)

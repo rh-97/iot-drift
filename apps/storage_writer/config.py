@@ -17,7 +17,7 @@ class StorageConfig:
     def from_environment(cls) -> "StorageConfig":
         topics = (
             os.getenv("KAFKA_TELEMETRY_TOPIC", "sensor.telemetry"),
-            os.getenv("KAFKA_EDGE_DRIFT_TOPIC", "drift.edge"),
+            os.getenv("KAFKA_EDGE_DRIFT_TOPIC", "drift.edge.v2"),
             os.getenv("KAFKA_CENTRAL_DRIFT_TOPIC", "drift.central"),
             os.getenv("KAFKA_GROUND_TRUTH_TOPIC", "experiment.ground_truth"),
             os.getenv("KAFKA_DLQ_TOPIC", "pipeline.dlq"),

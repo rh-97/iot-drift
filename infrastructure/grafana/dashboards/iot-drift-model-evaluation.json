@@ -1,0 +1,220 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 0,
+        "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+        "enable": true,
+        "hide": false,
+        "iconColor": "orange",
+        "name": "Injected ground truth",
+        "rawQuery": "SELECT truth_start AS time, truth_end AS timeend, upper(scope) || ' ' || shape || ' drift · ' || direction AS text, array_to_string(affected_nodes, ',') || ' · ' || array_to_string(affected_features, ',') AS tags FROM ground_truth_intervals WHERE experiment_id = '$experiment' AND truth_start <= $__timeTo() AND truth_end >= $__timeFrom() ORDER BY truth_start",
+        "target": {"format": "table", "rawQuery": true}
+      }
+    ]
+  },
+  "description": "Presentation-focused evaluation of baseline local change detectors and the baseline central network classifier against injected ground truth.",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [
+    {
+      "asDropdown": false,
+      "icon": "dashboard",
+      "includeVars": true,
+      "keepTime": true,
+      "targetBlank": false,
+      "title": "Pipeline Overview",
+      "tooltip": "Open the operational dashboard",
+      "type": "link",
+      "url": "/d/iot-drift-overview"
+    }
+  ],
+  "liveNow": true,
+  "panels": [
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Affected node-feature targets detected within 60 seconds of injected drift onset. Pending targets are excluded.",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "min": 0, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 0.6}, {"color": "green", "value": 0.8}]}, "unit": "percentunit"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0},
+      "id": 1,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto", "wideLayout": true},
+      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT COUNT(*) FILTER (WHERE evaluation = 'detected')::DOUBLE PRECISION / NULLIF(COUNT(*) FILTER (WHERE evaluation IN ('detected','missed')), 0) AS \"Local event recall\" FROM local_truth_event_evaluation WHERE experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) AND $__timeFilter(truth_time)", "refId": "A"}],
+      "title": "Local Event Recall",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Unmatched local detector alerts normalized by the selected dashboard duration.",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 1}, {"color": "red", "value": 5}]}, "unit": "short"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 6, "x": 6, "y": 0},
+      "id": 2,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto", "wideLayout": true},
+      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT COUNT(*) FILTER (WHERE evaluation = 'false_positive') * 3600000.0 / GREATEST(${__to}::DOUBLE PRECISION - ${__from}::DOUBLE PRECISION, 1.0) AS \"False alerts / hour\" FROM local_alert_evaluation WHERE experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) AND $__timeFilter(event_time)", "refId": "A"}],
+      "title": "Local False Alerts / Hour",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Macro-averaged F1 across ground-truth classes present in central 10-second windows.",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "min": 0, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 0.6}, {"color": "green", "value": 0.8}]}, "unit": "percentunit"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 6, "x": 12, "y": 0},
+      "id": 3,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto", "wideLayout": true},
+      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "WITH labels(label) AS (VALUES ('normal'),('local_drift'),('mixed_drift'),('global_drift')), decisions AS (SELECT expected_classification, classification FROM central_window_evaluation WHERE experiment_id = '$experiment' AND $__timeFilter(window_end)), scores AS (SELECT label, COUNT(*) FILTER (WHERE expected_classification = label AND classification = label)::DOUBLE PRECISION AS tp, COUNT(*) FILTER (WHERE expected_classification <> label AND classification = label)::DOUBLE PRECISION AS fp, COUNT(*) FILTER (WHERE expected_classification = label AND classification <> label)::DOUBLE PRECISION AS fn, COUNT(*) FILTER (WHERE expected_classification = label) AS support FROM labels CROSS JOIN decisions GROUP BY label) SELECT AVG((2.0 * tp) / NULLIF(2.0 * tp + fp + fn, 0.0)) AS \"Central macro F1\" FROM scores WHERE support > 0", "refId": "A"}],
+      "title": "Central Macro F1",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Fraction of central windows whose classification differs from injected ground truth, including unavailable windows.",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "decimals": 1, "min": 0, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "yellow", "value": 0.1}, {"color": "red", "value": 0.25}]}, "unit": "percentunit"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 6, "x": 18, "y": 0},
+      "id": 4,
+      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto", "wideLayout": true},
+      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT AVG((classification <> expected_classification)::INTEGER)::DOUBLE PRECISION AS \"Central misclassification rate\" FROM central_window_evaluation WHERE experiment_id = '$experiment' AND $__timeFilter(window_end)", "refId": "A"}],
+      "title": "Central Misclassification Rate",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "T is the selected Grafana time range. Local models are scored as event detectors with a fixed 60-second matching tolerance; the central model is scored on each 10-second classification window.",
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 4, "w": 24, "x": 0, "y": 5},
+      "id": 5,
+      "options": {"code": {"language": "plaintext", "showLineNumbers": false, "showMiniMap": false}, "content": "### Baseline model evaluation\n**Local:** River change detectors · **Central:** edge consensus with central statistics · **T:** selected dashboard range · **Event tolerance:** 60 seconds\n\nGreen markers are matched detections; red markers are false alerts or missed injected events. Ground-truth regions are evaluation-only and never enter either model.", "mode": "markdown"},
+      "pluginVersion": "13.1.0",
+      "title": "Evaluation Protocol",
+      "transparent": true,
+      "type": "text"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Temperature streams with local detector outcomes and injected ground-truth regions.",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 4, "showPoints": "never", "spanNulls": false}, "unit": "celsius"}, "overrides": [{"matcher": {"id": "byRegexp", "options": ".*true positive.*"}, "properties": [{"id": "color", "value": {"fixedColor": "green", "mode": "fixed"}}, {"id": "custom.drawStyle", "value": "points"}, {"id": "custom.lineWidth", "value": 0}, {"id": "custom.pointSize", "value": 9}, {"id": "custom.showPoints", "value": "always"}]}, {"matcher": {"id": "byRegexp", "options": ".*(false positive|false negative).*"}, "properties": [{"id": "color", "value": {"fixedColor": "red", "mode": "fixed"}}, {"id": "custom.drawStyle", "value": "points"}, {"id": "custom.lineWidth", "value": 0}, {"id": "custom.pointSize", "value": 9}, {"id": "custom.showPoints", "value": "always"}]}]},
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 9},
+      "id": 6,
+      "options": {"legend": {"calcs": ["lastNotNull", "mean"], "displayMode": "table", "placement": "right", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
+      "targets": [
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, temperature_c AS value FROM telemetry_1s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"},
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT event_time AS time, node_id || ' · ' || replace(evaluation, '_', ' ') AS metric, observed_value AS value FROM local_alert_evaluation WHERE $__timeFilter(event_time) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) AND feature = 'temperature_c' ORDER BY 1", "refId": "B"},
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT target.evaluation_deadline AS time, target.node_id || ' · false negative' AS metric, sample.temperature_c AS value FROM local_truth_event_evaluation AS target JOIN LATERAL (SELECT telemetry.temperature_c FROM telemetry WHERE telemetry.experiment_id = target.experiment_id AND telemetry.node_id = target.node_id ORDER BY ABS(EXTRACT(EPOCH FROM (telemetry.event_time - target.evaluation_deadline))) LIMIT 1) AS sample ON TRUE WHERE target.evaluation = 'missed' AND target.feature = 'temperature_c' AND target.experiment_id = '$experiment' AND target.node_id IN (${node:sqlstring}) AND $__timeFilter(target.evaluation_deadline) ORDER BY 1", "refId": "C"}
+      ],
+      "title": "Temperature · Stream and Local Outcomes",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Vibration streams with local detector outcomes and injected ground-truth regions.",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 4, "showPoints": "never", "spanNulls": false}}, "overrides": [{"matcher": {"id": "byRegexp", "options": ".*true positive.*"}, "properties": [{"id": "color", "value": {"fixedColor": "green", "mode": "fixed"}}, {"id": "custom.drawStyle", "value": "points"}, {"id": "custom.lineWidth", "value": 0}, {"id": "custom.pointSize", "value": 8}, {"id": "custom.showPoints", "value": "always"}]}, {"matcher": {"id": "byRegexp", "options": ".*(false positive|false negative).*"}, "properties": [{"id": "color", "value": {"fixedColor": "red", "mode": "fixed"}}, {"id": "custom.drawStyle", "value": "points"}, {"id": "custom.lineWidth", "value": 0}, {"id": "custom.pointSize", "value": 8}, {"id": "custom.showPoints", "value": "always"}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 17},
+      "id": 7,
+      "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
+      "targets": [
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, vibration_rms AS value FROM telemetry_1s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"},
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT event_time AS time, node_id || ' · ' || replace(evaluation, '_', ' ') AS metric, observed_value AS value FROM local_alert_evaluation WHERE $__timeFilter(event_time) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) AND feature = 'vibration_rms' ORDER BY 1", "refId": "B"},
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT target.evaluation_deadline AS time, target.node_id || ' · false negative' AS metric, sample.vibration_rms AS value FROM local_truth_event_evaluation AS target JOIN LATERAL (SELECT telemetry.vibration_rms FROM telemetry WHERE telemetry.experiment_id = target.experiment_id AND telemetry.node_id = target.node_id ORDER BY ABS(EXTRACT(EPOCH FROM (telemetry.event_time - target.evaluation_deadline))) LIMIT 1) AS sample ON TRUE WHERE target.evaluation = 'missed' AND target.feature = 'vibration_rms' AND target.experiment_id = '$experiment' AND target.node_id IN (${node:sqlstring}) AND $__timeFilter(target.evaluation_deadline) ORDER BY 1", "refId": "C"}
+      ],
+      "title": "Vibration · Stream and Local Outcomes",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Humidity streams with local detector outcomes and injected ground-truth regions.",
+      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"axisCenteredZero": false, "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto", "drawStyle": "line", "fillOpacity": 8, "lineInterpolation": "linear", "lineWidth": 2, "pointSize": 4, "showPoints": "never", "spanNulls": false}, "unit": "percent"}, "overrides": [{"matcher": {"id": "byRegexp", "options": ".*true positive.*"}, "properties": [{"id": "color", "value": {"fixedColor": "green", "mode": "fixed"}}, {"id": "custom.drawStyle", "value": "points"}, {"id": "custom.lineWidth", "value": 0}, {"id": "custom.pointSize", "value": 8}, {"id": "custom.showPoints", "value": "always"}]}, {"matcher": {"id": "byRegexp", "options": ".*(false positive|false negative).*"}, "properties": [{"id": "color", "value": {"fixedColor": "red", "mode": "fixed"}}, {"id": "custom.drawStyle", "value": "points"}, {"id": "custom.lineWidth", "value": 0}, {"id": "custom.pointSize", "value": 8}, {"id": "custom.showPoints", "value": "always"}]}]},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 17},
+      "id": 8,
+      "options": {"legend": {"calcs": [], "displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
+      "targets": [
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT bucket AS time, node_id AS metric, humidity_pct AS value FROM telemetry_1s WHERE $__timeFilter(bucket) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) ORDER BY 1", "refId": "A"},
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT event_time AS time, node_id || ' · ' || replace(evaluation, '_', ' ') AS metric, observed_value AS value FROM local_alert_evaluation WHERE $__timeFilter(event_time) AND experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) AND feature = 'humidity_pct' ORDER BY 1", "refId": "B"},
+        {"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT target.evaluation_deadline AS time, target.node_id || ' · false negative' AS metric, sample.humidity_pct AS value FROM local_truth_event_evaluation AS target JOIN LATERAL (SELECT telemetry.humidity_pct FROM telemetry WHERE telemetry.experiment_id = target.experiment_id AND telemetry.node_id = target.node_id ORDER BY ABS(EXTRACT(EPOCH FROM (telemetry.event_time - target.evaluation_deadline))) LIMIT 1) AS sample ON TRUE WHERE target.evaluation = 'missed' AND target.feature = 'humidity_pct' AND target.experiment_id = '$experiment' AND target.node_id IN (${node:sqlstring}) AND $__timeFilter(target.evaluation_deadline) ORDER BY 1", "refId": "C"}
+      ],
+      "title": "Humidity · Stream and Local Outcomes",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Ground truth, central prediction, and correctness aligned to each 10-second decision window.",
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "mappings": [{"options": {"0": {"color": "green", "index": 0, "text": "NORMAL"}, "1": {"color": "orange", "index": 1, "text": "LOCAL"}, "2": {"color": "purple", "index": 2, "text": "MIXED"}, "3": {"color": "red", "index": 3, "text": "GLOBAL"}, "4": {"color": "yellow", "index": 4, "text": "INSUFFICIENT"}, "10": {"color": "green", "index": 5, "text": "CORRECT"}, "11": {"color": "red", "index": 6, "text": "FALSE POSITIVE"}, "12": {"color": "red", "index": 7, "text": "FALSE NEGATIVE"}, "13": {"color": "dark-red", "index": 8, "text": "WRONG CLASS"}, "14": {"color": "yellow", "index": 9, "text": "UNAVAILABLE"}}, "type": "value"}], "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}}, "overrides": []},
+      "gridPos": {"h": 7, "w": 24, "x": 0, "y": 25},
+      "id": 9,
+      "options": {"alignValue": "left", "legend": {"displayMode": "list", "placement": "bottom", "showLegend": false}, "mergeValues": true, "rowHeight": 0.8, "showValue": "always", "tooltip": {"mode": "single", "sort": "none"}},
+      "targets": [{"editorMode": "code", "format": "time_series", "rawQuery": true, "rawSql": "SELECT window_start AS time, CASE expected_classification WHEN 'normal' THEN 0 WHEN 'local_drift' THEN 1 WHEN 'mixed_drift' THEN 2 WHEN 'global_drift' THEN 3 ELSE 4 END AS \"Ground truth\", CASE classification WHEN 'normal' THEN 0 WHEN 'local_drift' THEN 1 WHEN 'mixed_drift' THEN 2 WHEN 'global_drift' THEN 3 ELSE 4 END AS \"Central prediction\", CASE evaluation WHEN 'correct' THEN 10 WHEN 'false_positive' THEN 11 WHEN 'false_negative' THEN 12 WHEN 'wrong_class' THEN 13 ELSE 14 END AS \"Evaluation\" FROM central_window_evaluation WHERE experiment_id = '$experiment' AND $__timeFilter(window_end) ORDER BY window_start", "refId": "A"}],
+      "title": "Central Classification · Ground Truth vs Prediction",
+      "type": "state-timeline"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Event-centric local detector performance by sensor feature for injected events whose onset is inside T.",
+      "fieldConfig": {"defaults": {}, "overrides": [{"matcher": {"id": "byName", "options": "Recall"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "decimals", "value": 2}]}, {"matcher": {"id": "byName", "options": "Precision"}, "properties": [{"id": "unit", "value": "percentunit"}, {"id": "decimals", "value": 2}]}, {"matcher": {"id": "byName", "options": "Median delay"}, "properties": [{"id": "unit", "value": "ms"}, {"id": "decimals", "value": 0}]}]},
+      "gridPos": {"h": 9, "w": 12, "x": 0, "y": 32},
+      "id": 10,
+      "options": {"cellHeight": "sm", "footer": {"countRows": false, "fields": "", "reducer": ["sum"], "show": false}, "showHeader": true, "sortBy": []},
+      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "WITH features(feature) AS (VALUES ('temperature_c'),('vibration_rms'),('humidity_pct')), targets AS (SELECT feature, COUNT(*) FILTER (WHERE evaluation IN ('detected','missed')) AS targets, COUNT(*) FILTER (WHERE evaluation = 'detected') AS detected, COUNT(*) FILTER (WHERE evaluation = 'missed') AS missed, PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY detection_delay_ms) FILTER (WHERE evaluation = 'detected') AS median_delay FROM local_truth_event_evaluation WHERE experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) AND $__timeFilter(truth_time) GROUP BY feature), alerts AS (SELECT feature, COUNT(*) AS alerts, COUNT(*) FILTER (WHERE evaluation = 'true_positive') AS matched_alerts, COUNT(*) FILTER (WHERE evaluation = 'false_positive') AS false_alerts FROM local_alert_evaluation WHERE experiment_id = '$experiment' AND node_id IN (${node:sqlstring}) AND $__timeFilter(event_time) GROUP BY feature) SELECT features.feature AS \"Feature\", COALESCE(targets.targets,0) AS \"Targets\", COALESCE(targets.detected,0) AS \"Detected\", COALESCE(targets.missed,0) AS \"Missed\", COALESCE(alerts.false_alerts,0) AS \"False alerts\", targets.detected::DOUBLE PRECISION / NULLIF(targets.targets,0) AS \"Recall\", alerts.matched_alerts::DOUBLE PRECISION / NULLIF(alerts.alerts,0) AS \"Precision\", targets.median_delay AS \"Median delay\" FROM features LEFT JOIN targets USING (feature) LEFT JOIN alerts USING (feature) ORDER BY CASE features.feature WHEN 'temperature_c' THEN 1 WHEN 'vibration_rms' THEN 2 ELSE 3 END", "refId": "A"}],
+      "title": "Local Event Performance by Feature",
+      "type": "table"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+      "description": "Central 10-second window confusion matrix over T. Rows are ground truth; columns are model predictions.",
+      "fieldConfig": {"defaults": {}, "overrides": []},
+      "gridPos": {"h": 9, "w": 12, "x": 12, "y": 32},
+      "id": 11,
+      "options": {"cellHeight": "sm", "footer": {"countRows": false, "fields": "", "reducer": ["sum"], "show": false}, "showHeader": true, "sortBy": []},
+      "targets": [{"editorMode": "code", "format": "table", "rawQuery": true, "rawSql": "SELECT expected_classification AS \"Expected \\ Predicted\", COUNT(*) FILTER (WHERE classification = 'normal') AS \"Normal\", COUNT(*) FILTER (WHERE classification = 'local_drift') AS \"Local\", COUNT(*) FILTER (WHERE classification = 'mixed_drift') AS \"Mixed\", COUNT(*) FILTER (WHERE classification = 'global_drift') AS \"Global\", COUNT(*) FILTER (WHERE classification = 'insufficient_data') AS \"Insufficient\" FROM central_window_evaluation WHERE experiment_id = '$experiment' AND $__timeFilter(window_end) GROUP BY expected_classification ORDER BY CASE expected_classification WHEN 'normal' THEN 1 WHEN 'local_drift' THEN 2 WHEN 'mixed_drift' THEN 3 WHEN 'global_drift' THEN 4 ELSE 5 END", "refId": "A"}],
+      "title": "Central Confusion Matrix",
+      "type": "table"
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 42,
+  "tags": ["iot", "drift", "baseline", "model-evaluation"],
+  "templating": {
+    "list": [
+      {
+        "current": {},
+        "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+        "definition": "SELECT DISTINCT experiment_id FROM telemetry ORDER BY 1",
+        "hide": 0,
+        "includeAll": false,
+        "label": "Experiment",
+        "multi": false,
+        "name": "experiment",
+        "options": [],
+        "query": "SELECT DISTINCT experiment_id FROM telemetry ORDER BY 1",
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      },
+      {
+        "allValue": null,
+        "current": {},
+        "datasource": {"type": "postgres", "uid": "iot-drift-timescaledb"},
+        "definition": "SELECT DISTINCT node_id FROM telemetry WHERE experiment_id = '$experiment' ORDER BY 1",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Edge nodes",
+        "multi": true,
+        "name": "node",
+        "options": [],
+        "query": "SELECT DISTINCT node_id FROM telemetry WHERE experiment_id = '$experiment' ORDER BY 1",
+        "refresh": 2,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
+      }
+    ]
+  },
+  "time": {"from": "now-30m", "to": "now"},
+  "timepicker": {"refresh_intervals": ["5s", "10s", "30s", "1m"], "time_options": ["5m", "15m", "30m", "1h", "6h", "24h"]},
+  "timezone": "browser",
+  "title": "Baseline Drift Model Evaluation",
+  "uid": "iot-drift-model-evaluation",
+  "version": 1,
+  "weekStart": ""
+}

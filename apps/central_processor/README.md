@@ -1,8 +1,9 @@
 # Central processor
 
-This service consumes both `sensor.telemetry` and `drift.edge`. Spark Structured
-Streaming validates and deduplicates the records, joins each local decision to its
-source telemetry event, and groups the joined records into event-time windows.
+This service consumes `drift.edge.v2` for classification. Each edge batch already
+contains its observed values and local baselines, so Spark groups decisions directly
+into event-time windows without a stream-to-stream join or a duplicate telemetry
+subscription.
 
 The container pins Spark 4.0.2. Spark 4.1.x is intentionally avoided because Apache's
 open SPARK-55271 regression can terminate Kafka micro-batches during progress

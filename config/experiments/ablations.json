@@ -1,0 +1,39 @@
+{
+  "schema_version": "1.0.0",
+  "name": "ablations",
+  "description": "Separates edge-model, central-model and continual-update effects.",
+  "defaults": {
+    "sample_rate_hz": 10,
+    "measurement_seconds": 120,
+    "drain_seconds": 25,
+    "drift_start_seconds": 60,
+    "drift_shape": "step",
+    "drift_direction": "increase",
+    "drift_features": ["temperature_c", "vibration_rms", "humidity_pct"],
+    "central_window_seconds": 10,
+    "central_watermark_seconds": 10,
+    "vae_window_size": 16,
+    "vae_warmup_samples": 128,
+    "vae_hidden_dim": 12,
+    "vae_latent_dim": 6,
+    "vae_learning_rate": 0.002,
+    "vae_beta": 0.001,
+    "vae_threshold_quantile": 0.99,
+    "vae_persistence": 3,
+    "vae_update_interval": 10,
+    "attention_warmup_windows": 3,
+    "attention_threshold_quantile": 0.99,
+    "attention_persistence": 2,
+    "signal_variability": "realistic",
+    "signal_transient_rate_multiplier": 1.0,
+    "signal_shared_environment_strength": 1.0
+  },
+  "seeds": [11003, 22003, 33003],
+  "experiments": [
+    {"name": "vae-rules-frozen-global", "edge_model": "vae", "central_model": "rules", "scenario": "global", "vae_online_learning": false},
+    {"name": "vae-attention-frozen-global", "edge_model": "vae", "central_model": "attention", "scenario": "global", "vae_online_learning": false, "attention_online_learning": false},
+    {"name": "vae-attention-gated-global", "edge_model": "vae", "central_model": "attention", "scenario": "global", "vae_online_learning": true, "attention_online_learning": true},
+    {"name": "vae-attention-frozen-none", "edge_model": "vae", "central_model": "attention", "scenario": "none", "vae_online_learning": false, "attention_online_learning": false},
+    {"name": "vae-attention-gated-none", "edge_model": "vae", "central_model": "attention", "scenario": "none", "vae_online_learning": true, "attention_online_learning": true}
+  ]
+}

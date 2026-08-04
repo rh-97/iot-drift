@@ -1,0 +1,38 @@
+{
+  "schema_version": "1.0.0",
+  "name": "smoke",
+  "description": "Short M1/M3 execution check; not used for reported model scores.",
+  "defaults": {
+    "sample_rate_hz": 2,
+    "measurement_seconds": 30,
+    "drain_seconds": 15,
+    "drift_start_seconds": 18,
+    "vae_warmup_samples": 10,
+    "central_window_seconds": 5,
+    "central_watermark_seconds": 5,
+    "attention_warmup_windows": 2,
+    "attention_threshold_quantile": 0.99,
+    "attention_persistence": 2,
+    "vae_window_size": 16,
+    "vae_hidden_dim": 12,
+    "vae_latent_dim": 6,
+    "vae_learning_rate": 0.002,
+    "vae_beta": 0.001,
+    "vae_threshold_quantile": 0.99,
+    "vae_persistence": 3,
+    "vae_update_interval": 10,
+    "signal_variability": "realistic",
+    "signal_transient_rate_multiplier": 1.0,
+    "signal_shared_environment_strength": 1.0,
+    "drift_shape": "step",
+    "drift_direction": "increase",
+    "drift_features": ["temperature_c", "vibration_rms", "humidity_pct"]
+  },
+  "seeds": [9001],
+  "experiments": [
+    {"name": "baseline-normal", "edge_model": "adwin", "central_model": "rules", "scenario": "none"},
+    {"name": "baseline-global", "edge_model": "adwin", "central_model": "rules", "scenario": "global"},
+    {"name": "neural-normal", "edge_model": "vae", "central_model": "attention", "scenario": "none"},
+    {"name": "neural-global", "edge_model": "vae", "central_model": "attention", "scenario": "global"}
+  ]
+}

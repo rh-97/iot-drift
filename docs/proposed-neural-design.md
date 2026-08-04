@@ -67,3 +67,6 @@ delay, throughput, freshness, payload size, CPU and memory. Mean shifts are sani
 checks; correlation drift, variance drift and coordinated multi-node changes are the
 main cases where the neural design is expected to add value. Ground truth remains
 evaluation-only and is never consumed by either model.
+
+The controlled protocol, label rules, matrices, runner commands and reporting rules are
+defined in [experimental-methodology.md](experimental-methodology.md).

@@ -3,6 +3,8 @@ FROM spark:4.0.2-python3
 USER root
 WORKDIR /opt/iot-drift
 
+RUN python3 -m pip install --no-cache-dir numpy==2.2.6
+
 COPY apps/central_processor/dependency_probe.py /opt/iot-drift/dependency_probe.py
 
 RUN /opt/spark/bin/spark-submit \

@@ -27,6 +27,10 @@ def env(name: str, default: str) -> str:
     return os.getenv(name, default)
 
 
+def env_bool(name: str, default: bool) -> bool:
+    return env(name, str(default)).strip().lower() in {"1", "true", "yes", "on"}
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Run one realistic multivariate IoT edge node."
@@ -107,6 +111,47 @@ def build_parser() -> argparse.ArgumentParser:
         help="Optional liveness file updated after every completed sample.",
     )
     parser.add_argument(
+        "--vae-window-size", type=int, default=int(env("VAE_WINDOW_SIZE", "16"))
+    )
+    parser.add_argument(
+        "--vae-warmup-samples",
+        type=int,
+        default=int(env("VAE_WARMUP_SAMPLES", "128")),
+    )
+    parser.add_argument(
+        "--vae-hidden-dim", type=int, default=int(env("VAE_HIDDEN_DIM", "12"))
+    )
+    parser.add_argument(
+        "--vae-latent-dim", type=int, default=int(env("VAE_LATENT_DIM", "6"))
+    )
+    parser.add_argument(
+        "--vae-learning-rate",
+        type=float,
+        default=float(env("VAE_LEARNING_RATE", "0.002")),
+    )
+    parser.add_argument(
+        "--vae-beta", type=float, default=float(env("VAE_BETA", "0.001"))
+    )
+    parser.add_argument(
+        "--vae-threshold-quantile",
+        type=float,
+        default=float(env("VAE_THRESHOLD_QUANTILE", "0.99")),
+    )
+    parser.add_argument(
+        "--vae-persistence", type=int, default=int(env("VAE_PERSISTENCE", "3"))
+    )
+    parser.add_argument(
+        "--vae-online-learning",
+        action=argparse.BooleanOptionalAction,
+        default=env_bool("VAE_ONLINE_LEARNING", True),
+    )
+    parser.add_argument(
+        "--vae-update-interval",
+        type=int,
+        default=int(env("VAE_UPDATE_INTERVAL", "10")),
+    )
+    parser.add_argument("--vae-model-dir", default=os.getenv("VAE_MODEL_DIR"))
+    parser.add_argument(
         "--kafka-bootstrap-servers",
         default=env("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"),
     )
@@ -153,6 +198,17 @@ def main() -> None:
             if feature.strip()
         ),
         health_file=args.health_file,
+        vae_window_size=args.vae_window_size,
+        vae_warmup_samples=args.vae_warmup_samples,
+        vae_hidden_dim=args.vae_hidden_dim,
+        vae_latent_dim=args.vae_latent_dim,
+        vae_learning_rate=args.vae_learning_rate,
+        vae_beta=args.vae_beta,
+        vae_threshold_quantile=args.vae_threshold_quantile,
+        vae_persistence=args.vae_persistence,
+        vae_online_learning=args.vae_online_learning,
+        vae_update_interval=args.vae_update_interval,
+        vae_model_dir=args.vae_model_dir,
     )
     if args.publisher == "kafka":
         publisher = KafkaPublisher.from_settings(

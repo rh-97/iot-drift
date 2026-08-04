@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 from typing import Any
 
+from apps.central_processor.attention import AttentionDriftClassifier
 from apps.central_processor.classifier import ConsensusClassifier
 from apps.central_processor.config import CentralConfig
 
@@ -33,6 +34,17 @@ def edge_detection_batch_schema() -> Any:
             StructField("node_id", StringType()),
             StructField("source_event_id", StringType()),
             StructField("sequence", LongType()),
+            StructField(
+                "neural_context",
+                StructType(
+                    [
+                        StructField("ready", BooleanType()),
+                        StructField("training_state", StringType()),
+                        StructField("latent_mean", ArrayType(DoubleType())),
+                        StructField("reconstruction_error", DoubleType()),
+                    ]
+                ),
+            ),
             StructField(
                 "decisions",
                 ArrayType(
@@ -76,8 +88,17 @@ def parsed_inputs(raw: Any, config: CentralConfig) -> tuple[Any, Any]:
     parsed = raw.filter(F.col("topic") == config.edge_drift_topic).withColumn(
         "event", F.from_json("raw_value", edge_detection_batch_schema())
     )
+    neural_schema = (
+        (F.col("event.schema_version") == "3.0.0")
+        & F.col("event.neural_context").isNotNull()
+    )
+    supported_schema = (
+        neural_schema
+        if config.model_name == "attention"
+        else (F.col("event.schema_version") == "2.0.0") | neural_schema
+    )
     validity = (
-        (F.col("event.schema_version") == "2.0.0")
+        supported_schema
         & (F.col("event.event_type") == "edge_detection_batch")
         & F.col("event.event_id").isNotNull()
         & F.col("event.event_time").isNotNull()
@@ -101,6 +122,10 @@ def parsed_inputs(raw: Any, config: CentralConfig) -> tuple[Any, Any]:
             F.col("decision.observed_value").alias("observed_value"),
             F.col("decision.drift_detected").alias("drift_detected"),
             F.col("decision.baseline_estimate").alias("baseline_estimate"),
+            F.col("event.neural_context.ready").alias("neural_ready"),
+            F.col("event.neural_context.training_state").alias("neural_training_state"),
+            F.col("event.neural_context.latent_mean").alias("latent_mean"),
+            F.col("event.neural_context.reconstruction_error").alias("reconstruction_error"),
         )
         .filter(
             F.col("feature").isin("temperature_c", "vibration_rms", "humidity_pct")
@@ -133,13 +158,21 @@ def edge_windows(edges: Any, config: CentralConfig) -> Any:
                 "observed_value",
                 "baseline_estimate",
                 "drift_detected",
+                "neural_ready",
+                "neural_training_state",
+                "latent_mean",
+                "reconstruction_error",
             )
         ).alias("records")
     )
 
 
 def central_batch_writer(config: CentralConfig):
-    classifier = ConsensusClassifier(config)
+    classifier = (
+        AttentionDriftClassifier(config)
+        if config.model_name == "attention"
+        else ConsensusClassifier(config)
+    )
 
     def write_batch(batch: Any, batch_id: int) -> None:
         Path(config.health_file).touch()
@@ -220,7 +253,10 @@ def main() -> None:
 
     central_query = (
         windows.writeStream.outputMode("append")
-        .option("checkpointLocation", f"{config.checkpoint_root}/central-v2")
+        .option(
+            "checkpointLocation",
+            f"{config.checkpoint_root}/central-v2-{config.model_name}",
+        )
         .foreachBatch(central_batch_writer(config))
         .queryName("central-drift-classification")
         .start()

@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Protocol
 
 from .config import EdgeConfig, FEATURE_NAMES
-from .detectors import DetectorBank
+from .detectors import DetectionResult, DetectorBank
 from .events import (
     edge_detection_batch_event,
     edge_detection_decision,
@@ -17,6 +17,7 @@ from .events import (
 )
 from .publishers import EDGE_DRIFT_TOPIC, GROUND_TRUTH_TOPIC, TELEMETRY_TOPIC
 from .signals import SignalGenerator
+from .vae import OnlineVaeDetector
 
 
 LOGGER = logging.getLogger(__name__)
@@ -35,7 +36,8 @@ class EdgeNodeService:
         self.config = config
         self.publisher = publisher
         self.signals = SignalGenerator(config)
-        self.detectors = DetectorBank(config)
+        self.detectors = None if config.detector_name == "vae" else DetectorBank(config)
+        self.vae = OnlineVaeDetector(config) if config.detector_name == "vae" else None
         self.sequence = 0
         self._ground_truth_published = False
 
@@ -54,8 +56,17 @@ class EdgeNodeService:
         self.publisher.publish(TELEMETRY_TOPIC, self.config.node_id, telemetry)
 
         decisions = []
+        vae_result = self.vae.update(features) if self.vae is not None else None
         for feature in FEATURE_NAMES:
-            result = self.detectors.update(feature, features[feature])
+            if vae_result is None:
+                assert self.detectors is not None
+                result = self.detectors.update(feature, features[feature])
+            else:
+                result = DetectionResult(
+                    drift_detected=vae_result.drift_detected[feature],
+                    score=vae_result.feature_reconstruction_errors[feature],
+                    baseline_estimate=vae_result.reconstructed_values[feature],
+                )
             delay = self._detection_delay_ms(result.drift_detected, elapsed_seconds)
             decisions.append(
                 edge_detection_decision(
@@ -72,6 +83,11 @@ class EdgeNodeService:
             source_event_id=telemetry["event_id"],
             sequence=self.sequence,
             decisions=decisions,
+            neural_context=(
+                self.vae.context(vae_result)
+                if self.vae is not None and vae_result is not None
+                else None
+            ),
         )
         self.publisher.publish(EDGE_DRIFT_TOPIC, self.config.node_id, batch)
 

@@ -8,6 +8,7 @@ unknown fields are rejected so accidental producer/consumer differences fail vis
 |---|---|---|
 | `telemetry.schema.json` | `sensor.telemetry` | Three-feature observations from edge nodes |
 | `edge-detection.schema.json` | `drift.edge.v2` | Three local feature decisions for one sample |
+| `edge-neural-detection.schema.json` | `drift.edge.v2` | VAE decisions plus latent context |
 | `central-detection.schema.json` | `drift.central` | Windowed network classification |
 | `dead-letter.schema.json` | `pipeline.dlq` | Rejected payload and diagnostic context |
 | `ground-truth.schema.json` | `experiment.ground_truth` | Evaluation-only injected-drift record |
@@ -41,3 +42,7 @@ ground-truth event and evaluation store. Edge and central models must not subscr
   major schema version and a new topic migration plan.
 - Producers include `schema_version`; consumers reject unsupported versions to the
   dead-letter topic.
+
+Baseline batches use version `2.0.0`. Neural batches use version `3.0.0` because they
+add required model context and change detector semantics. Both keep three feature
+decisions and one Kafka message per node sample.

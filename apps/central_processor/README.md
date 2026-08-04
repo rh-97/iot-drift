@@ -30,6 +30,10 @@ payload, and validation failure context.
 The Spark infrastructure is isolated in `stream.py`; `classifier.py` has no Spark or
 Kafka dependency. This is the seam for later central-model experiments.
 
+`CENTRAL_MODEL=attention` selects the proposed temporal node-attention classifier and
+requires neural `3.0.0` edge batches. The default `rules` mode remains the interpretable
+baseline, and each mode uses a separate Spark checkpoint directory.
+
 Container readiness means both Spark streaming queries started successfully. An idle
 Kafka topic is valid, so the health check does not treat a quiet sensor network as a
 failed central processor; an exited Spark process still stops the container.

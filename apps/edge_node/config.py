@@ -6,7 +6,7 @@ from pathlib import Path
 
 
 FEATURE_NAMES = ("temperature_c", "vibration_rms", "humidity_pct")
-DETECTOR_NAMES = ("adwin", "page_hinkley", "kswin")
+DETECTOR_NAMES = ("adwin", "page_hinkley", "kswin", "vae")
 SCENARIOS = ("none", "local", "global", "mixed")
 DRIFT_SHAPES = ("step", "gradual", "exponential")
 DRIFT_DIRECTIONS = ("increase", "decrease")
@@ -36,6 +36,17 @@ class EdgeConfig:
     drift_direction: str = "increase"
     drift_features: tuple[str, ...] = FEATURE_NAMES
     health_file: str | None = None
+    vae_window_size: int = 16
+    vae_warmup_samples: int = 128
+    vae_hidden_dim: int = 12
+    vae_latent_dim: int = 6
+    vae_learning_rate: float = 0.002
+    vae_beta: float = 0.001
+    vae_threshold_quantile: float = 0.99
+    vae_persistence: int = 3
+    vae_online_learning: bool = True
+    vae_update_interval: int = 10
+    vae_model_dir: str | None = None
 
     def __post_init__(self) -> None:
         if not NODE_ID_PATTERN.fullmatch(self.node_id):
@@ -86,6 +97,20 @@ class EdgeConfig:
             raise ValueError(f"unknown drift features: {sorted(unknown_features)}")
         if self.health_file is not None and not Path(self.health_file).is_absolute():
             raise ValueError("health_file must be an absolute path")
+        if self.vae_window_size < 2:
+            raise ValueError("vae_window_size must be at least 2")
+        if self.vae_warmup_samples < 10:
+            raise ValueError("vae_warmup_samples must be at least 10")
+        if self.vae_hidden_dim < 2 or not 1 <= self.vae_latent_dim <= 32:
+            raise ValueError("VAE hidden dimension must be positive and latent dimension 1-32")
+        if self.vae_learning_rate <= 0 or self.vae_beta < 0:
+            raise ValueError("VAE learning rate must be positive and beta nonnegative")
+        if not 0.5 < self.vae_threshold_quantile < 1:
+            raise ValueError("vae_threshold_quantile must be between 0.5 and 1")
+        if self.vae_persistence < 1 or self.vae_update_interval < 1:
+            raise ValueError("VAE persistence and update interval must be positive")
+        if self.vae_model_dir is not None and not Path(self.vae_model_dir).is_absolute():
+            raise ValueError("vae_model_dir must be an absolute path")
 
     @property
     def node_number(self) -> int:

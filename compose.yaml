@@ -6,6 +6,17 @@ x-edge-environment: &edge-environment
   EDGE_SAMPLE_RATE_HZ: ${EDGE_SAMPLE_RATE_HZ:-10}
   EDGE_DURATION_SECONDS: ${EDGE_DURATION_SECONDS:-0}
   EDGE_MODEL: ${EDGE_MODEL:-adwin}
+  VAE_WINDOW_SIZE: ${VAE_WINDOW_SIZE:-16}
+  VAE_WARMUP_SAMPLES: ${VAE_WARMUP_SAMPLES:-128}
+  VAE_HIDDEN_DIM: ${VAE_HIDDEN_DIM:-12}
+  VAE_LATENT_DIM: ${VAE_LATENT_DIM:-6}
+  VAE_LEARNING_RATE: ${VAE_LEARNING_RATE:-0.002}
+  VAE_BETA: ${VAE_BETA:-0.001}
+  VAE_THRESHOLD_QUANTILE: ${VAE_THRESHOLD_QUANTILE:-0.99}
+  VAE_PERSISTENCE: ${VAE_PERSISTENCE:-3}
+  VAE_ONLINE_LEARNING: ${VAE_ONLINE_LEARNING:-true}
+  VAE_UPDATE_INTERVAL: ${VAE_UPDATE_INTERVAL:-10}
+  VAE_MODEL_DIR: /opt/iot-drift/models
   SIGNAL_VARIABILITY: ${SIGNAL_VARIABILITY:-realistic}
   SIGNAL_TRANSIENT_RATE_MULTIPLIER: ${SIGNAL_TRANSIENT_RATE_MULTIPLIER:-1.0}
   SIGNAL_SHARED_ENVIRONMENT_STRENGTH: ${SIGNAL_SHARED_ENVIRONMENT_STRENGTH:-1.0}
@@ -23,6 +34,7 @@ x-edge-environment: &edge-environment
   KAFKA_GROUND_TRUTH_TOPIC: ${KAFKA_GROUND_TRUTH_TOPIC:-experiment.ground_truth}
 
 x-central-environment: &central-environment
+  CENTRAL_MODEL: ${CENTRAL_MODEL:-rules}
   EXPECTED_NODES: ${EXPECTED_NODES:-4}
   KAFKA_BOOTSTRAP_SERVERS: kafka:19092
   KAFKA_EDGE_DRIFT_TOPIC: ${KAFKA_EDGE_DRIFT_TOPIC:-drift.edge.v2}
@@ -37,6 +49,11 @@ x-central-environment: &central-environment
   CENTRAL_TEMPERATURE_SHIFT_THRESHOLD: ${CENTRAL_TEMPERATURE_SHIFT_THRESHOLD:-2.5}
   CENTRAL_VIBRATION_SHIFT_THRESHOLD: ${CENTRAL_VIBRATION_SHIFT_THRESHOLD:-0.25}
   CENTRAL_HUMIDITY_SHIFT_THRESHOLD: ${CENTRAL_HUMIDITY_SHIFT_THRESHOLD:-4.0}
+  ATTENTION_WARMUP_WINDOWS: ${ATTENTION_WARMUP_WINDOWS:-3}
+  ATTENTION_THRESHOLD_QUANTILE: ${ATTENTION_THRESHOLD_QUANTILE:-0.99}
+  ATTENTION_PERSISTENCE: ${ATTENTION_PERSISTENCE:-2}
+  ATTENTION_ONLINE_LEARNING: ${ATTENTION_ONLINE_LEARNING:-true}
+  ATTENTION_STATE_PATH: /opt/iot-drift/checkpoints/attention-state.json
   SPARK_LOCAL_DIRS: /tmp/spark
 
 x-storage-environment: &storage-environment
@@ -80,6 +97,8 @@ x-edge-service: &edge-service
       max-file: "2"
   networks:
     - pipeline
+  volumes:
+    - edge-models:/opt/iot-drift/models
   depends_on:
     kafka-init:
       condition: service_completed_successfully
@@ -380,3 +399,5 @@ volumes:
     name: iot-timescaledb-data
   grafana-data:
     name: iot-grafana-data
+  edge-models:
+    name: iot-edge-models

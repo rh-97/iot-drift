@@ -61,6 +61,30 @@ class EdgeNodeServiceTests(unittest.TestCase):
                 for record in publisher.records:
                     validate_record(record)
 
+    def test_vae_emits_neural_context_without_changing_batch_rate(self) -> None:
+        publisher = MemoryPublisher()
+        service = EdgeNodeService(
+            EdgeConfig(
+                detector_name="vae",
+                vae_window_size=2,
+                vae_warmup_samples=10,
+            ),
+            publisher,
+        )
+
+        service.process_sample(0, datetime(2026, 8, 4, tzinfo=timezone.utc))
+
+        batch = next(
+            record["value"]
+            for record in publisher.records
+            if record["topic"] == EDGE_DRIFT_TOPIC
+        )
+        self.assertEqual(batch["schema_version"], "3.0.0")
+        self.assertEqual(batch["neural_context"]["training_state"], "warming_up")
+        with (CONTRACTS / "edge-neural-detection.schema.json").open(encoding="utf-8") as handle:
+            schema = json.load(handle)
+        Draft202012Validator(schema, format_checker=FormatChecker()).validate(batch)
+
     def test_sample_emits_one_telemetry_and_one_local_decision_batch(self) -> None:
         publisher = MemoryPublisher()
         service = EdgeNodeService(EdgeConfig(scenario="none"), publisher)

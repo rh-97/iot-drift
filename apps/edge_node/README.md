@@ -29,6 +29,11 @@ boundary.
 4. It publishes one `drift.edge.v2` batch containing all three local decisions,
    linked to the telemetry event ID.
 
+Set `EDGE_MODEL=vae` for the proposed multivariate VAE. It preserves this batch rate
+and adds reconstruction scores plus latent context under the `3.0.0` contract. Warm-up,
+gated-update and checkpoint settings are listed in `.env.example`; see
+`docs/proposed-neural-design.md` for the design rationale.
+
 The default `realistic` model combines irregular node traits, semi-Markov operating
 regimes, inertial sensor response, shared and node-local environmental forcing,
 heteroskedastic autocorrelated noise, mean-reverting sensor wander, and occasional

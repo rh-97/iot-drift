@@ -27,6 +27,15 @@ INSERT INTO edge_detections (
 ON CONFLICT (event_time, event_id) DO NOTHING
 """
 
+EDGE_NEURAL_CONTEXT_SQL = """
+INSERT INTO edge_neural_contexts (
+    event_time, event_id, experiment_id, node_id, source_event_id, sequence,
+    ready, training_state, window_size, latent_mean, reconstruction_error,
+    feature_reconstruction_errors, threshold, feature_thresholds, model
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+ON CONFLICT (event_time, event_id) DO NOTHING
+"""
+
 CENTRAL_SQL = """
 INSERT INTO central_detections (
     event_id, event_time, experiment_id, window_start, window_end,
@@ -136,6 +145,30 @@ def database_records(
                     decision["score"],
                     decision["baseline_estimate"],
                     decision["detection_delay_ms"],
+                ),
+            )
+        )
+    if event.get("schema_version") == "3.0.0":
+        context = event["neural_context"]
+        records.append(
+            DatabaseRecord(
+                EDGE_NEURAL_CONTEXT_SQL,
+                (
+                    event["event_time"],
+                    event["event_id"],
+                    event["experiment_id"],
+                    event["node_id"],
+                    event["source_event_id"],
+                    event["sequence"],
+                    context["ready"],
+                    context["training_state"],
+                    context["window_size"],
+                    context["latent_mean"],
+                    context["reconstruction_error"],
+                    json_adapter(context["feature_reconstruction_errors"]),
+                    context["threshold"],
+                    json_adapter(context["feature_thresholds"]),
+                    json_adapter(context["model"]),
                 ),
             )
         )

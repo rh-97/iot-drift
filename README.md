@@ -29,6 +29,9 @@ features:
 
 The existing ADWIN, Page-Hinkley, and KSWIN algorithms will remain available. The
 first working pipeline will use ADWIN by default and run one detector per feature.
+The proposed neural mode adds a small multivariate edge VAE and central temporal node
+attention while preserving the baseline as the default. See
+[docs/proposed-neural-design.md](docs/proposed-neural-design.md).
 
 ## Repository map
 
@@ -87,6 +90,13 @@ Run a short local-drift scenario by placing overrides in `.env`, or directly:
 
 ```bash
 SCENARIO=local DRIFT_START_SECONDS=10 docker compose up --detach --force-recreate
+```
+
+Run the proposed model path with a distinct experiment ID:
+
+```bash
+EXPERIMENT_ID=neural-001 EDGE_MODEL=vae CENTRAL_MODEL=attention \
+  docker compose up --detach --build
 ```
 
 Enable the optional fifth node with a consistent topology size:

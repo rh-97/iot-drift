@@ -12,6 +12,7 @@ from .detectors import DetectionResult
 
 SCHEMA_VERSION = "1.0.0"
 EDGE_BATCH_SCHEMA_VERSION = "2.0.0"
+NEURAL_EDGE_BATCH_SCHEMA_VERSION = "3.0.0"
 
 
 def utc_now() -> datetime:
@@ -55,7 +56,11 @@ def edge_detection_decision(
         "observed_value": observed_value,
         "detector": {
             "name": config.detector_name,
-            "version": f"river-{river_version}",
+            "version": (
+                "numpy-vae-1.0.0"
+                if config.detector_name == "vae"
+                else f"river-{river_version}"
+            ),
             "parameters": detector_parameters(config.detector_name),
         },
         "drift_detected": result.drift_detected,
@@ -71,9 +76,14 @@ def edge_detection_batch_event(
     source_event_id: str,
     sequence: int,
     decisions: list[dict[str, Any]],
+    neural_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
-    return {
-        "schema_version": EDGE_BATCH_SCHEMA_VERSION,
+    event = {
+        "schema_version": (
+            NEURAL_EDGE_BATCH_SCHEMA_VERSION
+            if neural_context is not None
+            else EDGE_BATCH_SCHEMA_VERSION
+        ),
         "event_type": "edge_detection_batch",
         "event_id": str(uuid4()),
         "event_time": format_utc(event_time),
@@ -83,6 +93,9 @@ def edge_detection_batch_event(
         "sequence": sequence,
         "decisions": decisions,
     }
+    if neural_context is not None:
+        event["neural_context"] = neural_context
+    return event
 
 
 def ground_truth_event(
@@ -116,4 +129,6 @@ def detector_parameters(name: str) -> dict[str, float | int]:
             "threshold": 50.0,
             "alpha": 0.9999,
         }
-    return {"alpha": 0.005, "window_size": 100, "stat_size": 30}
+    if name == "kswin":
+        return {"alpha": 0.005, "window_size": 100, "stat_size": 30}
+    return {"windowed_multivariate": 1}

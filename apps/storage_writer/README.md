@@ -22,3 +22,6 @@ The persisted tables are `telemetry`, `edge_detections`, `central_detections`,
 `experiment_ground_truth`, and `dead_letters`. The `telemetry_10s` view provides a
 dashboard-friendly ten-second summary while retaining per-node and per-experiment
 dimensions.
+
+Neural runs additionally populate `edge_neural_contexts`. The compact
+`edge_neural_scores` view is intended for reconstruction-error dashboards and exports.

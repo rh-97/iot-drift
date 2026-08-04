@@ -84,6 +84,35 @@ class StorageRecordTests(unittest.TestCase):
         self.assertEqual(len(records), 3)
         self.assertTrue(all("INSERT INTO edge_detections" in r.statement for r in records))
 
+    def test_neural_batch_adds_one_context_record(self):
+        event = {
+            "schema_version": "3.0.0",
+            "event_type": "edge_detection_batch",
+            "event_id": "batch",
+            "event_time": "2026-08-04T00:00:00Z",
+            "experiment_id": "exp",
+            "node_id": "node_1",
+            "source_event_id": "source",
+            "sequence": 9,
+            "decisions": [],
+            "neural_context": {
+                "ready": True,
+                "training_state": "adaptive",
+                "window_size": 16,
+                "latent_mean": [0.1, 0.2],
+                "reconstruction_error": 0.3,
+                "feature_reconstruction_errors": {"temperature_c": 0.3},
+                "threshold": 0.5,
+                "feature_thresholds": {"temperature_c": 0.5},
+                "model": {"name": "tiny_vae"},
+            },
+        }
+
+        records = database_records(event, wrapped)
+
+        self.assertEqual(len(records), 1)
+        self.assertIn("INSERT INTO edge_neural_contexts", records[0].statement)
+
     def test_unknown_event_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "unsupported event_type"):
             database_record({"event_type": "mystery"}, wrapped)

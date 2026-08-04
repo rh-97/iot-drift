@@ -13,6 +13,7 @@ EXAMPLES = CONTRACTS / "examples"
 CONTRACT_EXAMPLE_PAIRS = {
     "telemetry.schema.json": "telemetry.json",
     "edge-detection.schema.json": "edge-detection.json",
+    "edge-neural-detection.schema.json": "edge-neural-detection.json",
     "central-detection.schema.json": "central-detection.json",
     "dead-letter.schema.json": "dead-letter.json",
     "ground-truth.schema.json": "ground-truth.json",

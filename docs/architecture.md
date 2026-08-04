@@ -55,6 +55,11 @@ measurements at a configurable sampling rate and immediately publishes local det
 events. Ground-truth drift fields are recorded for evaluation but never supplied to a
 detector.
 
+The optional proposed mode replaces the three independent detectors with one small
+multivariate VAE. Reconstruction errors provide feature decisions and the latent mean
+supplies compact central context. Baseline and proposed modes use separately versioned
+strict contracts.
+
 ### Kafka
 
 Kafka decouples edge generation from central processing and allows replay. Telemetry
@@ -72,6 +77,10 @@ Its first classifier is intentionally interpretable:
 - `global_drift`: a configured majority changes consistently
 - `mixed_drift`: multiple inconsistent changes occur
 - `insufficient_data`: too many expected nodes are missing
+
+The optional proposed classifier applies temporal scaled dot-product attention to edge
+latent contexts. It compares the attended network state with a calibrated reference and
+emits the same classification vocabulary for compatible persistence and evaluation.
 
 A local detector pulse is counted as an affected-node vote only when its feature also
 has a meaningful baseline-relative shift. This preserves the unchanged edge models

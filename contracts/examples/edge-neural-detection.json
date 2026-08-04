@@ -1,0 +1,57 @@
+{
+  "schema_version": "3.0.0",
+  "event_type": "edge_detection_batch",
+  "event_id": "4dde0ea9-d7b4-4661-a289-4f64a66a26a4",
+  "event_time": "2026-08-04T09:00:00Z",
+  "experiment_id": "neural-demo-001",
+  "node_id": "node_1",
+  "source_event_id": "40ff69e2-6155-4a06-9fcc-3badf54f409e",
+  "sequence": 200,
+  "decisions": [
+    {
+      "event_id": "0b1ce73a-d0a3-4e3b-b35a-ec31fe77bdb6",
+      "feature": "temperature_c",
+      "observed_value": 24.2,
+      "detector": {"name": "vae", "version": "numpy-vae-1.0.0", "parameters": {"windowed_multivariate": 1}},
+      "drift_detected": false,
+      "score": 0.12,
+      "baseline_estimate": 24.0,
+      "detection_delay_ms": null
+    },
+    {
+      "event_id": "ac12b4d0-e9c0-4dfc-89ad-0d927af06d96",
+      "feature": "vibration_rms",
+      "observed_value": 0.36,
+      "detector": {"name": "vae", "version": "numpy-vae-1.0.0", "parameters": {"windowed_multivariate": 1}},
+      "drift_detected": false,
+      "score": 0.09,
+      "baseline_estimate": 0.35,
+      "detection_delay_ms": null
+    },
+    {
+      "event_id": "dc40b93f-a1e9-4caf-8270-9711c8cbb391",
+      "feature": "humidity_pct",
+      "observed_value": 48.5,
+      "detector": {"name": "vae", "version": "numpy-vae-1.0.0", "parameters": {"windowed_multivariate": 1}},
+      "drift_detected": false,
+      "score": 0.1,
+      "baseline_estimate": 48.3,
+      "detection_delay_ms": null
+    }
+  ],
+  "neural_context": {
+    "ready": true,
+    "training_state": "adaptive",
+    "window_size": 16,
+    "latent_mean": [0.2, -0.1, 0.05, 0.4, -0.3, 0.1],
+    "reconstruction_error": 0.103333,
+    "feature_reconstruction_errors": {"temperature_c": 0.12, "vibration_rms": 0.09, "humidity_pct": 0.1},
+    "threshold": 0.4,
+    "feature_thresholds": {"temperature_c": 0.4, "vibration_rms": 0.35, "humidity_pct": 0.45},
+    "model": {
+      "name": "tiny_vae",
+      "version": "1.0.0",
+      "parameters": {"hidden_dim": 12, "latent_dim": 6, "beta": 0.001, "online_learning": true}
+    }
+  }
+}

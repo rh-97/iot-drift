@@ -264,3 +264,63 @@ named volume and asserts a checkpoint write succeeds. Also worth auditing whethe
 `_save_checkpoint()` should catch and log write failures instead of letting them crash
 the whole process — right now a single transient filesystem hiccup takes down the entire
 edge node rather than just skipping that checkpoint.
+
+## Report generation crashed with `ModuleNotFoundError: No module named 'scripts'` (fixed)
+
+**Status:** Fixed in `scripts/generate_experiment_report.py`. Found after all 105
+experiment cases (90 core + 15 ablations) completed successfully — the study itself was
+fine; only the automated report step at the end of the `final` stage failed.
+
+**Symptom:** `python scripts/run_m3_study.py final` ran every experiment case to
+completion (0 failures) and reached the report step, then crashed:
+
+```text
+$ .../bin/python scripts/summarize_experiments.py        # succeeded, wrote CSVs
+$ .../bin/python scripts/generate_experiment_report.py
+Traceback (most recent call last):
+  File "scripts/generate_experiment_report.py", line 14, in <module>
+    from scripts.summarize_experiments import (
+ModuleNotFoundError: No module named 'scripts'
+
+M3 study stage 'final' failed: command failed with exit code 1
+```
+
+**Root cause:** unlike the other three issues, this one is specific to this branch —
+`scripts/generate_experiment_report.py` doesn't exist on `origin/master` at all; it was
+added in this branch's own `34091aa` ("feat(experiments): finalize drift study and
+reporting"). It does `from scripts.summarize_experiments import (...)` — a package-style
+import that requires the project root to be on `sys.path`. `run_m3_study.py` invokes it
+as `subprocess.run([sys.executable, "scripts/generate_experiment_report.py"], cwd=ROOT)`
+— running a script by path puts the *script's own directory* (`scripts/`) on
+`sys.path[0]`, not the project root, so `scripts.summarize_experiments` can never resolve
+that way. `scripts/summarize_experiments.py` has no such cross-module import, so it ran
+fine standalone; only the report script broke.
+
+This was not caught by the test suite because `tests/unit/test_experiment_report.py` and
+`tests/unit/test_experiment_report_rendering.py` both import it as
+`from scripts.generate_experiment_report import ...`, and `python -m unittest discover
+-s tests` *does* put the project root on `sys.path`, so the same package-style import
+that fails when the file is run directly as a script succeeds when it's imported as a
+test dependency. Confirmed by grepping for the same pattern elsewhere
+(`grep -rn "^from scripts\.\|^import scripts\." scripts/`) — this was the only
+occurrence.
+
+**Fix applied:** wrapped the import in a try/except so it works both ways instead of
+picking one invocation style over the other:
+
+```python
+try:
+    from scripts.summarize_experiments import (...)
+except ImportError:
+    from summarize_experiments import (...)
+```
+
+Verified both paths directly: `python scripts/generate_experiment_report.py --help`
+(the standalone invocation `run_m3_study.py` uses) and the full test suite (125 tests)
+both pass with this change.
+
+**Suggested follow-up for a maintainer:** the cleaner long-term fix is probably to give
+`scripts/` an `__init__.py` and have `run_m3_study.py` invoke report generation via
+`python -m scripts.generate_experiment_report` instead of a bare script path, so there's
+one canonical import style instead of a try/except straddling both. Left as a suggestion
+rather than applied here, to keep this fix minimal and confined to the one broken import.

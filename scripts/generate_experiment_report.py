@@ -11,15 +11,26 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-from scripts.summarize_experiments import (
-    METRICS,
-    confusion_rows,
-    grouped_summary,
-    load_results,
-    paired_deltas,
-    result_row,
-    write_csv,
-)
+try:
+    from scripts.summarize_experiments import (
+        METRICS,
+        confusion_rows,
+        grouped_summary,
+        load_results,
+        paired_deltas,
+        result_row,
+        write_csv,
+    )
+except ImportError:
+    from summarize_experiments import (
+        METRICS,
+        confusion_rows,
+        grouped_summary,
+        load_results,
+        paired_deltas,
+        result_row,
+        write_csv,
+    )
 
 
 ROOT = Path(__file__).resolve().parents[1]

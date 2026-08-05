@@ -815,10 +815,13 @@ def run_case(
             lambda: pipeline.event_span(case.experiment_id) >= measurement,
             measurement + 90,
         )
-        if case.configuration["scenario"] != "none" and pipeline.truth_count(
-            case.experiment_id
-        ) < 1:
-            raise ExperimentError("ground truth was not persisted")
+        if case.configuration["scenario"] != "none":
+            drain = float(case.configuration["drain_seconds"])
+            pipeline.wait_for(
+                "ground truth persisted",
+                lambda: pipeline.truth_count(case.experiment_id) >= 1,
+                drain,
+            )
         pipeline.wait_for(
             "central window covering measurement boundary",
             lambda: pipeline.central_covers_measurement(case.experiment_id, measurement),

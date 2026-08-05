@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "matrix": "ablations",
+  "matrix_sha256": "5c799f66d5cb9b0bcd5fb91e94e1ba95e47550e7e04b625f60b2caf7071245aa",
+  "updated_at": "2026-08-05T15:29:07.053849+00:00",
+  "runs": {
+    "exp-ablations-vae-rules-frozen-global-s11003-79c65645": {
+      "status": "completed",
+      "configuration_sha256": "79c656459598c665786abcca1a77e8669d2d59d3d6a27af9cf425a288d8e3325",
+      "result": "runs/exp-ablations-vae-rules-frozen-global-s11003-79c65645.json"
+    },
+    "exp-ablations-vae-attention-frozen-global-s11003-dab1a665": {
+      "status": "completed",
+      "configuration_sha256": "dab1a66553e7527625bd726cb8985cce73f3c4bb347f327e1c0f7f5e20817a88",
+      "result": "runs/exp-ablations-vae-attention-frozen-global-s11003-dab1a665.json"
+    },
+    "exp-ablations-vae-attention-gated-global-s11003-d7e4b500": {
+      "status": "completed",
+      "configuration_sha256": "d7e4b500c298ba3b63337f327b90ac161de43043973328727439a9c11eaee417",
+      "result": "runs/exp-ablations-vae-attention-gated-global-s11003-d7e4b500.json"
+    },
+    "exp-ablations-vae-attention-frozen-none-s11003-d276110e": {
+      "status": "completed",
+      "configuration_sha256": "d276110e36c7869c49a9e2d2320ea5a599bf39bbca8af94b67d07d67ec7c0181",
+      "result": "runs/exp-ablations-vae-attention-frozen-none-s11003-d276110e.json"
+    },
+    "exp-ablations-vae-attention-gated-none-s11003-435f1704": {
+      "status": "completed",
+      "configuration_sha256": "435f1704255b4e2cab7fc533e866ff5f2711890cd4a4be9b1c5739bec6ba289e",
+      "result": "runs/exp-ablations-vae-attention-gated-none-s11003-435f1704.json"
+    },
+    "exp-ablations-vae-rules-frozen-global-s22003-c2705521": {
+      "status": "completed",
+      "configuration_sha256": "c27055210c73ce58ee9fe9deaaf68650eb953b26ec92ad8fa80d0c09093b58a5",
+      "result": "runs/exp-ablations-vae-rules-frozen-global-s22003-c2705521.json"
+    },
+    "exp-ablations-vae-attention-frozen-global-s22003-33f5edee": {
+      "status": "completed",
+      "configuration_sha256": "33f5edee071e4ed4bcbde7da8683fd1295564fc5b5f8c7787c89967ad8dc78f8",
+      "result": "runs/exp-ablations-vae-attention-frozen-global-s22003-33f5edee.json"
+    },
+    "exp-ablations-vae-attention-gated-global-s22003-2fb7328e": {
+      "status": "completed",
+      "configuration_sha256": "2fb7328e8d7e2bdd4402cc50d61378338967110f6d73937a5a5f917bdcc0b0e0",
+      "result": "runs/exp-ablations-vae-attention-gated-global-s22003-2fb7328e.json"
+    },
+    "exp-ablations-vae-attention-frozen-none-s22003-d41654c7": {
+      "status": "completed",
+      "configuration_sha256": "d41654c765f3bdcfd33d83415106d7bc0de5a86f6fa710c45aa8e7eaad745321",
+      "result": "runs/exp-ablations-vae-attention-frozen-none-s22003-d41654c7.json"
+    },
+    "exp-ablations-vae-attention-gated-none-s22003-b23bcc05": {
+      "status": "completed",
+      "configuration_sha256": "b23bcc05a10e9aff16d824b9b617021bd9d4548b87f3fb7bbcf860c4ee7e6b4b",
+      "result": "runs/exp-ablations-vae-attention-gated-none-s22003-b23bcc05.json"
+    },
+    "exp-ablations-vae-rules-frozen-global-s33003-913c5d3a": {
+      "status": "completed",
+      "configuration_sha256": "913c5d3ab1da7d3842cd45c2c95f4a74aece2f4e0c0555163c4dab26ee07aefd",
+      "result": "runs/exp-ablations-vae-rules-frozen-global-s33003-913c5d3a.json"
+    },
+    "exp-ablations-vae-attention-frozen-global-s33003-ffe0a045": {
+      "status": "completed",
+      "configuration_sha256": "ffe0a0458e0614d1c3a3ae3b1b55e3bb4e48c2405c876d3be03222d614752fde",
+      "result": "runs/exp-ablations-vae-attention-frozen-global-s33003-ffe0a045.json"
+    },
+    "exp-ablations-vae-attention-gated-global-s33003-f85006ec": {
+      "status": "completed",
+      "configuration_sha256": "f85006ec73d1562333ebbb79bb11f00d2f09d9b5656b4dafa6760ffac57ecdf2",
+      "result": "runs/exp-ablations-vae-attention-gated-global-s33003-f85006ec.json"
+    },
+    "exp-ablations-vae-attention-frozen-none-s33003-d53453e7": {
+      "status": "completed",
+      "configuration_sha256": "d53453e75972ae8d3928c936a10b2e62b5a8de23f671d3be240608221e5bd632",
+      "result": "runs/exp-ablations-vae-attention-frozen-none-s33003-d53453e7.json"
+    },
+    "exp-ablations-vae-attention-gated-none-s33003-92452f7f": {
+      "status": "completed",
+      "configuration_sha256": "92452f7f0cde06ad801e944b0fc84982453739e17efc285805634e423ec423da",
+      "result": "runs/exp-ablations-vae-attention-gated-none-s33003-92452f7f.json"
+    }
+  },
+  "preflight": {
+    "docker_memory_gib": 7.75
+  },
+  "interrupted": false
+}

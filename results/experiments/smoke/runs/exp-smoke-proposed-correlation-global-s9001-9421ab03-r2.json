@@ -1,0 +1,6926 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "exp-smoke-proposed-correlation-global-s9001-9421ab03-r2",
+  "status": "completed",
+  "configuration": {
+    "sample_rate_hz": 2,
+    "measurement_seconds": 30,
+    "drain_seconds": 60,
+    "drift_start_seconds": 18,
+    "vae_warmup_samples": 10,
+    "central_window_seconds": 5,
+    "central_watermark_seconds": 5,
+    "attention_warmup_windows": 3,
+    "attention_threshold_quantile": 0.99,
+    "attention_persistence": 2,
+    "vae_window_size": 16,
+    "vae_hidden_dim": 12,
+    "vae_latent_dim": 6,
+    "vae_learning_rate": 0.002,
+    "vae_beta": 0.001,
+    "vae_threshold_quantile": 0.99,
+    "vae_persistence": 3,
+    "vae_update_interval": 10,
+    "signal_variability": "realistic",
+    "signal_transient_rate_multiplier": 1.0,
+    "signal_shared_environment_strength": 1.0,
+    "drift_shape": "step",
+    "drift_direction": "increase",
+    "drift_kind": "correlation",
+    "drift_variance_multiplier": 2.0,
+    "drift_correlation_strength": 0.85,
+    "drift_features": [
+      "temperature_c",
+      "vibration_rms",
+      "humidity_pct"
+    ],
+    "edge_model": "vae",
+    "central_model": "attention",
+    "scenario": "global",
+    "seed": 9001,
+    "matrix": "smoke",
+    "case_name": "proposed-correlation-global",
+    "node_seeds": {
+      "node_1": 10010,
+      "node_2": 11019,
+      "node_3": 12028,
+      "node_4": 13037
+    }
+  },
+  "metrics": {
+    "telemetry": {
+      "events": 412,
+      "observed_nodes": 4,
+      "event_span_seconds": 51.031,
+      "throughput_events_per_second": 8.073524,
+      "ingest_freshness_mean_ms": 135.714,
+      "ingest_freshness_p95_ms": 222.545
+    },
+    "edge_detection": {
+      "true_positive": 472,
+      "false_positive": 39,
+      "false_negative": 332,
+      "true_negative": 393,
+      "precision": 0.923679,
+      "recall": 0.587065,
+      "f1": 0.717871,
+      "accuracy": 0.699838,
+      "false_positive_rate": 0.090278
+    },
+    "central_detection": {
+      "evaluated_windows": 3,
+      "correct_windows": 2,
+      "classification_accuracy": 0.666667,
+      "drift_binary": {
+        "true_positive": 0,
+        "false_positive": 0,
+        "false_negative": 1,
+        "true_negative": 2,
+        "precision": null,
+        "recall": 0.0,
+        "f1": null,
+        "accuracy": 0.666667,
+        "false_positive_rate": 0.0
+      },
+      "correct_detection_delay_ms": null,
+      "ingest_freshness_mean_ms": 15279.642,
+      "ingest_freshness_p95_ms": 16407.391
+    },
+    "persisted_row_size_proxy_bytes": {
+      "telemetry_mean": 152.0,
+      "edge_decision_mean": 310.835,
+      "edge_neural_context_mean": 609.165,
+      "estimated_edge_batch_total": 1541.67,
+      "central_decision_mean": 1054.0,
+      "note": "Database row size is a reproducible payload proxy, not Kafka wire size."
+    },
+    "kafka_consumer_lag": {
+      "total_lag": 0,
+      "partitions": [
+        {
+          "topic": "drift.central",
+          "partition": 0,
+          "lag": 0
+        },
+        {
+          "topic": "drift.edge.v2",
+          "partition": 0,
+          "lag": 0
+        },
+        {
+          "topic": "drift.edge.v2",
+          "partition": 1,
+          "lag": 0
+        },
+        {
+          "topic": "drift.edge.v2",
+          "partition": 3,
+          "lag": 0
+        },
+        {
+          "topic": "experiment.ground_truth",
+          "partition": 0,
+          "lag": 0
+        },
+        {
+          "topic": "sensor.telemetry",
+          "partition": 0,
+          "lag": 0
+        },
+        {
+          "topic": "sensor.telemetry",
+          "partition": 1,
+          "lag": 0
+        },
+        {
+          "topic": "sensor.telemetry",
+          "partition": 3,
+          "lag": 0
+        }
+      ]
+    }
+  },
+  "resources": {
+    "system": {
+      "cpu_mean_percent": 80.344,
+      "cpu_peak_percent": 217.15,
+      "memory_mean_mib": 1773.377,
+      "memory_peak_mib": 1874.12
+    },
+    "containers": {
+      "iot-central-processor": {
+        "samples": 7,
+        "cpu_mean_percent": 68.11,
+        "cpu_peak_percent": 209.41,
+        "memory_mean_mib": 937.914,
+        "memory_peak_mib": 988.5
+      },
+      "iot-edge-node-1": {
+        "samples": 6,
+        "cpu_mean_percent": 1.12,
+        "cpu_peak_percent": 2.31,
+        "memory_mean_mib": 70.26,
+        "memory_peak_mib": 70.27
+      },
+      "iot-edge-node-2": {
+        "samples": 6,
+        "cpu_mean_percent": 1.062,
+        "cpu_peak_percent": 2.5,
+        "memory_mean_mib": 70.228,
+        "memory_peak_mib": 70.24
+      },
+      "iot-edge-node-3": {
+        "samples": 6,
+        "cpu_mean_percent": 1.1,
+        "cpu_peak_percent": 2.68,
+        "memory_mean_mib": 70.248,
+        "memory_peak_mib": 70.26
+      },
+      "iot-edge-node-4": {
+        "samples": 6,
+        "cpu_mean_percent": 1.058,
+        "cpu_peak_percent": 2.17,
+        "memory_mean_mib": 70.232,
+        "memory_peak_mib": 70.24
+      },
+      "iot-kafka-broker": {
+        "samples": 7,
+        "cpu_mean_percent": 4.449,
+        "cpu_peak_percent": 5.03,
+        "memory_mean_mib": 534.714,
+        "memory_peak_mib": 573.1
+      },
+      "iot-storage-writer": {
+        "samples": 7,
+        "cpu_mean_percent": 1.33,
+        "cpu_peak_percent": 2.4,
+        "memory_mean_mib": 24.101,
+        "memory_peak_mib": 24.11
+      },
+      "iot-timescaledb": {
+        "samples": 7,
+        "cpu_mean_percent": 2.736,
+        "cpu_peak_percent": 7.51,
+        "memory_mean_mib": 35.817,
+        "memory_peak_mib": 36.43
+      }
+    },
+    "raw_samples": [
+      {
+        "at": "2026-08-05T10:29:10.706809+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.14,
+        "memory_mib": 70.2
+      },
+      {
+        "at": "2026-08-05T10:29:10.706809+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.19,
+        "memory_mib": 70.21
+      },
+      {
+        "at": "2026-08-05T10:29:10.706809+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.27,
+        "memory_mib": 70.22
+      },
+      {
+        "at": "2026-08-05T10:29:10.706809+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.18,
+        "memory_mib": 70.22
+      },
+      {
+        "at": "2026-08-05T10:29:10.706809+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 209.41,
+        "memory_mib": 844.4
+      },
+      {
+        "at": "2026-08-05T10:29:10.706809+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 2.4,
+        "memory_mib": 24.09
+      },
+      {
+        "at": "2026-08-05T10:29:10.706809+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 0.71,
+        "memory_mib": 35.19
+      },
+      {
+        "at": "2026-08-05T10:29:10.706809+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 3.85,
+        "memory_mib": 500.9
+      },
+      {
+        "at": "2026-08-05T10:29:18.323166+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 1.64,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:29:18.323166+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 1.71,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:29:18.323166+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 1.7,
+        "memory_mib": 70.26
+      },
+      {
+        "at": "2026-08-05T10:29:18.323166+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 1.57,
+        "memory_mib": 70.25
+      },
+      {
+        "at": "2026-08-05T10:29:18.323166+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 58.81,
+        "memory_mib": 885.2
+      },
+      {
+        "at": "2026-08-05T10:29:18.323166+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.62,
+        "memory_mib": 24.1
+      },
+      {
+        "at": "2026-08-05T10:29:18.323166+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 2.52,
+        "memory_mib": 35.38
+      },
+      {
+        "at": "2026-08-05T10:29:18.323166+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 3.84,
+        "memory_mib": 515.1
+      },
+      {
+        "at": "2026-08-05T10:29:25.906166+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.4,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:29:25.906166+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.47,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:29:25.906166+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.52,
+        "memory_mib": 70.27
+      },
+      {
+        "at": "2026-08-05T10:29:25.906166+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.4,
+        "memory_mib": 70.25
+      },
+      {
+        "at": "2026-08-05T10:29:25.906166+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 52.96,
+        "memory_mib": 925.0
+      },
+      {
+        "at": "2026-08-05T10:29:25.906166+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 1.59,
+        "memory_mib": 24.1
+      },
+      {
+        "at": "2026-08-05T10:29:25.906166+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 2.0,
+        "memory_mib": 35.73
+      },
+      {
+        "at": "2026-08-05T10:29:25.906166+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.66,
+        "memory_mib": 524.7
+      },
+      {
+        "at": "2026-08-05T10:29:33.492459+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 1.41,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:29:33.492459+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 1.5,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:29:33.492459+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 1.6,
+        "memory_mib": 70.27
+      },
+      {
+        "at": "2026-08-05T10:29:33.492459+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 1.48,
+        "memory_mib": 70.25
+      },
+      {
+        "at": "2026-08-05T10:29:33.492459+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 49.5,
+        "memory_mib": 968.5
+      },
+      {
+        "at": "2026-08-05T10:29:33.492459+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.75,
+        "memory_mib": 24.1
+      },
+      {
+        "at": "2026-08-05T10:29:33.492459+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 2.91,
+        "memory_mib": 35.82
+      },
+      {
+        "at": "2026-08-05T10:29:33.492459+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 5.03,
+        "memory_mib": 532.1
+      },
+      {
+        "at": "2026-08-05T10:29:40.730974+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.28,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:29:40.730974+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.31,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:29:40.730974+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.32,
+        "memory_mib": 70.27
+      },
+      {
+        "at": "2026-08-05T10:29:40.730974+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.29,
+        "memory_mib": 70.26
+      },
+      {
+        "at": "2026-08-05T10:29:40.730974+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 45.37,
+        "memory_mib": 973.7
+      },
+      {
+        "at": "2026-08-05T10:29:40.730974+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 1.91,
+        "memory_mib": 24.11
+      },
+      {
+        "at": "2026-08-05T10:29:40.730974+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 1.49,
+        "memory_mib": 35.97
+      },
+      {
+        "at": "2026-08-05T10:29:40.730974+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.38,
+        "memory_mib": 544.4
+      },
+      {
+        "at": "2026-08-05T10:29:48.324730+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 2.5,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:29:48.324730+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 2.17,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:29:48.324730+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 2.31,
+        "memory_mib": 70.27
+      },
+      {
+        "at": "2026-08-05T10:29:48.324730+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 2.68,
+        "memory_mib": 70.26
+      },
+      {
+        "at": "2026-08-05T10:29:48.324730+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 42.6,
+        "memory_mib": 980.1
+      },
+      {
+        "at": "2026-08-05T10:29:48.324730+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.73,
+        "memory_mib": 24.11
+      },
+      {
+        "at": "2026-08-05T10:29:48.324730+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 2.01,
+        "memory_mib": 36.2
+      },
+      {
+        "at": "2026-08-05T10:29:48.324730+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.95,
+        "memory_mib": 552.7
+      },
+      {
+        "at": "2026-08-05T10:29:55.892044+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 18.12,
+        "memory_mib": 988.5
+      },
+      {
+        "at": "2026-08-05T10:29:55.892044+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 1.31,
+        "memory_mib": 24.1
+      },
+      {
+        "at": "2026-08-05T10:29:55.892044+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 7.51,
+        "memory_mib": 36.43
+      },
+      {
+        "at": "2026-08-05T10:29:55.892044+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.43,
+        "memory_mib": 573.1
+      }
+    ]
+  },
+  "provenance": {
+    "git_revision": "33d440d9c058276dbf8a379f0d3b906070186e00",
+    "matrix": "config/experiments/smoke.json",
+    "configuration_sha256": "9421ab037b4f9c5feca1f2ded54fbcb1f1d3ac9277ee8fd35c0a6392edf83741",
+    "started_at": "2026-08-05T10:28:37.780440+00:00",
+    "central_environment": {
+      "CENTRAL_MODEL": "attention",
+      "CENTRAL_CHECKPOINT_ROOT": "/opt/iot-drift/checkpoints/experiments/exp-smoke-proposed-correlation-global-s9001-9421ab03-r2/spark",
+      "ATTENTION_STATE_PATH": "/opt/iot-drift/checkpoints/experiments/exp-smoke-proposed-correlation-global-s9001-9421ab03-r2/attention.json",
+      "ATTENTION_ONLINE_LEARNING": "true",
+      "CENTRAL_WINDOW_SECONDS": "5",
+      "CENTRAL_WATERMARK_SECONDS": "5",
+      "ATTENTION_WARMUP_WINDOWS": "3",
+      "ATTENTION_THRESHOLD_QUANTILE": "0.99",
+      "ATTENTION_PERSISTENCE": "2"
+    },
+    "edge_environment": {
+      "EXPERIMENT_ID": "exp-smoke-proposed-correlation-global-s9001-9421ab03-r2",
+      "EDGE_MODEL": "vae",
+      "SCENARIO": "global",
+      "EDGE_SAMPLE_RATE_HZ": "2",
+      "EDGE_DURATION_SECONDS": "0",
+      "DRIFT_START_SECONDS": "18",
+      "DRIFT_SHAPE": "step",
+      "DRIFT_DIRECTION": "increase",
+      "DRIFT_KIND": "correlation",
+      "DRIFT_VARIANCE_MULTIPLIER": "2.0",
+      "DRIFT_CORRELATION_STRENGTH": "0.85",
+      "EDGE_SHARED_RANDOM_SEED": "9001",
+      "DRIFT_FEATURES": "temperature_c,vibration_rms,humidity_pct",
+      "VAE_ONLINE_LEARNING": "true",
+      "VAE_WARMUP_SAMPLES": "10",
+      "VAE_WINDOW_SIZE": "16",
+      "VAE_HIDDEN_DIM": "12",
+      "VAE_LATENT_DIM": "6",
+      "VAE_LEARNING_RATE": "0.002",
+      "VAE_BETA": "0.001",
+      "VAE_THRESHOLD_QUANTILE": "0.99",
+      "VAE_PERSISTENCE": "3",
+      "VAE_UPDATE_INTERVAL": "10",
+      "SIGNAL_VARIABILITY": "realistic",
+      "SIGNAL_TRANSIENT_RATE_MULTIPLIER": "1.0",
+      "SIGNAL_SHARED_ENVIRONMENT_STRENGTH": "1.0",
+      "EDGE_1_RANDOM_SEED": "10010",
+      "EDGE_2_RANDOM_SEED": "11019",
+      "EDGE_3_RANDOM_SEED": "12028",
+      "EDGE_4_RANDOM_SEED": "13037"
+    },
+    "finished_at": "2026-08-05T10:29:57.035230+00:00"
+  },
+  "error": null,
+  "timeline": {
+    "resolution_seconds": 1,
+    "telemetry": [
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.39534,
+        "vibration_rms": 0.366474,
+        "humidity_pct": 57.963652
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.954662,
+        "vibration_rms": 0.689611,
+        "humidity_pct": 45.572077
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.653386,
+        "vibration_rms": 0.654497,
+        "humidity_pct": 55.807207
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.216076,
+        "vibration_rms": 0.700766,
+        "humidity_pct": 49.794743
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.271739,
+        "vibration_rms": 0.366927,
+        "humidity_pct": 58.025427
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_2",
+        "temperature_c": 26.101248,
+        "vibration_rms": 0.727593,
+        "humidity_pct": 45.363324
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.864922,
+        "vibration_rms": 0.651868,
+        "humidity_pct": 56.134059
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.158951,
+        "vibration_rms": 0.678769,
+        "humidity_pct": 49.708077
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.172058,
+        "vibration_rms": 0.403141,
+        "humidity_pct": 58.138118
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.990266,
+        "vibration_rms": 0.669742,
+        "humidity_pct": 45.194396
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.899096,
+        "vibration_rms": 0.709159,
+        "humidity_pct": 56.439469
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.455767,
+        "vibration_rms": 0.704823,
+        "humidity_pct": 49.847397
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.257094,
+        "vibration_rms": 0.337002,
+        "humidity_pct": 58.04491
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_2",
+        "temperature_c": 26.166599,
+        "vibration_rms": 0.691683,
+        "humidity_pct": 45.240156
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.761084,
+        "vibration_rms": 0.816557,
+        "humidity_pct": 56.044901
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.644363,
+        "vibration_rms": 0.68812,
+        "humidity_pct": 49.978998
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.31871,
+        "vibration_rms": 0.3226,
+        "humidity_pct": 57.993408
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_2",
+        "temperature_c": 26.338399,
+        "vibration_rms": 0.670489,
+        "humidity_pct": 45.527719
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.766517,
+        "vibration_rms": 0.76725,
+        "humidity_pct": 55.714878
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.860473,
+        "vibration_rms": 0.729583,
+        "humidity_pct": 49.520482
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.319379,
+        "vibration_rms": 0.360567,
+        "humidity_pct": 57.842771
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_2",
+        "temperature_c": 26.048143,
+        "vibration_rms": 0.674318,
+        "humidity_pct": 46.054578
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.841691,
+        "vibration_rms": 0.73282,
+        "humidity_pct": 55.380821
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.754034,
+        "vibration_rms": 0.686615,
+        "humidity_pct": 49.646521
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.333429,
+        "vibration_rms": 0.355171,
+        "humidity_pct": 58.043606
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.937843,
+        "vibration_rms": 0.667764,
+        "humidity_pct": 45.783756
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.920904,
+        "vibration_rms": 0.640888,
+        "humidity_pct": 55.257778
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.735209,
+        "vibration_rms": 0.948263,
+        "humidity_pct": 50.124022
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.216823,
+        "vibration_rms": 0.341904,
+        "humidity_pct": 58.433099
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.688324,
+        "vibration_rms": 0.70116,
+        "humidity_pct": 45.722489
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.941752,
+        "vibration_rms": 0.708718,
+        "humidity_pct": 55.294998
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.581268,
+        "vibration_rms": 0.745974,
+        "humidity_pct": 50.306457
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.410795,
+        "vibration_rms": 0.36408,
+        "humidity_pct": 58.309527
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.706205,
+        "vibration_rms": 0.636422,
+        "humidity_pct": 44.589738
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.054389,
+        "vibration_rms": 0.744842,
+        "humidity_pct": 54.879276
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.14379,
+        "vibration_rms": 0.808608,
+        "humidity_pct": 50.019449
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.637311,
+        "vibration_rms": 0.330957,
+        "humidity_pct": 58.357794
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.561538,
+        "vibration_rms": 0.748087,
+        "humidity_pct": 43.845265
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.84895,
+        "vibration_rms": 0.779322,
+        "humidity_pct": 54.665265
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.616866,
+        "vibration_rms": 0.810201,
+        "humidity_pct": 49.614333
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.256188,
+        "vibration_rms": 0.33236,
+        "humidity_pct": 58.230794
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.513654,
+        "vibration_rms": 0.685083,
+        "humidity_pct": 43.937298
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.7471,
+        "vibration_rms": 0.746225,
+        "humidity_pct": 54.87748
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.304622,
+        "vibration_rms": 0.830098,
+        "humidity_pct": 49.490446
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.502778,
+        "vibration_rms": 0.363728,
+        "humidity_pct": 58.419301
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.331328,
+        "vibration_rms": 0.710259,
+        "humidity_pct": 44.292492
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.869109,
+        "vibration_rms": 0.737865,
+        "humidity_pct": 55.198422
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.079384,
+        "vibration_rms": 0.7515,
+        "humidity_pct": 49.480379
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.431611,
+        "vibration_rms": 0.359437,
+        "humidity_pct": 58.248248
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.241809,
+        "vibration_rms": 0.639244,
+        "humidity_pct": 44.53133
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.716718,
+        "vibration_rms": 1.014046,
+        "humidity_pct": 55.410674
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.414936,
+        "vibration_rms": 0.804567,
+        "humidity_pct": 49.701524
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.28411,
+        "vibration_rms": 0.407439,
+        "humidity_pct": 58.091162
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.282436,
+        "vibration_rms": 0.676333,
+        "humidity_pct": 44.672243
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.634489,
+        "vibration_rms": 0.909633,
+        "humidity_pct": 55.464519
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.355603,
+        "vibration_rms": 0.778364,
+        "humidity_pct": 49.469552
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.288654,
+        "vibration_rms": 0.40379,
+        "humidity_pct": 57.8969
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.416071,
+        "vibration_rms": 0.622562,
+        "humidity_pct": 44.534229
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.017804,
+        "vibration_rms": 0.813217,
+        "humidity_pct": 55.396481
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.222449,
+        "vibration_rms": 0.618383,
+        "humidity_pct": 49.101309
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.181515,
+        "vibration_rms": 0.378599,
+        "humidity_pct": 58.075744
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.585135,
+        "vibration_rms": 0.665849,
+        "humidity_pct": 44.879337
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.94214,
+        "vibration_rms": 0.704934,
+        "humidity_pct": 55.439864
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.201457,
+        "vibration_rms": 0.800219,
+        "humidity_pct": 49.404612
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.310185,
+        "vibration_rms": 0.403815,
+        "humidity_pct": 58.360299
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.452277,
+        "vibration_rms": 0.62688,
+        "humidity_pct": 44.700217
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.031144,
+        "vibration_rms": 0.68459,
+        "humidity_pct": 55.539983
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.039681,
+        "vibration_rms": 0.859473,
+        "humidity_pct": 49.122154
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.14258,
+        "vibration_rms": 0.389309,
+        "humidity_pct": 58.046569
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.31312,
+        "vibration_rms": 0.652289,
+        "humidity_pct": 44.757765
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.072906,
+        "vibration_rms": 0.860785,
+        "humidity_pct": 55.98096
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.003704,
+        "vibration_rms": 0.830984,
+        "humidity_pct": 50.681055
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_1",
+        "temperature_c": 19.822355,
+        "vibration_rms": 0.331695,
+        "humidity_pct": 58.523823
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.145283,
+        "vibration_rms": 0.663762,
+        "humidity_pct": 45.415472
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.727805,
+        "vibration_rms": 0.623072,
+        "humidity_pct": 56.003322
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.075559,
+        "vibration_rms": 0.719704,
+        "humidity_pct": 50.725116
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_1",
+        "temperature_c": 19.83146,
+        "vibration_rms": 0.300618,
+        "humidity_pct": 58.5668
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.188793,
+        "vibration_rms": 0.641085,
+        "humidity_pct": 45.310387
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.704289,
+        "vibration_rms": 0.711894,
+        "humidity_pct": 55.616625
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.004211,
+        "vibration_rms": 0.774734,
+        "humidity_pct": 50.360764
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.969057,
+        "vibration_rms": 0.315327,
+        "humidity_pct": 58.094476
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.280108,
+        "vibration_rms": 0.641352,
+        "humidity_pct": 45.384145
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.931322,
+        "vibration_rms": 0.776929,
+        "humidity_pct": 55.271474
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.292599,
+        "vibration_rms": 0.803055,
+        "humidity_pct": 50.401168
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.652661,
+        "vibration_rms": 0.351741,
+        "humidity_pct": 57.943743
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.611612,
+        "vibration_rms": 0.658244,
+        "humidity_pct": 45.35686
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.307895,
+        "vibration_rms": 0.865877,
+        "humidity_pct": 54.778242
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.388058,
+        "vibration_rms": 0.792268,
+        "humidity_pct": 50.472468
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.625522,
+        "vibration_rms": 0.339613,
+        "humidity_pct": 57.977348
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.738606,
+        "vibration_rms": 0.689067,
+        "humidity_pct": 45.291405
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.122644,
+        "vibration_rms": 0.689682,
+        "humidity_pct": 55.301789
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.255792,
+        "vibration_rms": 0.771887,
+        "humidity_pct": 50.884019
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.296701,
+        "vibration_rms": 0.335466,
+        "humidity_pct": 58.196784
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.712013,
+        "vibration_rms": 0.675218,
+        "humidity_pct": 45.211408
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.1049,
+        "vibration_rms": 0.810096,
+        "humidity_pct": 55.090324
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.445776,
+        "vibration_rms": 0.830997,
+        "humidity_pct": 50.191461
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.317416,
+        "vibration_rms": 0.331153,
+        "humidity_pct": 57.898956
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.840818,
+        "vibration_rms": 0.940108,
+        "humidity_pct": 45.107106
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.040369,
+        "vibration_rms": 0.631691,
+        "humidity_pct": 55.84424
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.091193,
+        "vibration_rms": 0.786477,
+        "humidity_pct": 50.764959
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.484728,
+        "vibration_rms": 0.36585,
+        "humidity_pct": 57.688261
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.994101,
+        "vibration_rms": 0.808428,
+        "humidity_pct": 44.641376
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.20335,
+        "vibration_rms": 0.699546,
+        "humidity_pct": 55.482896
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.065981,
+        "vibration_rms": 0.754261,
+        "humidity_pct": 50.719428
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.404747,
+        "vibration_rms": 0.34901,
+        "humidity_pct": 57.813843
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_2",
+        "temperature_c": 26.1234,
+        "vibration_rms": 0.800465,
+        "humidity_pct": 44.461559
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.353689,
+        "vibration_rms": 0.668961,
+        "humidity_pct": 55.428403
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_4",
+        "temperature_c": 25.086179,
+        "vibration_rms": 0.811742,
+        "humidity_pct": 50.711959
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.122934,
+        "vibration_rms": 0.312458,
+        "humidity_pct": 57.918049
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.845701,
+        "vibration_rms": 0.750716,
+        "humidity_pct": 44.69532
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.774873,
+        "vibration_rms": 0.565118,
+        "humidity_pct": 56.387768
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.890387,
+        "vibration_rms": 0.786211,
+        "humidity_pct": 51.311896
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.697332,
+        "vibration_rms": 0.457653,
+        "humidity_pct": 58.048929
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.879903,
+        "vibration_rms": 0.743705,
+        "humidity_pct": 44.159533
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.303752,
+        "vibration_rms": 0.71112,
+        "humidity_pct": 55.840693
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.597995,
+        "vibration_rms": 0.76543,
+        "humidity_pct": 51.571014
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.079061,
+        "vibration_rms": 0.351267,
+        "humidity_pct": 57.741878
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.877932,
+        "vibration_rms": 0.771766,
+        "humidity_pct": 43.864824
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.470078,
+        "vibration_rms": 0.79621,
+        "humidity_pct": 55.569354
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.658754,
+        "vibration_rms": 0.856745,
+        "humidity_pct": 50.807506
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_1",
+        "temperature_c": 21.094615,
+        "vibration_rms": 0.323507,
+        "humidity_pct": 57.681233
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.756804,
+        "vibration_rms": 0.773641,
+        "humidity_pct": 43.814348
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.883162,
+        "vibration_rms": 0.802617,
+        "humidity_pct": 55.250029
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.720096,
+        "vibration_rms": 0.865152,
+        "humidity_pct": 50.908769
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.91001,
+        "vibration_rms": 0.319725,
+        "humidity_pct": 57.668019
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.802373,
+        "vibration_rms": 0.81083,
+        "humidity_pct": 44.012286
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.763317,
+        "vibration_rms": 0.814184,
+        "humidity_pct": 55.207241
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.314462,
+        "vibration_rms": 0.841431,
+        "humidity_pct": 51.780168
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.573721,
+        "vibration_rms": 0.300501,
+        "humidity_pct": 58.151575
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.555914,
+        "vibration_rms": 0.732366,
+        "humidity_pct": 44.994487
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.835026,
+        "vibration_rms": 0.807827,
+        "humidity_pct": 55.051884
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_4",
+        "temperature_c": 23.932145,
+        "vibration_rms": 0.795649,
+        "humidity_pct": 52.389471
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.570217,
+        "vibration_rms": 0.282124,
+        "humidity_pct": 58.193299
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.724528,
+        "vibration_rms": 0.751722,
+        "humidity_pct": 44.679261
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.850796,
+        "vibration_rms": 0.798411,
+        "humidity_pct": 55.084287
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.007338,
+        "vibration_rms": 0.787286,
+        "humidity_pct": 52.006879
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.751561,
+        "vibration_rms": 0.313181,
+        "humidity_pct": 58.02853
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.780681,
+        "vibration_rms": 0.73407,
+        "humidity_pct": 44.603663
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.594391,
+        "vibration_rms": 0.72419,
+        "humidity_pct": 55.010057
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.210219,
+        "vibration_rms": 0.799221,
+        "humidity_pct": 51.860793
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.948266,
+        "vibration_rms": 0.306778,
+        "humidity_pct": 57.957686
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.396712,
+        "vibration_rms": 0.707584,
+        "humidity_pct": 44.929338
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.853795,
+        "vibration_rms": 1.044478,
+        "humidity_pct": 54.46628
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.783376,
+        "vibration_rms": 0.861512,
+        "humidity_pct": 50.916396
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.941271,
+        "vibration_rms": 0.306493,
+        "humidity_pct": 57.850741
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.41786,
+        "vibration_rms": 0.711369,
+        "humidity_pct": 44.296822
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.620119,
+        "vibration_rms": 0.774073,
+        "humidity_pct": 55.104773
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.681071,
+        "vibration_rms": 0.876777,
+        "humidity_pct": 50.824876
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.636535,
+        "vibration_rms": 0.299602,
+        "humidity_pct": 58.300479
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.153834,
+        "vibration_rms": 0.662576,
+        "humidity_pct": 45.074071
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.866542,
+        "vibration_rms": 0.695884,
+        "humidity_pct": 55.087563
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.664916,
+        "vibration_rms": 0.857573,
+        "humidity_pct": 50.972821
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.750359,
+        "vibration_rms": 0.319403,
+        "humidity_pct": 58.17176
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.224865,
+        "vibration_rms": 0.730304,
+        "humidity_pct": 44.977087
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_3",
+        "temperature_c": 24.017482,
+        "vibration_rms": 0.705608,
+        "humidity_pct": 55.038134
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.530621,
+        "vibration_rms": 0.831675,
+        "humidity_pct": 50.951354
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.766697,
+        "vibration_rms": 0.312986,
+        "humidity_pct": 58.033256
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_2",
+        "temperature_c": 24.899165,
+        "vibration_rms": 0.62738,
+        "humidity_pct": 45.833141
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.882056,
+        "vibration_rms": 0.737425,
+        "humidity_pct": 55.188759
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.136905,
+        "vibration_rms": 0.789412,
+        "humidity_pct": 51.703647
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.650406,
+        "vibration_rms": 0.320792,
+        "humidity_pct": 58.076962
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_2",
+        "temperature_c": 24.731348,
+        "vibration_rms": 0.639637,
+        "humidity_pct": 45.593706
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.74777,
+        "vibration_rms": 0.782186,
+        "humidity_pct": 55.011752
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_4",
+        "temperature_c": 23.775396,
+        "vibration_rms": 0.728937,
+        "humidity_pct": 51.703293
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.630073,
+        "vibration_rms": 0.304692,
+        "humidity_pct": 57.988386
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_2",
+        "temperature_c": 24.836414,
+        "vibration_rms": 0.651183,
+        "humidity_pct": 45.682178
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.039429,
+        "vibration_rms": 0.585957,
+        "humidity_pct": 58.696001
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.209818,
+        "vibration_rms": 0.809802,
+        "humidity_pct": 51.249573
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.678429,
+        "vibration_rms": 0.319536,
+        "humidity_pct": 57.538946
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.026256,
+        "vibration_rms": 0.693456,
+        "humidity_pct": 45.115228
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.145025,
+        "vibration_rms": 0.547316,
+        "humidity_pct": 58.770283
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_4",
+        "temperature_c": 23.841282,
+        "vibration_rms": 0.774682,
+        "humidity_pct": 52.025267
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.290523,
+        "vibration_rms": 0.259179,
+        "humidity_pct": 57.880936
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.087371,
+        "vibration_rms": 0.672626,
+        "humidity_pct": 45.268428
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.516771,
+        "vibration_rms": 0.626227,
+        "humidity_pct": 58.164897
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_4",
+        "temperature_c": 23.637953,
+        "vibration_rms": 0.833085,
+        "humidity_pct": 51.558138
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.558225,
+        "vibration_rms": 0.374211,
+        "humidity_pct": 57.591228
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.052525,
+        "vibration_rms": 0.694976,
+        "humidity_pct": 45.174305
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.415903,
+        "vibration_rms": 0.581257,
+        "humidity_pct": 58.342983
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.264539,
+        "vibration_rms": 1.068635,
+        "humidity_pct": 50.52453
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.509827,
+        "vibration_rms": 0.404549,
+        "humidity_pct": 57.500025
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.020106,
+        "vibration_rms": 0.693308,
+        "humidity_pct": 45.363416
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.255515,
+        "vibration_rms": 0.542019,
+        "humidity_pct": 58.419768
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.361259,
+        "vibration_rms": 0.990208,
+        "humidity_pct": 50.741812
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.765986,
+        "vibration_rms": 0.452284,
+        "humidity_pct": 57.60534
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.20934,
+        "vibration_rms": 0.727195,
+        "humidity_pct": 45.024784
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.24969,
+        "vibration_rms": 0.521802,
+        "humidity_pct": 58.103392
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.550216,
+        "vibration_rms": 0.950014,
+        "humidity_pct": 50.150175
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.916094,
+        "vibration_rms": 0.501577,
+        "humidity_pct": 57.636457
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_2",
+        "temperature_c": 24.980149,
+        "vibration_rms": 0.686667,
+        "humidity_pct": 45.209861
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_3",
+        "temperature_c": 23.013696,
+        "vibration_rms": 0.539762,
+        "humidity_pct": 57.960111
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_4",
+        "temperature_c": 23.932913,
+        "vibration_rms": 0.844448,
+        "humidity_pct": 50.964317
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.959729,
+        "vibration_rms": 0.542121,
+        "humidity_pct": 57.434803
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_2",
+        "temperature_c": 24.831308,
+        "vibration_rms": 0.664873,
+        "humidity_pct": 45.327228
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.802884,
+        "vibration_rms": 0.550678,
+        "humidity_pct": 57.987605
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_4",
+        "temperature_c": 24.496962,
+        "vibration_rms": 0.999362,
+        "humidity_pct": 49.337708
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.728952,
+        "vibration_rms": 0.564347,
+        "humidity_pct": 57.201725
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.04181,
+        "vibration_rms": 0.689327,
+        "humidity_pct": 45.344475
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.480649,
+        "vibration_rms": 0.49952,
+        "humidity_pct": 58.322369
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_4",
+        "temperature_c": 22.969231,
+        "vibration_rms": 0.836517,
+        "humidity_pct": 50.102291
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.835788,
+        "vibration_rms": 0.543652,
+        "humidity_pct": 57.293731
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_2",
+        "temperature_c": 25.131518,
+        "vibration_rms": 0.686199,
+        "humidity_pct": 45.280169
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.570405,
+        "vibration_rms": 0.541054,
+        "humidity_pct": 58.059539
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_4",
+        "temperature_c": 22.98553,
+        "vibration_rms": 0.810353,
+        "humidity_pct": 50.167959
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_1",
+        "temperature_c": 20.657141,
+        "vibration_rms": 0.545301,
+        "humidity_pct": 57.532978
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_2",
+        "temperature_c": 24.984851,
+        "vibration_rms": 0.673218,
+        "humidity_pct": 45.612216
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_3",
+        "temperature_c": 22.474285,
+        "vibration_rms": 0.554344,
+        "humidity_pct": 58.018538
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_4",
+        "temperature_c": 23.08519,
+        "vibration_rms": 0.817141,
+        "humidity_pct": 50.057372
+      }
+    ],
+    "edge_neural": [
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 0.94515012,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.19996309,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 0.94622456,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.06127116,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 1.05396267,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.17339759,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.00032772,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.08421381,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 1.09685031,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.16344679,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 0.85661352,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.05824917,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 0.92691415,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.22192605,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 0.88103174,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.08149228,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 0.93276892,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.3866459,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 0.85544973,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.20494114,
+        "threshold": null
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 1.11633219,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.46356959,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 0.95384603,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.25419905,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 0.94230123,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.42393807,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.16794444,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.295624,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 1.07946595,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.49607574,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.33709405,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.49625225,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 1.31562022,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.65166476,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.40407932,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.2756844,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 1.17376115,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.57889869,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.23112308,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.44572138,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 1.52307074,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.388976,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.38161032,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 1.68193298,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 2.00737371,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.4780515,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.41991612,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 2.14698873,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 2.46969895,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.55006145,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.61208301,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 2.41414847,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 4.38786601,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.51148914,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 1.70175279,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 2.61696014,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 8.1166039,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.4475342,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 2.08796086,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 2.90865175,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 11.53888395,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.29542072,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 2.09775732,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 3.19262331,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 14.23650122,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.25446304,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 2.31031657,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 3.24419629,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 16.75786903,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.67491077,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 2.35348921,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 3.53266201,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 19.02387217,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.14547845,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 2.36536866,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 3.64900032,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 21.18335394,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.21813744,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 2.97575058,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 3.60740654,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 22.46461314,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.31139355,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 3.13400886,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 4.44792027,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 22.76869238,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.1029718,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 3.99465499,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 5.91297259,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 19.28188797,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.2297671,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 4.03717702,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 6.20269404,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 17.04316744,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.38812105,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 6.5744366,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 6.21922233,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 15.39838397,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.78255798,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 8.82865419,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 7.82794619,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 13.80039604,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.49470886,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 11.04178602,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 10.96757161,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 10.89470755,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.09789399,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 13.70867091,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 13.1802501,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 8.35003766,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.90269093,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 15.08863052,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 15.25657252,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 7.4802696,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.64919819,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 18.34724905,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 15.44894704,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 6.7066598,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.65844528,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 19.63170661,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 14.36395524,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 6.33039743,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.72771468,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 21.64761326,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 14.36828931,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 5.1361203,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.54166971,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 22.74936538,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 14.51343807,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 4.90211144,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 1.52240622,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 22.78970258,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 14.80413594,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 4.49781055,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.04286076,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 23.41366881,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 13.0242581,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 4.59884564,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.42806329,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 21.91617326,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 11.2343054,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 4.62025568,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.52840344,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 22.41676207,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 11.08922963,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 4.35208001,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.90538162,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 21.60010142,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 12.46507251,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 3.43900826,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.92841266,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 21.95768419,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 12.89014537,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 4.26712799,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.13546163,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 21.15309698,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 13.05652089,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 4.54067077,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.15887049,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 19.009725,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 12.6612097,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 6.00908088,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 3.10503386,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 16.84957916,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 11.47761624,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 8.0478821,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.75151294,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 15.10170265,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 9.73490984,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 10.61304256,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.69931671,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 14.70895995,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 9.01972361,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 13.37033109,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.46701615,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 14.01746763,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 7.45986541,
+        "threshold": 1.23345436
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_1",
+        "reconstruction_error": 13.94955988,
+        "threshold": 1.27300019
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_2",
+        "reconstruction_error": 2.52743948,
+        "threshold": 1.51250273
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_3",
+        "reconstruction_error": 13.34849425,
+        "threshold": 1.081803
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_4",
+        "reconstruction_error": 6.61372109,
+        "threshold": 1.23345436
+      }
+    ],
+    "edge_alerts": [
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:03+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:04+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:05+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:06+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:07+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:08+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:09+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:10+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:11+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:12+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:13+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:14+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:15+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:16+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:17+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:18+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:19+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:20+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:21+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:22+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:23+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:24+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:25+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:26+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:27+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:28+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:29+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:30+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:31+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:32+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:33+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:34+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:35+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:36+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:37+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:38+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:39+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:40+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:41+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:42+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:43+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:44+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:45+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:46+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:47+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:48+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:49+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:50+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:51+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:52+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:53+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 2
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_1",
+        "feature": "humidity_pct",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_1",
+        "feature": "temperature_c",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_1",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_2",
+        "feature": "humidity_pct",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_2",
+        "feature": "temperature_c",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_2",
+        "feature": "vibration_rms",
+        "alert_count": 0
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_3",
+        "feature": "humidity_pct",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_3",
+        "feature": "temperature_c",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_3",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_4",
+        "feature": "humidity_pct",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_4",
+        "feature": "temperature_c",
+        "alert_count": 1
+      },
+      {
+        "time": "2026-08-05T10:29:54+00:00",
+        "node_id": "node_4",
+        "feature": "vibration_rms",
+        "alert_count": 1
+      }
+    ],
+    "central": [
+      {
+        "window_start": "2026-08-05T10:29:00+00:00",
+        "window_end": "2026-08-05T10:29:10+00:00",
+        "classification": "normal",
+        "confidence": 1,
+        "global_score": null,
+        "threshold": null,
+        "attention_weights": null
+      },
+      {
+        "window_start": "2026-08-05T10:29:10+00:00",
+        "window_end": "2026-08-05T10:29:20+00:00",
+        "classification": "normal",
+        "confidence": 1,
+        "global_score": null,
+        "threshold": null,
+        "attention_weights": null
+      },
+      {
+        "window_start": "2026-08-05T10:29:20+00:00",
+        "window_end": "2026-08-05T10:29:30+00:00",
+        "classification": "normal",
+        "confidence": 1,
+        "global_score": null,
+        "threshold": null,
+        "attention_weights": null
+      },
+      {
+        "window_start": "2026-08-05T10:29:30+00:00",
+        "window_end": "2026-08-05T10:29:40+00:00",
+        "classification": "normal",
+        "confidence": 1,
+        "global_score": null,
+        "threshold": null,
+        "attention_weights": null
+      }
+    ],
+    "ground_truth": [
+      {
+        "event_time": "2026-08-05T10:29:21.228+00:00",
+        "scope": "global",
+        "shape": "step",
+        "drift_kind": "correlation",
+        "affected_nodes": [
+          "node_1",
+          "node_2",
+          "node_3",
+          "node_4"
+        ],
+        "affected_features": [
+          "temperature_c",
+          "vibration_rms",
+          "humidity_pct"
+        ],
+        "direction": "increase",
+        "magnitude": {
+          "humidity_pct": 0.85,
+          "temperature_c": 0.85,
+          "vibration_rms": 0.85
+        }
+      }
+    ]
+  }
+}

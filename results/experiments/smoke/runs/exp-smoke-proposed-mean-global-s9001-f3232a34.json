@@ -1,0 +1,722 @@
+{
+  "schema_version": "1.0.0",
+  "experiment_id": "exp-smoke-proposed-mean-global-s9001-f3232a34",
+  "status": "failed",
+  "configuration": {
+    "sample_rate_hz": 2,
+    "measurement_seconds": 30,
+    "drain_seconds": 60,
+    "drift_start_seconds": 18,
+    "vae_warmup_samples": 10,
+    "central_window_seconds": 5,
+    "central_watermark_seconds": 5,
+    "attention_warmup_windows": 3,
+    "attention_threshold_quantile": 0.99,
+    "attention_persistence": 2,
+    "vae_window_size": 16,
+    "vae_hidden_dim": 12,
+    "vae_latent_dim": 6,
+    "vae_learning_rate": 0.002,
+    "vae_beta": 0.001,
+    "vae_threshold_quantile": 0.99,
+    "vae_persistence": 3,
+    "vae_update_interval": 10,
+    "signal_variability": "realistic",
+    "signal_transient_rate_multiplier": 1.0,
+    "signal_shared_environment_strength": 1.0,
+    "drift_shape": "step",
+    "drift_direction": "increase",
+    "drift_kind": "mean",
+    "drift_variance_multiplier": 2.0,
+    "drift_correlation_strength": 0.85,
+    "drift_features": [
+      "temperature_c",
+      "vibration_rms",
+      "humidity_pct"
+    ],
+    "edge_model": "vae",
+    "central_model": "attention",
+    "scenario": "global",
+    "seed": 9001,
+    "matrix": "smoke",
+    "case_name": "proposed-mean-global",
+    "node_seeds": {
+      "node_1": 10010,
+      "node_2": 11019,
+      "node_3": 12028,
+      "node_4": 13037
+    }
+  },
+  "metrics": {},
+  "resources": {
+    "system": {
+      "cpu_mean_percent": 69.511,
+      "cpu_peak_percent": 144.01,
+      "memory_mean_mib": 2076.738,
+      "memory_peak_mib": 2142.86
+    },
+    "containers": {
+      "iot-central-processor": {
+        "samples": 12,
+        "cpu_mean_percent": 60.333,
+        "cpu_peak_percent": 134.4,
+        "memory_mean_mib": 966.595,
+        "memory_peak_mib": 1166.336
+      },
+      "iot-edge-node-1": {
+        "samples": 11,
+        "cpu_mean_percent": 1.129,
+        "cpu_peak_percent": 6.77,
+        "memory_mean_mib": 70.205,
+        "memory_peak_mib": 70.25
+      },
+      "iot-edge-node-2": {
+        "samples": 11,
+        "cpu_mean_percent": 0.544,
+        "cpu_peak_percent": 2.64,
+        "memory_mean_mib": 70.196,
+        "memory_peak_mib": 70.25
+      },
+      "iot-edge-node-3": {
+        "samples": 11,
+        "cpu_mean_percent": 0.995,
+        "cpu_peak_percent": 2.36,
+        "memory_mean_mib": 70.2,
+        "memory_peak_mib": 70.24
+      },
+      "iot-edge-node-4": {
+        "samples": 11,
+        "cpu_mean_percent": 0.741,
+        "cpu_peak_percent": 2.79,
+        "memory_mean_mib": 70.216,
+        "memory_peak_mib": 70.27
+      },
+      "iot-kafka-broker": {
+        "samples": 12,
+        "cpu_mean_percent": 4.011,
+        "cpu_peak_percent": 4.57,
+        "memory_mean_mib": 728.708,
+        "memory_peak_mib": 736.2
+      },
+      "iot-storage-writer": {
+        "samples": 12,
+        "cpu_mean_percent": 0.705,
+        "cpu_peak_percent": 2.34,
+        "memory_mean_mib": 56.917,
+        "memory_peak_mib": 56.93
+      },
+      "iot-timescaledb": {
+        "samples": 12,
+        "cpu_mean_percent": 1.337,
+        "cpu_peak_percent": 2.9,
+        "memory_mean_mib": 67.102,
+        "memory_peak_mib": 68.13
+      }
+    },
+    "raw_samples": [
+      {
+        "at": "2026-08-05T10:11:04.221857+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.16,
+        "memory_mib": 70.22
+      },
+      {
+        "at": "2026-08-05T10:11:04.221857+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.19,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:11:04.221857+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.16,
+        "memory_mib": 70.21
+      },
+      {
+        "at": "2026-08-05T10:11:04.221857+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.29,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:11:04.221857+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 130.25,
+        "memory_mib": 795.2
+      },
+      {
+        "at": "2026-08-05T10:11:04.221857+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.49,
+        "memory_mib": 56.88
+      },
+      {
+        "at": "2026-08-05T10:11:04.221857+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 1.24,
+        "memory_mib": 66.05
+      },
+      {
+        "at": "2026-08-05T10:11:04.221857+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.27,
+        "memory_mib": 732.7
+      },
+      {
+        "at": "2026-08-05T10:11:11.828410+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.25,
+        "memory_mib": 70.18
+      },
+      {
+        "at": "2026-08-05T10:11:11.828410+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.33,
+        "memory_mib": 70.15
+      },
+      {
+        "at": "2026-08-05T10:11:11.828410+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.28,
+        "memory_mib": 70.16
+      },
+      {
+        "at": "2026-08-05T10:11:11.828410+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.34,
+        "memory_mib": 70.18
+      },
+      {
+        "at": "2026-08-05T10:11:11.828410+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 134.4,
+        "memory_mib": 814.0
+      },
+      {
+        "at": "2026-08-05T10:11:11.828410+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 2.34,
+        "memory_mib": 56.9
+      },
+      {
+        "at": "2026-08-05T10:11:11.828410+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 1.58,
+        "memory_mib": 66.21
+      },
+      {
+        "at": "2026-08-05T10:11:11.828410+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.49,
+        "memory_mib": 727.9
+      },
+      {
+        "at": "2026-08-05T10:11:19.406885+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 1.76,
+        "memory_mib": 70.25
+      },
+      {
+        "at": "2026-08-05T10:11:19.406885+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.36,
+        "memory_mib": 70.22
+      },
+      {
+        "at": "2026-08-05T10:11:19.406885+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 1.85,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:11:19.406885+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 1.86,
+        "memory_mib": 70.25
+      },
+      {
+        "at": "2026-08-05T10:11:19.406885+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 69.38,
+        "memory_mib": 940.1
+      },
+      {
+        "at": "2026-08-05T10:11:19.406885+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.74,
+        "memory_mib": 56.89
+      },
+      {
+        "at": "2026-08-05T10:11:19.406885+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 1.57,
+        "memory_mib": 66.46
+      },
+      {
+        "at": "2026-08-05T10:11:19.406885+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 3.85,
+        "memory_mib": 726.3
+      },
+      {
+        "at": "2026-08-05T10:11:26.245769+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.14,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:11:26.245769+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.29,
+        "memory_mib": 70.18
+      },
+      {
+        "at": "2026-08-05T10:11:26.245769+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.2,
+        "memory_mib": 70.21
+      },
+      {
+        "at": "2026-08-05T10:11:26.245769+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.44,
+        "memory_mib": 70.21
+      },
+      {
+        "at": "2026-08-05T10:11:26.245769+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 45.84,
+        "memory_mib": 962.1
+      },
+      {
+        "at": "2026-08-05T10:11:26.245769+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.65,
+        "memory_mib": 56.92
+      },
+      {
+        "at": "2026-08-05T10:11:26.245769+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 1.84,
+        "memory_mib": 66.65
+      },
+      {
+        "at": "2026-08-05T10:11:26.245769+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.31,
+        "memory_mib": 728.6
+      },
+      {
+        "at": "2026-08-05T10:11:33.843211+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.24,
+        "memory_mib": 70.25
+      },
+      {
+        "at": "2026-08-05T10:11:33.843211+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.44,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:11:33.843211+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.32,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:11:33.843211+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.62,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:11:33.843211+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 40.08,
+        "memory_mib": 969.4
+      },
+      {
+        "at": "2026-08-05T10:11:33.843211+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.52,
+        "memory_mib": 56.92
+      },
+      {
+        "at": "2026-08-05T10:11:33.843211+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 0.45,
+        "memory_mib": 66.82
+      },
+      {
+        "at": "2026-08-05T10:11:33.843211+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 3.99,
+        "memory_mib": 736.2
+      },
+      {
+        "at": "2026-08-05T10:11:41.467422+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.21,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:11:41.467422+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.25,
+        "memory_mib": 70.18
+      },
+      {
+        "at": "2026-08-05T10:11:41.467422+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 1.79,
+        "memory_mib": 70.21
+      },
+      {
+        "at": "2026-08-05T10:11:41.467422+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.17,
+        "memory_mib": 70.21
+      },
+      {
+        "at": "2026-08-05T10:11:41.467422+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 44.96,
+        "memory_mib": 972.7
+      },
+      {
+        "at": "2026-08-05T10:11:41.467422+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.61,
+        "memory_mib": 56.92
+      },
+      {
+        "at": "2026-08-05T10:11:41.467422+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 1.48,
+        "memory_mib": 67.05
+      },
+      {
+        "at": "2026-08-05T10:11:41.467422+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 3.5,
+        "memory_mib": 726.9
+      },
+      {
+        "at": "2026-08-05T10:11:50.104255+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 73.29,
+        "memory_mib": 980.2
+      },
+      {
+        "at": "2026-08-05T10:11:50.104255+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.14,
+        "memory_mib": 56.92
+      },
+      {
+        "at": "2026-08-05T10:11:50.104255+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 0.21,
+        "memory_mib": 67.14
+      },
+      {
+        "at": "2026-08-05T10:11:50.104255+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.08,
+        "memory_mib": 730.2
+      },
+      {
+        "at": "2026-08-05T10:11:50.104255+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 2.36,
+        "memory_mib": 70.11
+      },
+      {
+        "at": "2026-08-05T10:11:50.104255+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 2.64,
+        "memory_mib": 70.09
+      },
+      {
+        "at": "2026-08-05T10:11:50.104255+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 2.79,
+        "memory_mib": 70.1
+      },
+      {
+        "at": "2026-08-05T10:11:50.104255+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 6.77,
+        "memory_mib": 70.09
+      },
+      {
+        "at": "2026-08-05T10:11:57.686265+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.34,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:11:57.686265+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.26,
+        "memory_mib": 70.22
+      },
+      {
+        "at": "2026-08-05T10:11:57.686265+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.4,
+        "memory_mib": 70.24
+      },
+      {
+        "at": "2026-08-05T10:11:57.686265+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.19,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:11:57.686265+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 65.74,
+        "memory_mib": 987.4
+      },
+      {
+        "at": "2026-08-05T10:11:57.686265+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.56,
+        "memory_mib": 56.93
+      },
+      {
+        "at": "2026-08-05T10:11:57.686265+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 0.5,
+        "memory_mib": 67.37
+      },
+      {
+        "at": "2026-08-05T10:11:57.686265+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 3.26,
+        "memory_mib": 726.6
+      },
+      {
+        "at": "2026-08-05T10:12:05.225317+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.31,
+        "memory_mib": 70.2
+      },
+      {
+        "at": "2026-08-05T10:12:05.225317+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.35,
+        "memory_mib": 70.19
+      },
+      {
+        "at": "2026-08-05T10:12:05.225317+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 0.4,
+        "memory_mib": 70.2
+      },
+      {
+        "at": "2026-08-05T10:12:05.225317+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.16,
+        "memory_mib": 70.16
+      },
+      {
+        "at": "2026-08-05T10:12:05.225317+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 41.39,
+        "memory_mib": 1011.0
+      },
+      {
+        "at": "2026-08-05T10:12:05.225317+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.75,
+        "memory_mib": 56.93
+      },
+      {
+        "at": "2026-08-05T10:12:05.225317+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 2.63,
+        "memory_mib": 67.58
+      },
+      {
+        "at": "2026-08-05T10:12:05.225317+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.54,
+        "memory_mib": 726.6
+      },
+      {
+        "at": "2026-08-05T10:12:12.789565+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 0.42,
+        "memory_mib": 70.27
+      },
+      {
+        "at": "2026-08-05T10:12:12.789565+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.51,
+        "memory_mib": 70.25
+      },
+      {
+        "at": "2026-08-05T10:12:12.789565+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 1.69,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:12:12.789565+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 0.23,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:12:12.789565+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 33.09,
+        "memory_mib": 998.7
+      },
+      {
+        "at": "2026-08-05T10:12:12.789565+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.84,
+        "memory_mib": 56.93
+      },
+      {
+        "at": "2026-08-05T10:12:12.789565+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 1.53,
+        "memory_mib": 67.81
+      },
+      {
+        "at": "2026-08-05T10:12:12.789565+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 4.57,
+        "memory_mib": 727.5
+      },
+      {
+        "at": "2026-08-05T10:12:20.369711+00:00",
+        "container": "iot-edge-node-4",
+        "cpu_percent": 1.53,
+        "memory_mib": 70.2
+      },
+      {
+        "at": "2026-08-05T10:12:20.369711+00:00",
+        "container": "iot-edge-node-2",
+        "cpu_percent": 0.36,
+        "memory_mib": 70.21
+      },
+      {
+        "at": "2026-08-05T10:12:20.369711+00:00",
+        "container": "iot-edge-node-3",
+        "cpu_percent": 1.5,
+        "memory_mib": 70.16
+      },
+      {
+        "at": "2026-08-05T10:12:20.369711+00:00",
+        "container": "iot-edge-node-1",
+        "cpu_percent": 1.35,
+        "memory_mib": 70.23
+      },
+      {
+        "at": "2026-08-05T10:12:20.369711+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 38.77,
+        "memory_mib": 1002.0
+      },
+      {
+        "at": "2026-08-05T10:12:20.369711+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.62,
+        "memory_mib": 56.93
+      },
+      {
+        "at": "2026-08-05T10:12:20.369711+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 2.9,
+        "memory_mib": 67.95
+      },
+      {
+        "at": "2026-08-05T10:12:20.369711+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 3.51,
+        "memory_mib": 727.0
+      },
+      {
+        "at": "2026-08-05T10:12:28.952099+00:00",
+        "container": "iot-central-processor",
+        "cpu_percent": 6.81,
+        "memory_mib": 1166.336
+      },
+      {
+        "at": "2026-08-05T10:12:28.952099+00:00",
+        "container": "iot-storage-writer",
+        "cpu_percent": 0.2,
+        "memory_mib": 56.93
+      },
+      {
+        "at": "2026-08-05T10:12:28.952099+00:00",
+        "container": "iot-timescaledb",
+        "cpu_percent": 0.11,
+        "memory_mib": 68.13
+      },
+      {
+        "at": "2026-08-05T10:12:28.952099+00:00",
+        "container": "iot-kafka-broker",
+        "cpu_percent": 3.76,
+        "memory_mib": 728.0
+      }
+    ]
+  },
+  "provenance": {
+    "git_revision": "4b0255d19f98f4904e7f88e775c6289b91a0420c",
+    "matrix": "config/experiments/smoke.json",
+    "configuration_sha256": "f3232a3472a3b4b34a3f94b7b1a720641c2771fa7ee9a4d8a2b7712d46609dd6",
+    "started_at": "2026-08-05T10:10:31.202259+00:00",
+    "central_environment": {
+      "CENTRAL_MODEL": "attention",
+      "CENTRAL_CHECKPOINT_ROOT": "/opt/iot-drift/checkpoints/experiments/exp-smoke-proposed-mean-global-s9001-f3232a34/spark",
+      "ATTENTION_STATE_PATH": "/opt/iot-drift/checkpoints/experiments/exp-smoke-proposed-mean-global-s9001-f3232a34/attention.json",
+      "ATTENTION_ONLINE_LEARNING": "true",
+      "CENTRAL_WINDOW_SECONDS": "5",
+      "CENTRAL_WATERMARK_SECONDS": "5",
+      "ATTENTION_WARMUP_WINDOWS": "3",
+      "ATTENTION_THRESHOLD_QUANTILE": "0.99",
+      "ATTENTION_PERSISTENCE": "2"
+    },
+    "edge_environment": {
+      "EXPERIMENT_ID": "exp-smoke-proposed-mean-global-s9001-f3232a34",
+      "EDGE_MODEL": "vae",
+      "SCENARIO": "global",
+      "EDGE_SAMPLE_RATE_HZ": "2",
+      "EDGE_DURATION_SECONDS": "0",
+      "DRIFT_START_SECONDS": "18",
+      "DRIFT_SHAPE": "step",
+      "DRIFT_DIRECTION": "increase",
+      "DRIFT_KIND": "mean",
+      "DRIFT_VARIANCE_MULTIPLIER": "2.0",
+      "DRIFT_CORRELATION_STRENGTH": "0.85",
+      "EDGE_SHARED_RANDOM_SEED": "9001",
+      "DRIFT_FEATURES": "temperature_c,vibration_rms,humidity_pct",
+      "VAE_ONLINE_LEARNING": "true",
+      "VAE_WARMUP_SAMPLES": "10",
+      "VAE_WINDOW_SIZE": "16",
+      "VAE_HIDDEN_DIM": "12",
+      "VAE_LATENT_DIM": "6",
+      "VAE_LEARNING_RATE": "0.002",
+      "VAE_BETA": "0.001",
+      "VAE_THRESHOLD_QUANTILE": "0.99",
+      "VAE_PERSISTENCE": "3",
+      "VAE_UPDATE_INTERVAL": "10",
+      "SIGNAL_VARIABILITY": "realistic",
+      "SIGNAL_TRANSIENT_RATE_MULTIPLIER": "1.0",
+      "SIGNAL_SHARED_ENVIRONMENT_STRENGTH": "1.0",
+      "EDGE_1_RANDOM_SEED": "10010",
+      "EDGE_2_RANDOM_SEED": "11019",
+      "EDGE_3_RANDOM_SEED": "12028",
+      "EDGE_4_RANDOM_SEED": "13037"
+    },
+    "finished_at": "2026-08-05T10:12:28.952429+00:00"
+  },
+  "error": "timed out after 60s waiting for ground truth persisted; last=False"
+}

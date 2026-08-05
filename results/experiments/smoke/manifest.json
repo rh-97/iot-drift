@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0.0",
+  "matrix": "smoke",
+  "matrix_sha256": "47e4bfacc7703a2e9f3619824a0bff335ec00499eae2851c637d6ea5df1657e8",
+  "updated_at": "2026-08-05T10:29:58.663059+00:00",
+  "runs": {
+    "exp-smoke-baseline-none-s9001-0019e09c": {
+      "status": "failed",
+      "configuration_sha256": "0019e09c1dbf7af07486587d510e6d7ca45bb7bfaebcef71def4373e1a4a4e87",
+      "result": "runs/exp-smoke-baseline-none-s9001-0019e09c.json"
+    },
+    "exp-smoke-proposed-none-s9001-b5b75f21": {
+      "status": "failed",
+      "configuration_sha256": "b5b75f2154422f98c094bd32031fbb3394fa9460f08f40c4f1e652ecd6e132a0",
+      "result": "runs/exp-smoke-proposed-none-s9001-b5b75f21.json"
+    },
+    "exp-smoke-baseline-mean-global-s9001-f1bca3be": {
+      "status": "failed",
+      "configuration_sha256": "f1bca3be62da7b227ead9ab86a634f78713518ed2483400f29390f2c4895beb3",
+      "result": "runs/exp-smoke-baseline-mean-global-s9001-f1bca3be.json"
+    },
+    "exp-smoke-proposed-mean-global-s9001-aeabfc3f": {
+      "status": "failed",
+      "configuration_sha256": "aeabfc3f45070bc6d5decdcfb5687bf780a0fafd06ee1b904c0c64220e186e1d",
+      "result": "runs/exp-smoke-proposed-mean-global-s9001-aeabfc3f.json"
+    },
+    "exp-smoke-baseline-variance-global-s9001-38d38f9d": {
+      "status": "failed",
+      "configuration_sha256": "38d38f9d4d92f9236c79b1635eb0e1a1cc11cd37ffb865f77f7d97c685c3484b",
+      "result": "runs/exp-smoke-baseline-variance-global-s9001-38d38f9d.json"
+    },
+    "exp-smoke-proposed-variance-global-s9001-206481fd": {
+      "status": "failed",
+      "configuration_sha256": "206481fdedf9274a2b980e92296cb0f2db3895b535711d8a739745bba2bb12a6",
+      "result": "runs/exp-smoke-proposed-variance-global-s9001-206481fd.json"
+    },
+    "exp-smoke-baseline-correlation-global-s9001-f49afa5c": {
+      "status": "failed",
+      "configuration_sha256": "f49afa5c23462d8854300b86e4300997240302c27c2840997327fa04c93556a1",
+      "result": "runs/exp-smoke-baseline-correlation-global-s9001-f49afa5c.json"
+    },
+    "exp-smoke-proposed-correlation-global-s9001-ac8d52f1": {
+      "status": "failed",
+      "configuration_sha256": "ac8d52f1c71a4b5805ff18fd31a71afd9ac2d2dfb079183de301720fffc8b9cc",
+      "result": "runs/exp-smoke-proposed-correlation-global-s9001-ac8d52f1.json"
+    },
+    "exp-smoke-baseline-none-s9001-1c955b0c": {
+      "status": "failed",
+      "configuration_sha256": "1c955b0c3d0d911a503aaf04b1dc85e319170abfec9d959a3c09885f91c57867",
+      "result": "runs/exp-smoke-baseline-none-s9001-1c955b0c.json"
+    },
+    "exp-smoke-proposed-none-s9001-229c15c3": {
+      "status": "failed",
+      "configuration_sha256": "229c15c3f9be58bdb11601d10ea44f6c59c02c3bd08049711f2075c669b5fd40",
+      "result": "runs/exp-smoke-proposed-none-s9001-229c15c3.json"
+    },
+    "exp-smoke-baseline-mean-global-s9001-23526fdd": {
+      "status": "failed",
+      "configuration_sha256": "23526fddf22fc030d4083149b82ebb966e9200213cfc6f525faa8a0180dedd27",
+      "result": "runs/exp-smoke-baseline-mean-global-s9001-23526fdd.json"
+    },
+    "exp-smoke-proposed-mean-global-s9001-2623bc6e": {
+      "status": "failed",
+      "configuration_sha256": "2623bc6ee1bfbb5cbf21b99afe6379b1399280114bc9fcfdf28b2e9a3f3c7f6a",
+      "result": "runs/exp-smoke-proposed-mean-global-s9001-2623bc6e.json"
+    },
+    "exp-smoke-baseline-variance-global-s9001-dde4cd27": {
+      "status": "failed",
+      "configuration_sha256": "dde4cd27951f28227d12ebe4468b7684818c471c891c878ab3d75cfcfd18524f",
+      "result": "runs/exp-smoke-baseline-variance-global-s9001-dde4cd27.json"
+    },
+    "exp-smoke-proposed-variance-global-s9001-fa3fbb94": {
+      "status": "failed",
+      "configuration_sha256": "fa3fbb9444c39b2169296db3a62568df6773fc08c22bca2ad8b2775b76d4e2a1",
+      "result": "runs/exp-smoke-proposed-variance-global-s9001-fa3fbb94.json"
+    },
+    "exp-smoke-baseline-correlation-global-s9001-43bf135d": {
+      "status": "failed",
+      "configuration_sha256": "43bf135d3edd6dc54ec78d489662b8c8c2c6fa74cb671fb994cd9079318b1fa7",
+      "result": "runs/exp-smoke-baseline-correlation-global-s9001-43bf135d.json"
+    },
+    "exp-smoke-proposed-correlation-global-s9001-78a0896d": {
+      "status": "failed",
+      "configuration_sha256": "78a0896d992741351c8628a4d3b834adec564a5f34579eb9e43593e17dfd9a5e",
+      "result": "runs/exp-smoke-proposed-correlation-global-s9001-78a0896d.json"
+    },
+    "exp-smoke-baseline-none-s9001-39bdb2ad": {
+      "status": "completed",
+      "configuration_sha256": "39bdb2adecdadfc92f16623bf40682c6bad2a416554a8dc34ec83d11813b1bb2",
+      "result": "runs/exp-smoke-baseline-none-s9001-39bdb2ad.json"
+    },
+    "exp-smoke-proposed-none-s9001-c0111c25": {
+      "status": "completed",
+      "configuration_sha256": "c0111c2506db689626e32fecb2e907c6c9d361cb5c8c9cd5d85ad7beb17e2b38",
+      "result": "runs/exp-smoke-proposed-none-s9001-c0111c25.json"
+    },
+    "exp-smoke-baseline-mean-global-s9001-7f29b41a": {
+      "status": "completed",
+      "configuration_sha256": "7f29b41a2ef729510758d0580174f8c012b9769f3056632200f0dca3313c0284",
+      "result": "runs/exp-smoke-baseline-mean-global-s9001-7f29b41a.json"
+    },
+    "exp-smoke-proposed-mean-global-s9001-f3232a34": {
+      "status": "failed",
+      "configuration_sha256": "f3232a3472a3b4b34a3f94b7b1a720641c2771fa7ee9a4d8a2b7712d46609dd6",
+      "result": "runs/exp-smoke-proposed-mean-global-s9001-f3232a34.json"
+    },
+    "exp-smoke-baseline-variance-global-s9001-e5b0f9fd": {
+      "status": "completed",
+      "configuration_sha256": "e5b0f9fdedcf9f1aaf5cdb16b8436c306f35d1bca65a2928bad3534eea91dfcd",
+      "result": "runs/exp-smoke-baseline-variance-global-s9001-e5b0f9fd.json"
+    },
+    "exp-smoke-proposed-variance-global-s9001-73cb7a90": {
+      "status": "failed",
+      "configuration_sha256": "73cb7a90e24c85697e143ccc3dd1b95352336e6b5441de429e919c00593f0d75",
+      "result": "runs/exp-smoke-proposed-variance-global-s9001-73cb7a90.json"
+    },
+    "exp-smoke-baseline-correlation-global-s9001-954903f7": {
+      "status": "completed",
+      "configuration_sha256": "954903f73751464677042c73da13bc7e864229c2169d84b6deb05e99ef9ad7bb",
+      "result": "runs/exp-smoke-baseline-correlation-global-s9001-954903f7.json"
+    },
+    "exp-smoke-proposed-correlation-global-s9001-9421ab03": {
+      "status": "failed",
+      "configuration_sha256": "9421ab037b4f9c5feca1f2ded54fbcb1f1d3ac9277ee8fd35c0a6392edf83741",
+      "result": "runs/exp-smoke-proposed-correlation-global-s9001-9421ab03.json"
+    },
+    "exp-smoke-proposed-mean-global-s9001-f3232a34-r2": {
+      "status": "completed",
+      "configuration_sha256": "f3232a3472a3b4b34a3f94b7b1a720641c2771fa7ee9a4d8a2b7712d46609dd6",
+      "result": "runs/exp-smoke-proposed-mean-global-s9001-f3232a34-r2.json"
+    },
+    "exp-smoke-proposed-variance-global-s9001-73cb7a90-r2": {
+      "status": "completed",
+      "configuration_sha256": "73cb7a90e24c85697e143ccc3dd1b95352336e6b5441de429e919c00593f0d75",
+      "result": "runs/exp-smoke-proposed-variance-global-s9001-73cb7a90-r2.json"
+    },
+    "exp-smoke-proposed-correlation-global-s9001-9421ab03-r2": {
+      "status": "completed",
+      "configuration_sha256": "9421ab037b4f9c5feca1f2ded54fbcb1f1d3ac9277ee8fd35c0a6392edf83741",
+      "result": "runs/exp-smoke-proposed-correlation-global-s9001-9421ab03-r2.json"
+    }
+  },
+  "preflight": {
+    "docker_memory_gib": 7.75
+  },
+  "interrupted": false
+}

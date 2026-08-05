@@ -324,3 +324,61 @@ both pass with this change.
 `python -m scripts.generate_experiment_report` instead of a bare script path, so there's
 one canonical import style instead of a try/except straddling both. Left as a suggestion
 rather than applied here, to keep this fix minimal and confined to the one broken import.
+
+## Report figure rendering crashed on VAE rows still warming up (fixed)
+
+**Status:** Fixed in `scripts/generate_experiment_report.py`. Found immediately after
+fixing the `ModuleNotFoundError` above — same report step, next crash.
+
+**Symptom:** `python scripts/run_m3_study.py report` (equivalently, the report step of
+`final`) got past summarization into figure rendering, then crashed:
+
+```text
+File "scripts/generate_experiment_report.py", line 268, in timeline_figure
+  axes[1].plot(times, [float(row["threshold"]) for row in neural], "--", label="Threshold")
+TypeError: float() argument must be a string or a real number, not 'NoneType'
+```
+
+**Root cause:** this is expected, valid data being handled incorrectly, not corrupted
+data. In `apps/edge_node/vae.py`, `OnlineVaeDetector.update()` sets `ready=True` as soon
+as the sliding window fills (`len(self.window) >= vae_window_size`,
+`_result_from_score(...)`), but the calibrated `threshold` isn't computed until
+`_finish_calibration()` runs once `training_windows == vae_warmup_samples` — a later
+point. So there's a real span of rows where `ready=True` (and therefore included by the
+report's SQL export, which filters `WHERE ... AND ready`) but `threshold` is genuinely
+`None` because calibration hasn't finished yet. `timeline_figure()`'s threshold plot line
+called `float(row["threshold"])` unconditionally across every row in that span.
+
+Notably, the same file already handles an analogous case correctly a few lines later —
+`central_detections.global_score` is only present for the attention model, and the
+existing code guards it: `score_rows = [(time, row) for time, row in zip(central_times,
+central) if row.get("global_score") is not None]` before converting to float. The
+`threshold` line just didn't get the same treatment. Checked all `float(row[...])` calls
+in the file (`grep -n 'float(row\['`) — the other two (telemetry features, always
+present per the event contract; `reconstruction_error`, always populated whenever
+`ready=True` per `_result_from_score`) are safe as-is; only `threshold` needed the guard.
+
+**Fix applied:** filtered to only the rows where `threshold` is not `None` before
+plotting, mirroring the existing `global_score` guard's style exactly, rather than
+introducing a new pattern:
+
+```python
+threshold_rows = [(time, row) for time, row in zip(times, neural) if row.get("threshold") is not None]
+if threshold_rows:
+    axes[1].plot(
+        [item[0] for item in threshold_rows],
+        [float(item[1]["threshold"]) for item in threshold_rows],
+        "--",
+        label="Threshold",
+    )
+```
+
+The reconstruction-error line is left plotting every row unchanged (correct, since it's
+always populated once `ready=True`) — only the threshold overlay now starts partway
+through the timeline, at the point calibration actually finished, which is the accurate
+picture rather than a crash or a fabricated pre-calibration value.
+
+After this fix, `python scripts/run_m3_study.py report` completed successfully end to
+end: 113 completed runs (8 smoke + 90 core + 15 ablations), 5 tables, 14 figures, and
+`results/iot-drift-final-results.tar.gz` created. Full test suite (125 tests) still
+passes.

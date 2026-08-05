@@ -265,7 +265,14 @@ def timeline_figure(result: dict[str, Any], output: Path) -> list[str]:
     if neural:
         times = [(parse_time(row["time"]) - start).total_seconds() for row in neural]
         axes[1].plot(times, [float(row["reconstruction_error"]) for row in neural], label="Error")
-        axes[1].plot(times, [float(row["threshold"]) for row in neural], "--", label="Threshold")
+        threshold_rows = [(time, row) for time, row in zip(times, neural) if row.get("threshold") is not None]
+        if threshold_rows:
+            axes[1].plot(
+                [item[0] for item in threshold_rows],
+                [float(item[1]["threshold"]) for item in threshold_rows],
+                "--",
+                label="Threshold",
+            )
         axes[1].legend()
     axes[1].set_title("VAE reconstruction error")
 

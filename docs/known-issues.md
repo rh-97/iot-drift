@@ -150,3 +150,117 @@ matrix bug):**
 `--force-recreate`-per-case on slower/more contended hardware, the same fixed-startup-cost
 problem could in principle recur there too, just with more absolute margin today. Worth
 keeping an eye on if `core`/`ablations` timing failures ever show up.
+
+## Edge VAE checkpoint writes were blocked by a root-owned Docker volume (fixed, critical)
+
+**Status:** Fixed in `apps/edge_node/Dockerfile` and by repairing the ownership of the
+already-existing `iot-edge-models` named volume in place. This is the most significant of
+the three issues found running this study: it silently breaks **every** run that uses
+`edge_model=vae` — every `proposed-*` case in `smoke`, `core`, and `ablations` alike — not
+just the smoke matrix.
+
+**Symptom:** After the `drain_seconds` fix above, all 4 `baseline-*` (rules/adwin) smoke
+cases and `proposed-none` (attention/vae, `scenario=none`) passed. But all 3 remaining
+`proposed-*` cases (`scenario=global`) still failed identically, with:
+`timed out after 60s waiting for ground truth persisted; last=False` — the same failure,
+at the same wall, regardless of the timeout. That "no improvement at all from 4x more
+time" pattern is what ruled out a timing-margin explanation and pointed at a hard
+functional failure instead.
+
+**Root cause, confirmed from `docker logs iot-edge-node-1`:** the container was
+crash-looping every ~12-13 seconds:
+
+```text
+PermissionError: [Errno 13] Permission denied:
+'/opt/iot-drift/models/exp-smoke-proposed-correlation-global-s9001-9421ab03-node_1.tmp.npz'
+  ...
+  File "apps/edge_node/service.py", line 59, in process_sample
+    vae_result = self.vae.update(features) if self.vae is not None else None
+  File "apps/edge_node/vae.py", line 109, in update
+    self._save_checkpoint()
+edge node stopped node=node_1 samples=24
+edge node started node=node_1 ...   # restarts, elapsed clock resets to 0
+```
+
+`vae.update()` calls `_save_checkpoint()` (`apps/edge_node/vae.py`), which writes into
+`VAE_MODEL_DIR=/opt/iot-drift/models` (`compose.yaml`). That path is the mount point of
+the named volume `edge-models` (`iot-edge-models`, `compose.yaml` bottom `volumes:`
+block). `apps/edge_node/Dockerfile` creates a non-root `app` user and switches to it with
+`USER app`, but never creates or `chown`s `/opt/iot-drift/models` before that — unlike
+`apps/central_processor/Dockerfile`, which does exactly this correctly for its own
+checkpoint volume:
+
+```dockerfile
+RUN mkdir -p /opt/iot-drift/checkpoints \
+    && chown -R 185:0 /opt/iot-drift
+USER 185
+```
+
+Docker only copies a named volume's initial ownership/contents from the image directory
+at that path *the first time the volume is created empty*. Since the edge image had no
+pre-existing `/opt/iot-drift/models` directory, Docker initialized `iot-edge-models` as
+`root:root`, mode `755` (confirmed directly: `docker run --rm -v iot-edge-models:/vol
+alpine stat -c '%U:%G %a' /vol` → `root:root 755`). The non-root `app` user (confirmed
+`uid=999(app) gid=999(app)` in the built image) can never write into it, so the very
+first VAE checkpoint save always fails, permanently.
+
+Because `_save_checkpoint()` runs on the online-learning update path with no exception
+handling, the whole edge process crashes and restarts continuously. `elapsed_seconds` in
+`apps/edge_node/service.py` is `time.monotonic() - started`, reset on every restart, and
+each crash happened at ~12s (`samples=24` at 2 Hz) — before `drift_start_seconds=18`.
+Ground truth is published once by `node_1` when `elapsed_seconds >= drift_start_seconds`
+(`_ground_truth_is_due`), so it could never fire; the process never survives long enough
+in a single lifetime. This is *independent of scenario* — `proposed-none` only "passed"
+because it doesn't require a ground-truth check at all (its scenario is `none`) and
+telemetry kept accumulating across repeated restarts (real timestamps, not reset by the
+crash loop) fast enough to satisfy the telemetry-span and central-window checks anyway.
+The crash loop itself was still happening for `proposed-none` too — just silently, with no
+check sensitive enough to catch it. That means every `edge_model=vae` case across every
+matrix has been running with a permanently broken, constantly-restarting online detector,
+producing no persisted checkpoint and losing online-learning state every ~12 seconds.
+
+**Fixes applied:**
+
+1. `apps/edge_node/Dockerfile`: added the same pattern `central_processor/Dockerfile`
+   already uses, before dropping to the non-root user:
+
+   ```dockerfile
+   RUN mkdir -p /opt/iot-drift/models && chown -R app:app /opt/iot-drift/models
+   ```
+
+   Rebuilt `iot-drift-edge:local` with `docker compose build edge-1` — this fixes the
+   directory ownership for any *future* fresh volume.
+
+2. The `iot-edge-models` volume already existed from before this session (with the wrong
+   root ownership baked in), so the image fix alone would not retroactively repair it —
+   Docker only does its image-directory-to-volume ownership copy on first initialization
+   of an empty volume. Per instruction, Docker volumes and existing results must not be
+   deleted, so instead of recreating the volume, its ownership was corrected in place
+   without touching its (empty) contents:
+
+   ```bash
+   docker run --rm -v iot-edge-models:/vol alpine chown -R 999:999 /vol
+   ```
+
+   Verified directly afterward with a throwaway container using the real rebuilt image
+   and the real volume:
+
+   ```bash
+   docker run --rm -v iot-edge-models:/opt/iot-drift/models --entrypoint python3 \
+     iot-drift-edge:local -c "from pathlib import Path; \
+     p = Path('/opt/iot-drift/models/permission-check.tmp'); p.write_text('ok'); \
+     print(p.read_text()); p.unlink()"
+   # -> write succeeded: ok
+   ```
+
+Neither fix touches an experiment matrix, a seed, or any model/detector parameter — it's
+strictly an infrastructure/Dockerfile ownership fix, on par with the pattern already used
+by `central_processor/Dockerfile`. The full test suite (125 tests) passes unchanged.
+
+**Suggested follow-up for a maintainer:** This should have been caught by CI or a smoke
+run long before now, since it breaks 100% of `proposed-*`/VAE cases; consider a minimal
+container-level test that runs the edge image against a real (or freshly-initialized)
+named volume and asserts a checkpoint write succeeds. Also worth auditing whether
+`_save_checkpoint()` should catch and log write failures instead of letting them crash
+the whole process — right now a single transient filesystem hiccup takes down the entire
+edge node rather than just skipping that checkpoint.

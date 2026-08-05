@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0.0",
+  "completed_runs": 113,
+  "timeline_seed": 33003,
+  "tables": [
+    "tables/runs.csv",
+    "tables/performance_and_system_summary.csv",
+    "tables/paired_deltas.csv",
+    "tables/confusion_matrices.csv",
+    "tables/performance_and_system_summary.md"
+  ],
+  "figures": [
+    "figures/model_performance.png",
+    "figures/model_performance.pdf",
+    "figures/system_performance.png",
+    "figures/system_performance.pdf",
+    "figures/confusion_matrices.png",
+    "figures/confusion_matrices.pdf",
+    "figures/paired_deltas.png",
+    "figures/paired_deltas.pdf",
+    "figures/timeline_mean.png",
+    "figures/timeline_mean.pdf",
+    "figures/timeline_variance.png",
+    "figures/timeline_variance.pdf",
+    "figures/timeline_correlation.png",
+    "figures/timeline_correlation.pdf"
+  ],
+  "warnings": []
+}

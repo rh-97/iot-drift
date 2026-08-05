@@ -10,7 +10,7 @@
     "vae_warmup_samples": 10,
     "central_window_seconds": 5,
     "central_watermark_seconds": 5,
-    "attention_warmup_windows": 2,
+    "attention_warmup_windows": 3,
     "attention_threshold_quantile": 0.99,
     "attention_persistence": 2,
     "vae_window_size": 16,

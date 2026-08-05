@@ -5,6 +5,7 @@ from pathlib import Path
 
 from scripts.run_experiments import (
     ExperimentCase,
+    Pipeline,
     ResourceSampler,
     binary_scores,
     collect_timeline,
@@ -20,6 +21,26 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 class ExperimentRunnerTests(unittest.TestCase):
+    @staticmethod
+    def attention_case() -> ExperimentCase:
+        return ExperimentCase.create(
+            "test",
+            {
+                "name": "attention",
+                "edge_model": "vae",
+                "central_model": "attention",
+                "scenario": "global",
+            },
+            {
+                "sample_rate_hz": 2,
+                "measurement_seconds": 30,
+                "drain_seconds": 60,
+                "drift_start_seconds": 18,
+                "drift_features": ["temperature_c"],
+            },
+            3,
+        )
+
     def test_all_matrices_expand_to_unique_deterministic_runs(self) -> None:
         expected = {"smoke.json": 8, "core.json": 90, "ablations.json": 15}
         for name, count in expected.items():
@@ -111,9 +132,18 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertNotIn("TRUNCATE ", source)
 
     def test_timeline_export_is_portable_json(self) -> None:
-        class EmptyPipeline:
+        central_row = {
+            "model_name": "temporal_node_attention",
+            "global_score": "0.125",
+            "threshold": "0.100",
+            "attention_weights": {"node_1": 0.25},
+        }
+
+        class ExportPipeline:
             def sql(self, query):
                 self.last_query = query
+                if "FROM central_detections" in query:
+                    return json.dumps([central_row])
                 return "[]"
 
         case = ExperimentCase.create(
@@ -134,13 +164,40 @@ class ExperimentRunnerTests(unittest.TestCase):
             3,
         )
 
-        timeline = collect_timeline(EmptyPipeline(), case)
+        timeline = collect_timeline(ExportPipeline(), case)
 
         self.assertEqual(timeline["resolution_seconds"], 1)
         self.assertEqual(
             set(timeline),
             {"resolution_seconds", "telemetry", "edge_neural", "edge_alerts", "central", "ground_truth"},
         )
+        self.assertEqual(timeline["central"], [central_row])
+
+    def test_starting_edges_preserves_explicit_attention_container(self) -> None:
+        class RecordingPipeline(Pipeline):
+            def __init__(self):
+                super().__init__(verbose=False)
+                self.calls = []
+
+            def compose(self, *args, overrides=None, check=True):
+                self.calls.append((args, overrides))
+                return ""
+
+            def healthy(self, container):
+                return True
+
+        pipeline = RecordingPipeline()
+        case = self.attention_case()
+
+        pipeline.start_central(case)
+        pipeline.start_edges(case)
+
+        central_args, central_environment = pipeline.calls[0]
+        edge_args, _ = pipeline.calls[1]
+        self.assertEqual(central_environment["CENTRAL_MODEL"], "attention")
+        self.assertIn("--force-recreate", central_args)
+        self.assertIn("--no-deps", edge_args)
+        self.assertNotIn("central-processor", edge_args)
 
     def test_resource_summary_includes_whole_system_totals(self) -> None:
         sampler = ResourceSampler(None)

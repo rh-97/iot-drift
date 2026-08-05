@@ -1,5 +1,34 @@
 # Known issues
 
+## Edge startup recreated the attention processor with rule defaults (fixed, critical)
+
+**Status:** Fixed in `scripts/run_experiments.py`. A targeted M1 diagnostic on revision
+`9c499b9` completed, but all four central rows used
+`edge_consensus_with_central_statistics`; none contained `global_score`, a non-empty
+`attention_weights` object, or a calibrated `threshold`. The exported JSON agreed with
+the database, so this was model selection rather than result collection.
+
+**Root cause:** the runner first started `central-processor` with the case-specific
+`CENTRAL_MODEL=attention` environment, then started the edge services with a separate
+`docker compose up` call. Each edge service declares `central-processor` as a dependency.
+Without `--no-deps`, Compose recreated that already-healthy dependency using the second
+call's edge-only overrides and local defaults. The resulting container showed
+`CENTRAL_MODEL=rules`, default checkpoint paths, and 10-second windows even though the
+result provenance recorded the intended attention overrides.
+
+**Fix applied:** added `--no-deps` to the edge-service startup. Infrastructure and the
+case-specific central processor are already started and health-checked explicitly, so
+edge startup must not recreate either dependency. The portable central timeline now also
+includes `model_name`, making model identity directly auditable beside attention scores,
+thresholds, and weights. Regression tests assert that edge startup preserves the
+explicit attention container and that timeline export retains the attention identity and
+fields.
+
+**Study implication:** every scored M3 case intended to use central attention must be
+replaced after this fix: 45 core proposed runs and 12 attention ablations (57 total).
+Rules cases remain valid. The M1 diagnostic is evidence only and must not be added to the
+official report.
+
 ## Smoke matrix crashed on `attention_warmup_windows` below the validation floor (fixed)
 
 **Status:** Fixed in `config/experiments/smoke.json`. Documented here for review since the

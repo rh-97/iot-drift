@@ -55,6 +55,27 @@ class StorageRecordTests(unittest.TestCase):
             ("json", {"temperature_c": {"status": "normal"}}),
         )
 
+    def test_ground_truth_preserves_drift_kind(self):
+        record = database_record(
+            {
+                "event_type": "ground_truth",
+                "event_id": "id",
+                "event_time": "now",
+                "experiment_id": "exp",
+                "scope": "global",
+                "shape": "step",
+                "drift_kind": "correlation",
+                "affected_nodes": ["node_1"],
+                "affected_features": ["temperature_c", "vibration_rms"],
+                "direction": "increase",
+                "magnitude": {"temperature_c": 0.85, "vibration_rms": 0.85},
+            },
+            wrapped,
+        )
+
+        self.assertIn("drift_kind", record.statement)
+        self.assertEqual(record.parameters[5], "correlation")
+
     def test_edge_batch_expands_to_three_database_rows(self):
         event = {
             "event_type": "edge_detection_batch",

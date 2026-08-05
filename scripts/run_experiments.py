@@ -17,7 +17,7 @@ import subprocess
 import sys
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -122,6 +122,8 @@ def validate_configuration(config: dict[str, Any]) -> None:
         raise ExperimentError("unsupported central_model")
     if config.get("scenario") not in {"none", "local", "global", "mixed"}:
         raise ExperimentError("unsupported scenario")
+    if config.get("drift_kind", "mean") not in {"mean", "variance", "correlation"}:
+        raise ExperimentError("unsupported drift_kind")
     for field in ("sample_rate_hz", "measurement_seconds", "drain_seconds"):
         if float(config.get(field, 0)) <= 0:
             raise ExperimentError(f"{field} must be positive")
@@ -313,6 +315,14 @@ class Pipeline:
             "DRIFT_START_SECONDS": str(config["drift_start_seconds"]),
             "DRIFT_SHAPE": str(config.get("drift_shape", "step")),
             "DRIFT_DIRECTION": str(config.get("drift_direction", "increase")),
+            "DRIFT_KIND": str(config.get("drift_kind", "mean")),
+            "DRIFT_VARIANCE_MULTIPLIER": str(
+                config.get("drift_variance_multiplier", 2.0)
+            ),
+            "DRIFT_CORRELATION_STRENGTH": str(
+                config.get("drift_correlation_strength", 0.85)
+            ),
+            "EDGE_SHARED_RANDOM_SEED": str(config["seed"]),
             "DRIFT_FEATURES": ",".join(config["drift_features"]),
             "VAE_ONLINE_LEARNING": bool_text(config.get("vae_online_learning", True)),
             "VAE_WARMUP_SAMPLES": str(config.get("vae_warmup_samples", 128)),
@@ -473,7 +483,20 @@ class ResourceSampler:
                 ),
                 "memory_peak_mib": round(max(row["memory_mib"] for row in rows), 3),
             }
-        return {"containers": summary, "raw_samples": self.samples}
+        by_time: dict[str, list[dict[str, Any]]] = {}
+        for sample in self.samples:
+            by_time.setdefault(sample["at"], []).append(sample)
+        cpu_totals = [sum(row["cpu_percent"] for row in rows) for rows in by_time.values()]
+        memory_totals = [sum(row["memory_mib"] for row in rows) for rows in by_time.values()]
+        system = {
+            "cpu_mean_percent": round(statistics.fmean(cpu_totals), 3) if cpu_totals else None,
+            "cpu_peak_percent": round(max(cpu_totals), 3) if cpu_totals else None,
+            "memory_mean_mib": round(statistics.fmean(memory_totals), 3)
+            if memory_totals
+            else None,
+            "memory_peak_mib": round(max(memory_totals), 3) if memory_totals else None,
+        }
+        return {"system": system, "containers": summary, "raw_samples": self.samples}
 
 
 def pipe_row(value: str, expected: int) -> list[str]:
@@ -620,6 +643,70 @@ def collect_metrics(pipeline: Pipeline, case: ExperimentCase) -> dict[str, Any]:
     }
 
 
+def json_query(pipeline: Pipeline, query: str) -> list[dict[str, Any]]:
+    value = pipeline.sql(
+        "SELECT COALESCE(json_agg(row_to_json(result)), '[]'::json) FROM ("
+        + query
+        + ") AS result;"
+    )
+    parsed = json.loads(value)
+    if not isinstance(parsed, list):
+        raise ExperimentError("timeline query did not return a JSON array")
+    return parsed
+
+
+def collect_timeline(pipeline: Pipeline, case: ExperimentCase) -> dict[str, Any]:
+    experiment_id = case.experiment_id
+    telemetry = json_query(
+        pipeline,
+        "SELECT time_bucket(INTERVAL '1 second', event_time) AS time, node_id, "
+        "ROUND(AVG(temperature_c)::numeric,6) AS temperature_c, "
+        "ROUND(AVG(vibration_rms)::numeric,6) AS vibration_rms, "
+        "ROUND(AVG(humidity_pct)::numeric,6) AS humidity_pct "
+        f"FROM telemetry WHERE experiment_id='{experiment_id}' "
+        "GROUP BY time,node_id ORDER BY time,node_id",
+    )
+    neural = json_query(
+        pipeline,
+        "SELECT time_bucket(INTERVAL '1 second', event_time) AS time, node_id, "
+        "ROUND(AVG(reconstruction_error)::numeric,8) AS reconstruction_error, "
+        "ROUND(AVG(threshold)::numeric,8) AS threshold "
+        f"FROM edge_neural_contexts WHERE experiment_id='{experiment_id}' AND ready "
+        "GROUP BY time,node_id ORDER BY time,node_id",
+    )
+    edge_alerts = json_query(
+        pipeline,
+        "SELECT time_bucket(INTERVAL '1 second', event_time) AS time, node_id, feature, "
+        "COUNT(*) FILTER (WHERE drift_detected) AS alert_count "
+        f"FROM edge_detections WHERE experiment_id='{experiment_id}' "
+        "GROUP BY time,node_id,feature ORDER BY time,node_id,feature",
+    )
+    central = json_query(
+        pipeline,
+        "SELECT window_start,window_end,classification,confidence, "
+        "model->'parameters'->>'global_score' AS global_score, "
+        "model->'parameters'->>'threshold' AS threshold, "
+        "model->'parameters'->'attention_weights' AS attention_weights "
+        f"FROM central_detections WHERE experiment_id='{experiment_id}' "
+        "ORDER BY window_end",
+    )
+    truth = json_query(
+        pipeline,
+        "SELECT event_time,scope,shape,drift_kind,affected_nodes,affected_features,"
+        "direction,magnitude "
+        f"FROM experiment_ground_truth WHERE experiment_id='{experiment_id}' "
+        "ORDER BY event_time",
+    )
+    return {
+        "resolution_seconds": 1,
+        "telemetry": telemetry,
+        "edge_neural": neural,
+        "edge_alerts": edge_alerts,
+        "central": central,
+        "ground_truth": truth,
+    }
+
+
 def consumer_lag(pipeline: Pipeline) -> dict[str, Any]:
     output = pipeline.compose(
         "exec",
@@ -657,6 +744,34 @@ def write_json(path: Path, value: Any) -> None:
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(json.dumps(value, indent=2) + "\n", encoding="utf-8")
     temporary.replace(path)
+
+
+def completed_result_for(runs_dir: Path, config_hash: str) -> tuple[Path, dict[str, Any]] | None:
+    if not runs_dir.exists():
+        return None
+    for path in sorted(runs_dir.glob("*.json")):
+        try:
+            result = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if (
+            result.get("status") == "completed"
+            and result.get("provenance", {}).get("configuration_sha256") == config_hash
+        ):
+            return path, result
+    return None
+
+
+def retry_case(case: ExperimentCase, runs_dir: Path) -> ExperimentCase:
+    attempt = 2
+    while True:
+        experiment_id = f"{case.experiment_id}-r{attempt}"
+        if not EXPERIMENT_PATTERN.fullmatch(experiment_id):
+            raise ExperimentError("retry experiment ID exceeds the contract limit")
+        path = runs_dir / f"{experiment_id}.json"
+        if not path.exists():
+            return replace(case, experiment_id=experiment_id)
+        attempt += 1
 
 
 def run_case(
@@ -712,6 +827,7 @@ def run_case(
         pipeline.stop_edges()
         result["metrics"] = collect_metrics(pipeline, case)
         result["metrics"]["kafka_consumer_lag"] = consumer_lag(pipeline)
+        result["timeline"] = collect_timeline(pipeline, case)
         result["status"] = "completed"
     except KeyboardInterrupt:
         result["status"] = "interrupted"
@@ -777,36 +893,41 @@ def main() -> int:
         pipeline.start_infrastructure()
         revision = git_revision(pipeline)
         for case in cases:
-            run_path = matrix_dir / "runs" / f"{case.experiment_id}.json"
+            runs_dir = matrix_dir / "runs"
+            run_path = runs_dir / f"{case.experiment_id}.json"
             existing_result = None
             if run_path.exists():
                 existing_result = json.loads(run_path.read_text(encoding="utf-8"))
-            if (
-                args.resume
-                and existing_result is not None
-                and existing_result.get("status") == "completed"
-                and existing_result.get("provenance", {}).get(
-                    "configuration_sha256"
-                )
-                == case.config_hash
-            ):
-                print(f"\n[{case.experiment_id}] already completed; skipping")
-                manifest.setdefault("runs", {})[case.experiment_id] = {
+            completed = completed_result_for(runs_dir, case.config_hash) if args.resume else None
+            if completed is not None:
+                completed_path, completed_result = completed
+                completed_id = completed_result["experiment_id"]
+                print(f"\n[{completed_id}] already completed; skipping")
+                manifest.setdefault("runs", {})[completed_id] = {
                     "status": "completed",
                     "configuration_sha256": case.config_hash,
-                    "result": str(run_path.relative_to(matrix_dir)),
+                    "result": str(completed_path.relative_to(matrix_dir)),
                 }
                 continue
+            active_case = case
             if run_path.exists():
-                print(
-                    f"\n[{case.experiment_id}] result already exists and will not be "
-                    "overwritten; change the case name/seed",
-                    file=sys.stderr,
-                )
-                failed = True
-                break
-            result = run_case(pipeline, case, run_path, revision, matrix_path)
-            manifest.setdefault("runs", {})[case.experiment_id] = {
+                if args.resume and existing_result.get("status") in {"failed", "interrupted"}:
+                    active_case = retry_case(case, runs_dir)
+                    run_path = runs_dir / f"{active_case.experiment_id}.json"
+                    print(
+                        f"\n[{case.experiment_id}] preserving failed attempt; retrying as "
+                        f"{active_case.experiment_id}"
+                    )
+                else:
+                    print(
+                        f"\n[{case.experiment_id}] result already exists and will not be "
+                        "overwritten; use --resume",
+                        file=sys.stderr,
+                    )
+                    failed = True
+                    break
+            result = run_case(pipeline, active_case, run_path, revision, matrix_path)
+            manifest.setdefault("runs", {})[active_case.experiment_id] = {
                 "status": result["status"],
                 "configuration_sha256": case.config_hash,
                 "result": str(run_path.relative_to(matrix_dir)),

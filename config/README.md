@@ -14,4 +14,5 @@ Git; `.env.example` documents the required names.
 `experiments/` contains versioned matrices for the model comparison runner. The smoke
 matrix only verifies execution. The core matrix is the paired baseline/proposed study,
 and the ablation matrix separates the effects of the VAE, attention classifier and
-gated continual updates.
+gated continual updates. The frozen matrices expand to 8 smoke, 90 core, and 15
+ablation runs. Final seeds must not be changed after results are observed.

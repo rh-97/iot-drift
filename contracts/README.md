@@ -49,3 +49,6 @@ decisions and one Kafka message per node sample.
 
 `experiment-result.schema.json` separately versions local experiment-runner output. It
 is a result-artifact contract and is not published to Kafka.
+
+Ground truth version `1.1.0` adds `drift_kind` so mean, variance, and correlation
+interventions remain distinguishable in evaluation and report exports.

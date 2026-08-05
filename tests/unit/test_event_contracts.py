@@ -108,6 +108,13 @@ class EventContractTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             validator_for("telemetry.schema.json").validate(event)
 
+    def test_ground_truth_minor_version_remains_backward_compatible(self) -> None:
+        event = load_json(EXAMPLES / "ground-truth.json")
+        event["schema_version"] = "1.0.0"
+        del event["drift_kind"]
+
+        validator_for("ground-truth.schema.json").validate(event)
+
 
 if __name__ == "__main__":
     unittest.main()

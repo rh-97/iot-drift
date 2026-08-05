@@ -11,6 +11,7 @@ from .detectors import DetectionResult
 
 
 SCHEMA_VERSION = "1.0.0"
+GROUND_TRUTH_SCHEMA_VERSION = "1.1.0"
 EDGE_BATCH_SCHEMA_VERSION = "2.0.0"
 NEURAL_EDGE_BATCH_SCHEMA_VERSION = "3.0.0"
 
@@ -105,13 +106,14 @@ def ground_truth_event(
     magnitude: dict[str, float],
 ) -> dict[str, Any]:
     return {
-        "schema_version": SCHEMA_VERSION,
+        "schema_version": GROUND_TRUTH_SCHEMA_VERSION,
         "event_type": "ground_truth",
         "event_id": str(uuid4()),
         "event_time": format_utc(event_time),
         "experiment_id": config.experiment_id,
         "scope": config.scenario,
         "shape": config.drift_shape,
+        "drift_kind": config.drift_kind,
         "affected_nodes": affected_nodes,
         "affected_features": list(config.drift_features),
         "direction": config.drift_direction,

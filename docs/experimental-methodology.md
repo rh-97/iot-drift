@@ -1,126 +1,160 @@
 # Experimental methodology
 
-## Research question and hypotheses
+## Research question
 
-The study asks whether hierarchical neural context improves drift detection over the
-baseline without making the streaming pipeline impractical on course-project hardware.
-The primary comparison is `adwin + rules` against `vae + attention`. The hypotheses are:
+The study asks whether a hierarchical neural model improves drift detection over the
+baseline while remaining practical on course-project hardware. The baseline is an
+independent ADWIN detector per feature followed by central consensus rules. The proposed
+path is a small multivariate edge VAE followed by central temporal node attention.
 
-1. The proposed path improves drift F1 or detection delay, especially for multivariate
-   drift, while keeping false alarms acceptable.
-2. It retains usable throughput and freshness at the target 40 telemetry events/s.
-3. Gated continual refinement reduces normal-data false alarms without immediately
-   absorbing an active drift.
+The main hypotheses are that the proposed path can improve F1 or detection delay for
+multivariate variance/correlation changes, retain acceptable false-alarm behaviour, and
+maintain usable throughput and freshness at 40 telemetry events/s. Results must be
+reported even when they do not support a hypothesis.
 
-The current generator supplies controlled mean-shift cases. Variance and correlation
-cases will be added as a separate change before final neural claims are made.
+## Compared models
 
-## Experimental factors
-
-The core matrix compares two configurations for `none`, `local`, `global`, and `mixed`
-scenarios:
-
-| Label | Edge | Central | Updates |
+| Label | Edge model | Central model | Continual behaviour |
 |---|---|---|---|
-| Baseline | ADWIN | consensus rules | detector-native |
-| Proposed | small VAE | latent attention | drift-gated |
+| Baseline | ADWIN per feature | consensus rules | detector-native updates |
+| Proposed | windowed multivariate VAE | temporal node attention | drift-gated refinement |
 
-The ablation matrix also evaluates VAE with rules, frozen VAE with attention, and the
-gated proposed path. "Online" is deliberately described as drift-gated continual
-refinement: the edge VAE updates only on confidently normal windows, while the central
-prototype adapts its temporal reference rather than training attention projections.
-It is not complete post-drift concept adaptation or a trained Transformer.
+The term *online* is used carefully. The VAE updates only on confidently normal windows.
+The central prototype calibrates and adapts its temporal reference; it does not train
+query/key/value projections. This is drift-gated continual refinement, not complete
+post-drift concept adaptation and not a trained Transformer.
 
-## Controls and reproducibility
+## Controlled drift construction
 
-Every baseline/proposed pair uses the same scenario and master seed. A deterministic
-mapping derives four node seeds from that master seed, so signal generation is paired
-while nodes remain independent. The final core matrix uses five seeds. Use seed 9001
-only for smoke/development work; do not tune parameters on the five final seeds.
+Let `f(t)` be the existing step, gradual, or exponential drift fraction, equal to zero
+before injection and approaching one afterward.
 
-Each expanded configuration has a deterministic experiment ID containing a SHA-256
-configuration prefix. Telemetry, decisions, truth and metrics are selected by that ID.
-Every run receives a unique Spark checkpoint and attention-state path. Named Docker
-volumes and database history are preserved; the runner never calls `docker compose down
--v`, truncates tables, or deletes checkpoints.
+### Mean drift
 
-Run configurations sequentially on the same machine. Do not run paired cases at the
-same time because CPU and memory contention would invalidate the systems comparison.
-Record the Git revision and matrix hash with every result. Rebuild all project images
-once from the revision being evaluated, then keep that revision and model parameters
-fixed for the final matrix.
+For affected feature `i`, an additive shift is applied:
+
+```text
+x'_i(t) = x_i(t) + direction × magnitude_i × f(t)
+```
+
+This is the sanity-check case because both ADWIN and the VAE should be able to respond
+to a sufficiently large location change.
+
+### Variance drift
+
+The physical operating level is left unchanged while the stochastic residual (sensor
+noise, wander, and transient disturbance) is scaled:
+
+```text
+r'_i(t) = r_i(t) × [1 + f(t) × (k - 1)]
+```
+
+The final multiplier `k` is 2.0 for an increase and `1/k` for a decrease. Because the
+residual is approximately zero-centred, this changes spread without deliberately
+changing the expected physical level. Unit tests check both increased spread and small
+mean difference against an identically seeded clean signal.
+
+### Correlation drift
+
+For affected features, independent coloured noise is mixed with one deterministic
+node-local shared driver `z(t)`:
+
+```text
+e'_i(t) = sqrt(1 - rho_i(t)^2) × e_i(t) + rho_i(t) × sigma_i × z(t)
+rho_i(t) = loading_i × 0.85 × f(t)
+```
+
+Temperature and vibration use the same loading; humidity uses the opposite loading.
+The square-root term approximately preserves marginal noise variance while changing
+cross-feature dependence. The driver is seeded and autocorrelated, so the change is
+repeatable and is not a one-sample impulse. Tests verify increased cross-feature
+dependence without a material mean shift.
+
+## Experimental factors and final matrix
+
+The final core matrix contains these conditions for both models:
+
+1. No injected drift.
+2. Mean, local, step.
+3. Mean, mixed, step.
+4. Mean, global, step.
+5. Mean, global, gradual.
+6. Variance, local, step.
+7. Variance, global, step.
+8. Correlation, local, step.
+9. Correlation, global, gradual.
+
+Five final master seeds (`11003`, `22003`, `33003`, `44003`, `55003`) give 90 core
+runs. Seed `9001` is reserved for eight short smoke runs and must not be used to tune
+from final results. Fifteen ablation runs compare VAE/rules, frozen VAE/attention, and
+gated VAE/attention. Total planned execution is 113 runs.
+
+## Pairing, isolation, and reproducibility
+
+Every baseline/proposed pair has the same condition and master seed. Four deterministic
+node seeds drive node-local behaviour, while a separate shared seed drives common
+environmental forcing. The shared forcing no longer depends on experiment ID, so paired
+models receive the same generated signal realization despite having different result IDs.
+
+Each expanded configuration has a deterministic experiment ID containing a configuration
+hash. Each run receives its own Spark checkpoint and attention-state path. Runs execute
+sequentially to avoid resource contention. The runner refuses to append a new attempt to
+an ID with existing rows, never truncates the database, and never deletes named volumes.
+On `--resume`, an interrupted/failed case receives a fresh `-rN` ID and checkpoints;
+the failed attempt remains available for diagnosis and is excluded from summaries.
+Every result records the Git revision, matrix path, configuration hash, effective Docker
+environment, and exact node seeds.
 
 ## Timing and labels
 
-Final runs sample four nodes at 10 Hz. A run first establishes 60 seconds of presumed
-normal behaviour, injects drift at 60 seconds, and observes at least 120 seconds of
-event time. Edges continue briefly until Spark publishes a central window covering the
-measurement boundary, with a 25-second timeout, and then stop explicitly.
+Final runs use four nodes at 10 Hz. Drift begins after 60 seconds of presumed-normal
+behaviour, and at least 120 seconds of event time is measured. Edges remain active only
+until Spark publishes a window covering the measurement boundary, with a 25-second
+timeout, then stop explicitly.
 
-The VAE needs 128 complete windows after its initial 16-sample buffer (about 14 seconds
-at 10 Hz). Central attention calibrates on three 10-second windows. Both therefore
-finish calibration before the 60-second drift point. A run with missing ground truth,
-insufficient event span, or no central window covering the boundary is failed rather
-than silently scored.
+The VAE fills a 16-sample window and calibrates on 128 complete windows (about 14 seconds
+at 10 Hz). Attention calibrates on three 10-second windows. Both finish before injection.
+A run fails if ground truth is missing, four nodes are not represented, the event span is
+short, or no central window covers the measurement boundary.
 
-For edge metrics, a node-feature decision is positive only at or after ground truth
-when that node and feature are listed as affected. Other decisions are negative. For
-central metrics, pre-drift windows expect `normal`; post-drift windows expect the mapped
-scope (`local_drift`, `mixed_drift`, or `global_drift`). A window that straddles the
-ground-truth instant is excluded from classification scoring because it has ambiguous
-exposure. It may still establish the earliest physically possible detection boundary.
+For edge scoring, a node-feature decision is positive only after truth when that node and
+feature are listed as affected. All other decisions are negative. For central scoring,
+pre-drift windows expect `normal`; post-drift windows expect the truth scope mapped to
+`local_drift`, `mixed_drift`, or `global_drift`. A central window straddling injection is
+excluded from classification accuracy because its exposure is ambiguous.
 
 ## Measurements
 
-The runner records:
+Each portable result JSON contains:
 
 - edge TP, FP, FN, TN, precision, recall, F1, accuracy and false-positive rate;
-- central classification accuracy plus binary drift confusion metrics and first correct
-  classification delay;
-- telemetry count, observed nodes, event-time span, throughput, and mean/p95 database
-  ingest freshness;
-- storage-consumer lag and per-container mean/peak CPU and memory;
-- mean persisted telemetry, edge-decision and central-decision row size as a stable
-  payload-size proxy. This is not claimed to be Kafka wire size.
+- central classification accuracy, binary drift metrics and correct detection delay;
+- throughput, mean/p95 telemetry freshness, and mean/p95 central freshness;
+- Kafka storage-consumer lag;
+- system and per-container mean/peak CPU and memory;
+- persisted row-size estimates as a reproducible payload proxy (not Kafka wire size);
+- one-second sensor, VAE, edge-alert, central-score, classification and ground-truth
+  timelines for offline figures.
 
-Accuracy alone is not a sufficient result because normal decisions dominate. Report F1,
-false-positive rate and detection delay together. For each scenario/configuration,
-report the mean and sample standard deviation across seeds. Also report seed-matched
-proposed-minus-baseline deltas; these paired differences control for stochastic signal
-difficulty. With five seeds, treat confidence intervals and significance tests as
+Accuracy is not reported alone because normal decisions dominate. F1, false-positive
+rate, and delay must be interpreted together. For each condition/model, report mean and
+sample standard deviation across five seeds. Also report seed-paired proposed-minus-
+baseline differences. With five seeds, any confidence interval or significance test is
 descriptive rather than strong population evidence.
 
-Resource results are valid only if all four nodes were observed, the event-time span
-completed, storage lag stayed bounded, and containers did not restart or run out of
-memory. If the M3 shows memory pressure at 8 GB Docker allocation, increasing Docker
-memory is the best solution; do not alter model parameters midway through the matrix.
+## Report outputs
 
-## Execution
+`scripts/generate_experiment_report.py` creates CSV and Markdown tables plus PNG/PDF
+figures for model performance, system performance, confusion matrices, paired deltas,
+and fixed-seed (`33003`) mean/variance/correlation timelines. The fixed seed prevents
+post-hoc selection of the most attractive trace. Generated text explicitly avoids a
+claim of superiority unless measured paired results support it.
 
-On the M1, run tests and inspect expansion without starting the pipeline:
+Resource results are valid only if all nodes were observed, lag remained bounded, and
+containers did not restart or run out of memory. Start the M3 with 8 GiB Docker memory.
+If measured pressure causes OOM or restarts, increasing Docker memory is the best
+solution; do not change model dimensions during the final matrix.
 
-```bash
-python3 scripts/run_experiments.py --matrix config/experiments/smoke.json --dry-run
-```
-
-On the M3 Pro, allocate 8 GB to Docker Desktop, clone or pull the exact revision, and
-run from the repository root:
-
-```bash
-python3 -m unittest discover -s tests -v
-python3 scripts/run_experiments.py --matrix config/experiments/smoke.json --build
-python3 scripts/run_experiments.py --matrix config/experiments/core.json --resume
-python3 scripts/run_experiments.py --matrix config/experiments/ablations.json --resume
-python3 scripts/summarize_experiments.py
-```
-
-Use `--only global`, `--max-runs 1`, and `--keep-running` for diagnosis. `--resume`
-skips only a completed result whose configuration hash still matches. By default the
-runner stops Compose services after the matrix but preserves all volumes and rows.
-It refuses to append a new attempt to an experiment ID that already has stored events;
-change the case name or seed after diagnosing a failed partial run.
-Results are written under ignored `results/experiments/<matrix>/`; copy the CSV exports
-needed for the report to the approved report-data location only after the final run.
-
-Reliability/fault experiments remain separate in `scripts/validate_pipeline.py`. They
-test transport recovery and malformed/late data handling, not comparative model quality.
+Reliability/fault experiments in `scripts/validate_pipeline.py` remain separate. They
+test transport recovery and invalid/late data handling, not comparative model quality.
+Exact execution and recovery instructions are in [m3-experiment-runbook.md](m3-experiment-runbook.md).

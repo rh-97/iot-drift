@@ -1,12 +1,17 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
 from scripts.run_experiments import (
     ExperimentCase,
+    ResourceSampler,
     binary_scores,
+    collect_timeline,
+    completed_result_for,
     load_matrix,
     parse_memory_mib,
+    retry_case,
     select_cases,
 )
 
@@ -16,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 class ExperimentRunnerTests(unittest.TestCase):
     def test_all_matrices_expand_to_unique_deterministic_runs(self) -> None:
-        expected = {"smoke.json": 4, "core.json": 40, "ablations.json": 15}
+        expected = {"smoke.json": 8, "core.json": 90, "ablations.json": 15}
         for name, count in expected.items():
             with self.subTest(matrix=name):
                 _, first = load_matrix(ROOT / "config/experiments" / name)
@@ -31,15 +36,20 @@ class ExperimentRunnerTests(unittest.TestCase):
     def test_paired_cases_derive_identical_node_seeds(self) -> None:
         _, cases = load_matrix(ROOT / "config/experiments/core.json")
         baseline = next(
-            case for case in cases if case.name == "baseline-global" and case.seed == 11003
+            case
+            for case in cases
+            if case.name == "baseline-correlation-global-gradual" and case.seed == 11003
         )
         proposed = next(
-            case for case in cases if case.name == "proposed-global" and case.seed == 11003
+            case
+            for case in cases
+            if case.name == "proposed-correlation-global-gradual" and case.seed == 11003
         )
 
         self.assertEqual(
             baseline.configuration["node_seeds"], proposed.configuration["node_seeds"]
         )
+        self.assertEqual(baseline.configuration["drift_kind"], "correlation")
         self.assertEqual(len(set(baseline.configuration["node_seeds"].values())), 4)
 
     def test_case_hash_changes_when_configuration_changes(self) -> None:
@@ -68,10 +78,12 @@ class ExperimentRunnerTests(unittest.TestCase):
 
     def test_filters_and_maximum_are_applied_after_expansion(self) -> None:
         _, cases = load_matrix(ROOT / "config/experiments/core.json")
-        selected = select_cases(cases, ["proposed-global"], 2)
+        selected = select_cases(cases, ["proposed-correlation-global-gradual"], 2)
 
         self.assertEqual(len(selected), 2)
-        self.assertTrue(all(case.name == "proposed-global" for case in selected))
+        self.assertTrue(
+            all(case.name == "proposed-correlation-global-gradual" for case in selected)
+        )
 
     def test_memory_and_binary_metric_helpers(self) -> None:
         self.assertEqual(parse_memory_mib("1GiB"), 1024)
@@ -97,6 +109,74 @@ class ExperimentRunnerTests(unittest.TestCase):
         self.assertNotIn('compose("down"', source)
         self.assertNotIn("docker volume rm", source)
         self.assertNotIn("TRUNCATE ", source)
+
+    def test_timeline_export_is_portable_json(self) -> None:
+        class EmptyPipeline:
+            def sql(self, query):
+                self.last_query = query
+                return "[]"
+
+        case = ExperimentCase.create(
+            "test",
+            {
+                "name": "timeline",
+                "edge_model": "vae",
+                "central_model": "attention",
+                "scenario": "none",
+            },
+            {
+                "sample_rate_hz": 10,
+                "measurement_seconds": 20,
+                "drain_seconds": 5,
+                "drift_start_seconds": 10,
+                "drift_features": ["temperature_c"],
+            },
+            3,
+        )
+
+        timeline = collect_timeline(EmptyPipeline(), case)
+
+        self.assertEqual(timeline["resolution_seconds"], 1)
+        self.assertEqual(
+            set(timeline),
+            {"resolution_seconds", "telemetry", "edge_neural", "edge_alerts", "central", "ground_truth"},
+        )
+
+    def test_resource_summary_includes_whole_system_totals(self) -> None:
+        sampler = ResourceSampler(None)
+        sampler.samples = [
+            {"at": "one", "container": "edge", "cpu_percent": 10.0, "memory_mib": 20.0},
+            {"at": "one", "container": "central", "cpu_percent": 30.0, "memory_mib": 40.0},
+        ]
+
+        result = sampler.finish()
+
+        self.assertEqual(result["system"]["cpu_peak_percent"], 40.0)
+        self.assertEqual(result["system"]["memory_peak_mib"], 60.0)
+
+    def test_resume_uses_completed_retry_or_creates_fresh_attempt(self) -> None:
+        _, cases = load_matrix(ROOT / "config/experiments/smoke.json")
+        case = cases[0]
+        with tempfile.TemporaryDirectory() as directory:
+            runs = Path(directory)
+            retry = retry_case(case, runs)
+            self.assertEqual(retry.experiment_id, f"{case.experiment_id}-r2")
+            result_path = runs / f"{retry.experiment_id}.json"
+            result_path.write_text(
+                json.dumps(
+                    {
+                        "experiment_id": retry.experiment_id,
+                        "status": "completed",
+                        "provenance": {"configuration_sha256": case.config_hash},
+                    }
+                ),
+                encoding="utf-8",
+            )
+
+            completed = completed_result_for(runs, case.config_hash)
+
+        self.assertIsNotNone(completed)
+        self.assertEqual(completed[1]["experiment_id"], retry.experiment_id)
 
 
 if __name__ == "__main__":

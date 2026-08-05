@@ -71,8 +71,11 @@ normal false-alarm rate, and detection delays even when performance is poor.
 - `mixed`: drift applies to a minority cohort (`node_1` and `node_2` with four nodes)
 
 Drift can be a `step`, `gradual`, or `exponential` increase or decrease and can target
-any subset of the three features. Ground truth is sent to its own logical topic and is
-never included in telemetry or passed to the detector.
+any subset of the three features. `DRIFT_KIND` selects an additive `mean` shift, a
+zero-centred `variance` multiplier, or a shared-driver `correlation` change. The latter
+two expose distribution structure that independent mean-sensitive detectors may miss.
+Ground truth is sent to its own logical topic and is never included in telemetry or
+passed to the detector. See `docs/experimental-methodology.md` for the equations.
 
 ## Detector defaults
 

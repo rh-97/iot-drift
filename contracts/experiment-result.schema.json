@@ -11,6 +11,10 @@
     "configuration": {"type": "object"},
     "metrics": {"type": "object"},
     "resources": {"type": "object"},
+    "timeline": {
+      "type": "object",
+      "description": "Portable downsampled data used to reproduce report figures."
+    },
     "provenance": {"type": "object"},
     "error": {"type": ["string", "null"]}
   },

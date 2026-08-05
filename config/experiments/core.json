@@ -9,6 +9,9 @@
     "drift_start_seconds": 60,
     "drift_shape": "step",
     "drift_direction": "increase",
+    "drift_kind": "mean",
+    "drift_variance_multiplier": 2.0,
+    "drift_correlation_strength": 0.85,
     "drift_features": ["temperature_c", "vibration_rms", "humidity_pct"],
     "central_window_seconds": 10,
     "central_watermark_seconds": 10,
@@ -31,12 +34,22 @@
   "seeds": [11003, 22003, 33003, 44003, 55003],
   "experiments": [
     {"name": "baseline-none", "edge_model": "adwin", "central_model": "rules", "scenario": "none"},
-    {"name": "baseline-local", "edge_model": "adwin", "central_model": "rules", "scenario": "local"},
-    {"name": "baseline-global", "edge_model": "adwin", "central_model": "rules", "scenario": "global"},
-    {"name": "baseline-mixed", "edge_model": "adwin", "central_model": "rules", "scenario": "mixed"},
+    {"name": "baseline-mean-local-step", "edge_model": "adwin", "central_model": "rules", "scenario": "local"},
+    {"name": "baseline-mean-mixed-step", "edge_model": "adwin", "central_model": "rules", "scenario": "mixed"},
+    {"name": "baseline-mean-global-step", "edge_model": "adwin", "central_model": "rules", "scenario": "global"},
+    {"name": "baseline-mean-global-gradual", "edge_model": "adwin", "central_model": "rules", "scenario": "global", "drift_shape": "gradual"},
+    {"name": "baseline-variance-local-step", "edge_model": "adwin", "central_model": "rules", "scenario": "local", "drift_kind": "variance"},
+    {"name": "baseline-variance-global-step", "edge_model": "adwin", "central_model": "rules", "scenario": "global", "drift_kind": "variance"},
+    {"name": "baseline-correlation-local-step", "edge_model": "adwin", "central_model": "rules", "scenario": "local", "drift_kind": "correlation"},
+    {"name": "baseline-correlation-global-gradual", "edge_model": "adwin", "central_model": "rules", "scenario": "global", "drift_kind": "correlation", "drift_shape": "gradual"},
     {"name": "proposed-none", "edge_model": "vae", "central_model": "attention", "scenario": "none"},
-    {"name": "proposed-local", "edge_model": "vae", "central_model": "attention", "scenario": "local"},
-    {"name": "proposed-global", "edge_model": "vae", "central_model": "attention", "scenario": "global"},
-    {"name": "proposed-mixed", "edge_model": "vae", "central_model": "attention", "scenario": "mixed"}
+    {"name": "proposed-mean-local-step", "edge_model": "vae", "central_model": "attention", "scenario": "local"},
+    {"name": "proposed-mean-mixed-step", "edge_model": "vae", "central_model": "attention", "scenario": "mixed"},
+    {"name": "proposed-mean-global-step", "edge_model": "vae", "central_model": "attention", "scenario": "global"},
+    {"name": "proposed-mean-global-gradual", "edge_model": "vae", "central_model": "attention", "scenario": "global", "drift_shape": "gradual"},
+    {"name": "proposed-variance-local-step", "edge_model": "vae", "central_model": "attention", "scenario": "local", "drift_kind": "variance"},
+    {"name": "proposed-variance-global-step", "edge_model": "vae", "central_model": "attention", "scenario": "global", "drift_kind": "variance"},
+    {"name": "proposed-correlation-local-step", "edge_model": "vae", "central_model": "attention", "scenario": "local", "drift_kind": "correlation"},
+    {"name": "proposed-correlation-global-gradual", "edge_model": "vae", "central_model": "attention", "scenario": "global", "drift_kind": "correlation", "drift_shape": "gradual"}
   ]
 }

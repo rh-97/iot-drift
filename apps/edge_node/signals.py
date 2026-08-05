@@ -135,6 +135,8 @@ class SignalGenerator:
         }
         self._states = {feature: FeatureState() for feature in FEATURE_NAMES}
         self._system_random = random.Random(config.random_seed + 91_907)
+        self._correlation_random = random.Random(config.random_seed + 272_003)
+        self._correlation_driver = self._correlation_random.gauss(0.0, 1.0)
         self._regime = self._system_random.choice(("idle", "steady", "loaded"))
         self._regime_seconds_remaining = self._draw_regime_duration()
         self._load = self._REGIME_LOAD[self._regime] + self._system_random.gauss(0.0, 0.04)
@@ -146,28 +148,71 @@ class SignalGenerator:
         return self._regime
 
     def drift_amount(self, feature: str, elapsed_seconds: float) -> float:
-        if not self.config.drift_applies_to_node:
+        if self.config.drift_kind != "mean" or not self._feature_is_affected(feature):
             return 0.0
-        if feature not in self.config.drift_features:
-            return 0.0
-        fraction = drift_fraction(
-            self.config.drift_shape,
-            elapsed_seconds - self.config.drift_start_seconds,
-        )
+        fraction = self._active_drift_fraction(elapsed_seconds)
         direction = 1.0 if self.config.drift_direction == "increase" else -1.0
         return direction * self.profiles[feature].drift_magnitude * fraction
 
     def values_at(self, elapsed_seconds: float) -> dict[str, float]:
-        if self.config.signal_variability == "simple":
-            return self._simple_values_at(elapsed_seconds)
         dt = self._elapsed_step(elapsed_seconds)
-        self._update_operating_state(dt)
-        values = {
-            feature: self._realistic_value(feature, elapsed_seconds, dt)
-            for feature in FEATURE_NAMES
-        }
+        self._update_correlation_driver(dt)
+        if self.config.signal_variability == "simple":
+            values = self._simple_values_at(elapsed_seconds)
+        else:
+            self._update_operating_state(dt)
+            values = {
+                feature: self._realistic_value(feature, elapsed_seconds, dt)
+                for feature in FEATURE_NAMES
+            }
         self._last_elapsed_seconds = elapsed_seconds
         return values
+
+    def _feature_is_affected(self, feature: str) -> bool:
+        return (
+            self.config.drift_applies_to_node
+            and feature in self.config.drift_features
+        )
+
+    def _active_drift_fraction(self, elapsed_seconds: float) -> float:
+        return drift_fraction(
+            self.config.drift_shape,
+            elapsed_seconds - self.config.drift_start_seconds,
+        )
+
+    def _variance_scale(self, feature: str, elapsed_seconds: float) -> float:
+        if self.config.drift_kind != "variance" or not self._feature_is_affected(feature):
+            return 1.0
+        target = self.config.drift_variance_multiplier
+        if self.config.drift_direction == "decrease":
+            target = 1.0 / target
+        fraction = self._active_drift_fraction(elapsed_seconds)
+        return 1.0 + fraction * (target - 1.0)
+
+    def _correlation_loading(self, feature: str, elapsed_seconds: float) -> float:
+        if self.config.drift_kind != "correlation" or not self._feature_is_affected(feature):
+            return 0.0
+        loading = {
+            "temperature_c": 1.0,
+            "vibration_rms": 1.0,
+            "humidity_pct": -1.0,
+        }[feature]
+        if self.config.drift_direction == "decrease":
+            loading *= -1.0 if feature == "vibration_rms" else 1.0
+        return (
+            loading
+            * self.config.drift_correlation_strength
+            * self._active_drift_fraction(elapsed_seconds)
+        )
+
+    def _update_correlation_driver(self, dt: float) -> None:
+        rho = math.exp(-dt / 0.8)
+        self._correlation_driver = (
+            rho * self._correlation_driver
+            + self._correlation_random.gauss(
+                0.0, math.sqrt(max(1.0 - rho * rho, 0.0))
+            )
+        )
 
     def _elapsed_step(self, elapsed_seconds: float) -> float:
         if self._last_elapsed_seconds is None:
@@ -259,11 +304,20 @@ class SignalGenerator:
                 direction * profile.transient_magnitude * rng.lognormvariate(-0.05, 0.38)
             )
 
+        noise = state.noise
+        correlation_loading = self._correlation_loading(feature, elapsed_seconds)
+        if correlation_loading:
+            noise_scale = profile.noise_sigma * activity_scale
+            noise = (
+                math.sqrt(max(1.0 - correlation_loading**2, 0.0)) * noise
+                + correlation_loading * noise_scale * self._correlation_driver
+            )
+        residual = (noise + state.wander + state.transient) * self._variance_scale(
+            feature, elapsed_seconds
+        )
         value = (
             state.level
-            + state.noise
-            + state.wander
-            + state.transient
+            + residual
             + self.drift_amount(feature, elapsed_seconds)
         )
         return round(min(max(value, profile.minimum), profile.maximum), 6)
@@ -286,7 +340,7 @@ class SignalGenerator:
 
     def _hashed_normal(self, index: int, salt: str) -> float:
         digest = hashlib.sha256(
-            f"{self.config.experiment_id}:{salt}:{index}".encode("utf-8")
+            f"{self.config.shared_random_seed}:{salt}:{index}".encode("utf-8")
         ).digest()
         scale = 2**64
         first = (int.from_bytes(digest[:8], "big") + 0.5) / scale
@@ -298,17 +352,36 @@ class SignalGenerator:
         for feature in FEATURE_NAMES:
             profile = self.profiles[feature]
             trend, amplitude, period, noise_sigma = self._SIMPLE_PARAMETERS[feature]
+            independent_noise = self._random[feature].gauss(0.0, noise_sigma)
+            correlation_loading = self._correlation_loading(feature, elapsed_seconds)
+            if correlation_loading:
+                independent_noise = (
+                    math.sqrt(max(1.0 - correlation_loading**2, 0.0))
+                    * independent_noise
+                    + correlation_loading * noise_sigma * self._correlation_driver
+                )
+            independent_noise *= self._variance_scale(feature, elapsed_seconds)
             value = (
                 profile.baseline
                 + trend * elapsed_seconds
                 + amplitude * math.sin(2.0 * math.pi * elapsed_seconds / period)
-                + self._random[feature].gauss(0.0, noise_sigma)
+                + independent_noise
                 + self.drift_amount(feature, elapsed_seconds)
             )
             values[feature] = round(min(max(value, profile.minimum), profile.maximum), 6)
         return values
 
     def target_drift_magnitudes(self) -> dict[str, float]:
+        if self.config.drift_kind == "variance":
+            target = self.config.drift_variance_multiplier
+            if self.config.drift_direction == "decrease":
+                target = 1.0 / target
+            return {feature: target for feature in self.config.drift_features}
+        if self.config.drift_kind == "correlation":
+            return {
+                feature: abs(self.config.drift_correlation_strength)
+                for feature in self.config.drift_features
+            }
         return {
             feature: self.profiles[feature].drift_magnitude
             for feature in self.config.drift_features

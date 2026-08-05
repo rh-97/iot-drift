@@ -5,12 +5,12 @@
   "defaults": {
     "sample_rate_hz": 2,
     "measurement_seconds": 30,
-    "drain_seconds": 15,
+    "drain_seconds": 60,
     "drift_start_seconds": 18,
     "vae_warmup_samples": 10,
     "central_window_seconds": 5,
     "central_watermark_seconds": 5,
-    "attention_warmup_windows": 2,
+    "attention_warmup_windows": 3,
     "attention_threshold_quantile": 0.99,
     "attention_persistence": 2,
     "vae_window_size": 16,
@@ -26,13 +26,20 @@
     "signal_shared_environment_strength": 1.0,
     "drift_shape": "step",
     "drift_direction": "increase",
+    "drift_kind": "mean",
+    "drift_variance_multiplier": 2.0,
+    "drift_correlation_strength": 0.85,
     "drift_features": ["temperature_c", "vibration_rms", "humidity_pct"]
   },
   "seeds": [9001],
   "experiments": [
-    {"name": "baseline-normal", "edge_model": "adwin", "central_model": "rules", "scenario": "none"},
-    {"name": "baseline-global", "edge_model": "adwin", "central_model": "rules", "scenario": "global"},
-    {"name": "neural-normal", "edge_model": "vae", "central_model": "attention", "scenario": "none"},
-    {"name": "neural-global", "edge_model": "vae", "central_model": "attention", "scenario": "global"}
+    {"name": "baseline-none", "edge_model": "adwin", "central_model": "rules", "scenario": "none"},
+    {"name": "proposed-none", "edge_model": "vae", "central_model": "attention", "scenario": "none"},
+    {"name": "baseline-mean-global", "edge_model": "adwin", "central_model": "rules", "scenario": "global"},
+    {"name": "proposed-mean-global", "edge_model": "vae", "central_model": "attention", "scenario": "global"},
+    {"name": "baseline-variance-global", "edge_model": "adwin", "central_model": "rules", "scenario": "global", "drift_kind": "variance"},
+    {"name": "proposed-variance-global", "edge_model": "vae", "central_model": "attention", "scenario": "global", "drift_kind": "variance"},
+    {"name": "baseline-correlation-global", "edge_model": "adwin", "central_model": "rules", "scenario": "global", "drift_kind": "correlation"},
+    {"name": "proposed-correlation-global", "edge_model": "vae", "central_model": "attention", "scenario": "global", "drift_kind": "correlation"}
   ]
 }

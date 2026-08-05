@@ -34,6 +34,8 @@ attention while preserving the baseline as the default. See
 [docs/proposed-neural-design.md](docs/proposed-neural-design.md).
 The paired evaluation protocol and exact M3 commands are in
 [docs/experimental-methodology.md](docs/experimental-methodology.md).
+The assisting agent on the M3 should follow
+[docs/m3-experiment-runbook.md](docs/m3-experiment-runbook.md) exactly.
 
 ## Repository map
 
@@ -106,6 +108,27 @@ Preview the reproducible experiment matrix without starting Docker:
 ```bash
 python3 scripts/run_experiments.py --matrix config/experiments/smoke.json --dry-run
 ```
+
+## Run the final M3 study
+
+The final study has a small staged interface. From the Python 3.11 Conda environment:
+
+```bash
+python scripts/run_m3_study.py verify
+python scripts/run_m3_study.py smoke
+python scripts/run_m3_study.py final
+```
+
+The final command runs the frozen 90-case core matrix and 15 ablations, then creates
+CSV/Markdown tables, PNG/PDF figures, and
+`results/iot-drift-final-results.tar.gz`. Reports can be regenerated offline with:
+
+```bash
+python scripts/run_m3_study.py report
+```
+
+See [docs/results-and-reporting.md](docs/results-and-reporting.md) for the artifact map
+and interpretation rules.
 
 Enable the optional fifth node with a consistent topology size:
 

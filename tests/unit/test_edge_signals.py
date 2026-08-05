@@ -119,6 +119,85 @@ class SignalGeneratorTests(unittest.TestCase):
 
         self.assertEqual(first_values, second_values)
 
+    def test_shared_seed_pairs_signal_across_different_experiment_ids(self) -> None:
+        first = SignalGenerator(
+            EdgeConfig(experiment_id="baseline", random_seed=71, shared_random_seed=9001)
+        )
+        second = SignalGenerator(
+            EdgeConfig(experiment_id="proposed", random_seed=71, shared_random_seed=9001)
+        )
+
+        first_values = [first.values_at(index / 10) for index in range(500)]
+        second_values = [second.values_at(index / 10) for index in range(500)]
+
+        self.assertEqual(first_values, second_values)
+
+    def test_variance_drift_changes_spread_without_mean_shift(self) -> None:
+        common = {
+            "signal_variability": "simple",
+            "sample_rate_hz": 10,
+            "random_seed": 81,
+            "shared_random_seed": 9001,
+            "drift_start_seconds": 60,
+            "drift_features": ("temperature_c",),
+        }
+        clean = SignalGenerator(EdgeConfig(scenario="none", **common))
+        changed = SignalGenerator(
+            EdgeConfig(
+                scenario="global",
+                drift_kind="variance",
+                drift_variance_multiplier=2.0,
+                **common,
+            )
+        )
+        differences = []
+        for sample in range(1200):
+            elapsed = sample / 10
+            clean_value = clean.values_at(elapsed)["temperature_c"]
+            changed_value = changed.values_at(elapsed)["temperature_c"]
+            if elapsed >= 60:
+                differences.append(changed_value - clean_value)
+
+        self.assertLess(abs(statistics.fmean(differences)), 0.08)
+        self.assertGreater(statistics.pstdev(differences), 0.20)
+
+    def test_correlation_drift_adds_cross_feature_dependence(self) -> None:
+        common = {
+            "signal_variability": "simple",
+            "sample_rate_hz": 10,
+            "random_seed": 91,
+            "shared_random_seed": 9001,
+            "drift_start_seconds": 60,
+            "drift_features": ("temperature_c", "vibration_rms"),
+        }
+        clean = SignalGenerator(EdgeConfig(scenario="none", **common))
+        changed = SignalGenerator(
+            EdgeConfig(
+                scenario="global",
+                drift_kind="correlation",
+                drift_correlation_strength=0.9,
+                **common,
+            )
+        )
+        temperature_delta = []
+        vibration_delta = []
+        for sample in range(1200):
+            elapsed = sample / 10
+            clean_values = clean.values_at(elapsed)
+            changed_values = changed.values_at(elapsed)
+            if elapsed >= 60:
+                temperature_delta.append(
+                    changed_values["temperature_c"] - clean_values["temperature_c"]
+                )
+                vibration_delta.append(
+                    changed_values["vibration_rms"] - clean_values["vibration_rms"]
+                )
+
+        self.assertGreater(
+            statistics.correlation(temperature_delta, vibration_delta), 0.55
+        )
+        self.assertLess(abs(statistics.fmean(temperature_delta)), 0.08)
+
     def test_realistic_nodes_do_not_share_one_parallel_waveform(self) -> None:
         series = self.generated_series()
 

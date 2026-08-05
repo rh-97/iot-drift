@@ -44,6 +44,15 @@ class EdgeConfigTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             EdgeConfig(signal_variability="chaotic")
 
+    def test_invalid_drift_kind_parameters_are_rejected(self) -> None:
+        for values in (
+            {"drift_kind": "frequency"},
+            {"drift_variance_multiplier": 1.0},
+            {"drift_correlation_strength": 1.0},
+        ):
+            with self.subTest(values=values), self.assertRaises(ValueError):
+                EdgeConfig(**values)
+
     def test_signal_variability_controls_must_be_nonnegative(self) -> None:
         for values in (
             {"transient_rate_multiplier": -0.1},

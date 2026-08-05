@@ -10,6 +10,7 @@ DETECTOR_NAMES = ("adwin", "page_hinkley", "kswin", "vae")
 SCENARIOS = ("none", "local", "global", "mixed")
 DRIFT_SHAPES = ("step", "gradual", "exponential")
 DRIFT_DIRECTIONS = ("increase", "decrease")
+DRIFT_KINDS = ("mean", "variance", "correlation")
 SIGNAL_VARIABILITY_MODES = ("simple", "realistic")
 NODE_ID_PATTERN = re.compile(r"^node_[1-9][0-9]*$")
 EXPERIMENT_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
@@ -26,6 +27,7 @@ class EdgeConfig:
     duration_seconds: float = 0.0
     detector_name: str = "adwin"
     random_seed: int = 42
+    shared_random_seed: int = 42
     signal_variability: str = "realistic"
     transient_rate_multiplier: float = 1.0
     shared_environment_strength: float = 1.0
@@ -34,6 +36,9 @@ class EdgeConfig:
     drift_start_seconds: float = 60.0
     drift_shape: str = "step"
     drift_direction: str = "increase"
+    drift_kind: str = "mean"
+    drift_variance_multiplier: float = 2.0
+    drift_correlation_strength: float = 0.85
     drift_features: tuple[str, ...] = FEATURE_NAMES
     health_file: str | None = None
     vae_window_size: int = 16
@@ -88,6 +93,12 @@ class EdgeConfig:
             raise ValueError(f"drift_shape must be one of {DRIFT_SHAPES}")
         if self.drift_direction not in DRIFT_DIRECTIONS:
             raise ValueError(f"drift_direction must be one of {DRIFT_DIRECTIONS}")
+        if self.drift_kind not in DRIFT_KINDS:
+            raise ValueError(f"drift_kind must be one of {DRIFT_KINDS}")
+        if self.drift_variance_multiplier <= 1:
+            raise ValueError("drift_variance_multiplier must be greater than 1")
+        if not 0 < self.drift_correlation_strength < 1:
+            raise ValueError("drift_correlation_strength must be between 0 and 1")
         if not self.drift_features:
             raise ValueError("drift_features cannot be empty")
         if len(set(self.drift_features)) != len(self.drift_features):

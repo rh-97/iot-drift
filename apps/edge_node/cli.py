@@ -7,6 +7,7 @@ import os
 from .config import (
     DETECTOR_NAMES,
     DRIFT_DIRECTIONS,
+    DRIFT_KINDS,
     DRIFT_SHAPES,
     FEATURE_NAMES,
     SCENARIOS,
@@ -53,6 +54,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--seed", type=int, default=int(env("EDGE_RANDOM_SEED", "42")))
     parser.add_argument(
+        "--shared-seed", type=int, default=int(env("EDGE_SHARED_RANDOM_SEED", "42"))
+    )
+    parser.add_argument(
         "--signal-variability",
         choices=SIGNAL_VARIABILITY_MODES,
         default=env("SIGNAL_VARIABILITY", "realistic"),
@@ -88,6 +92,21 @@ def build_parser() -> argparse.ArgumentParser:
         "--drift-direction",
         choices=DRIFT_DIRECTIONS,
         default=env("DRIFT_DIRECTION", "increase"),
+    )
+    parser.add_argument(
+        "--drift-kind",
+        choices=DRIFT_KINDS,
+        default=env("DRIFT_KIND", "mean"),
+    )
+    parser.add_argument(
+        "--drift-variance-multiplier",
+        type=float,
+        default=float(env("DRIFT_VARIANCE_MULTIPLIER", "2.0")),
+    )
+    parser.add_argument(
+        "--drift-correlation-strength",
+        type=float,
+        default=float(env("DRIFT_CORRELATION_STRENGTH", "0.85")),
     )
     parser.add_argument(
         "--drift-features",
@@ -184,6 +203,7 @@ def main() -> None:
         duration_seconds=args.duration,
         detector_name=args.detector,
         random_seed=args.seed,
+        shared_random_seed=args.shared_seed,
         signal_variability=args.signal_variability,
         transient_rate_multiplier=args.transient_rate_multiplier,
         shared_environment_strength=args.shared_environment_strength,
@@ -192,6 +212,9 @@ def main() -> None:
         drift_start_seconds=args.drift_start,
         drift_shape=args.drift_shape,
         drift_direction=args.drift_direction,
+        drift_kind=args.drift_kind,
+        drift_variance_multiplier=args.drift_variance_multiplier,
+        drift_correlation_strength=args.drift_correlation_strength,
         drift_features=tuple(
             feature.strip()
             for feature in args.drift_features.split(",")

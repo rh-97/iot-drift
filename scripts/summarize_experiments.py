@@ -21,6 +21,11 @@ METRICS = {
     "central_delay_ms": ("central_detection", "correct_detection_delay_ms"),
     "telemetry_throughput": ("telemetry", "throughput_events_per_second"),
     "freshness_p95_ms": ("telemetry", "ingest_freshness_p95_ms"),
+    "central_freshness_p95_ms": ("central_detection", "ingest_freshness_p95_ms"),
+    "edge_batch_size_proxy_bytes": (
+        "persisted_row_size_proxy_bytes",
+        "estimated_edge_batch_total",
+    ),
 }
 
 
@@ -50,12 +55,23 @@ def result_row(result: dict[str, Any]) -> dict[str, Any]:
         "case_name": config.get("case_name", "unknown"),
         "seed": config["seed"],
         "scenario": config["scenario"],
+        "drift_kind": config.get("drift_kind", "mean"),
+        "drift_shape": config.get("drift_shape", "step"),
         "edge_model": config["edge_model"],
         "central_model": config["central_model"],
         "vae_online_learning": config.get("vae_online_learning", True),
         "attention_online_learning": config.get("attention_online_learning", True),
     }
     row.update({name: nested(result["metrics"], path) for name, path in METRICS.items()})
+    system = result.get("resources", {}).get("system", {})
+    row.update(
+        {
+            "system_cpu_mean_percent": system.get("cpu_mean_percent"),
+            "system_cpu_peak_percent": system.get("cpu_peak_percent"),
+            "system_memory_mean_mib": system.get("memory_mean_mib"),
+            "system_memory_peak_mib": system.get("memory_peak_mib"),
+        }
+    )
     return row
 
 
@@ -78,7 +94,7 @@ def grouped_summary(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "model": model,
             "runs": len(group),
         }
-        for metric in METRICS:
+        for metric in (*METRICS, "system_cpu_mean_percent", "system_cpu_peak_percent", "system_memory_mean_mib", "system_memory_peak_mib"):
             values = [float(row[metric]) for row in group if row.get(metric) is not None]
             summary[f"{metric}_mean"] = (
                 round(statistics.fmean(values), 6) if values else None
@@ -92,17 +108,31 @@ def grouped_summary(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 
 def paired_deltas(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     index = {
-        (int(row["seed"]), row["scenario"], model_key(row)): row for row in rows
+        (
+            int(row["seed"]),
+            row["scenario"],
+            row["drift_kind"],
+            row["drift_shape"],
+            model_key(row),
+        ): row
+        for row in rows
         if row["matrix"] == "core"
     }
     output = []
-    for (seed, scenario, model), baseline in sorted(index.items()):
+    for (seed, scenario, drift_kind, drift_shape, model), baseline in sorted(index.items()):
         if model != "adwin+rules":
             continue
-        proposed = index.get((seed, scenario, "vae+attention"))
+        proposed = index.get(
+            (seed, scenario, drift_kind, drift_shape, "vae+attention")
+        )
         if proposed is None:
             continue
-        delta: dict[str, Any] = {"seed": seed, "scenario": scenario}
+        delta: dict[str, Any] = {
+            "seed": seed,
+            "scenario": scenario,
+            "drift_kind": drift_kind,
+            "drift_shape": drift_shape,
+        }
         for metric in METRICS:
             left, right = baseline.get(metric), proposed.get(metric)
             delta[f"baseline_{metric}"] = left

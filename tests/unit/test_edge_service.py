@@ -129,6 +129,8 @@ class EdgeNodeServiceTests(unittest.TestCase):
         ]
         self.assertEqual(len(truth_records), 1)
         self.assertEqual(truth_records[0]["key"], config.experiment_id)
+        self.assertEqual(truth_records[0]["value"]["drift_kind"], "mean")
+        self.assertEqual(truth_records[0]["value"]["schema_version"], "1.1.0")
         validate_record(truth_records[0])
 
     def test_telemetry_never_contains_ground_truth_fields(self) -> None:

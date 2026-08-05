@@ -80,6 +80,8 @@ class ComposeConfigurationTests(unittest.TestCase):
                 self.assertEqual(
                     service["environment"]["SIGNAL_VARIABILITY"], "realistic"
                 )
+                self.assertEqual(service["environment"]["DRIFT_KIND"], "mean")
+                self.assertEqual(service["environment"]["EDGE_SHARED_RANDOM_SEED"], "42")
                 self.assertEqual(
                     service["depends_on"]["kafka-init"]["condition"],
                     "service_completed_successfully",

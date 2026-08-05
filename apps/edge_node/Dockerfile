@@ -15,6 +15,8 @@ RUN useradd --system --gid app --home-dir /opt/iot-drift app
 COPY --chown=app:app apps/__init__.py apps/__init__.py
 COPY --chown=app:app apps/edge_node apps/edge_node
 
+RUN mkdir -p /opt/iot-drift/models && chown -R app:app /opt/iot-drift/models
+
 USER app
 
 ENTRYPOINT ["python", "-m", "apps.edge_node"]

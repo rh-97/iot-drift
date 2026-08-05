@@ -47,9 +47,9 @@ ON CONFLICT (event_id) DO NOTHING
 
 GROUND_TRUTH_SQL = """
 INSERT INTO experiment_ground_truth (
-    event_id, event_time, experiment_id, scope, shape, affected_nodes,
+    event_id, event_time, experiment_id, scope, shape, drift_kind, affected_nodes,
     affected_features, direction, magnitude
-) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
 ON CONFLICT (event_id) DO NOTHING
 """
 
@@ -102,7 +102,8 @@ def database_record(event: dict[str, Any], json_adapter: Any) -> DatabaseRecord:
             GROUND_TRUTH_SQL,
             (
                 event["event_id"], event["event_time"], event["experiment_id"],
-                event["scope"], event["shape"], event["affected_nodes"],
+                event["scope"], event["shape"], event.get("drift_kind", "mean"),
+                event["affected_nodes"],
                 event["affected_features"], event["direction"],
                 json_adapter(event["magnitude"]),
             ),

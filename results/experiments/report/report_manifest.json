@@ -25,5 +25,7 @@
     "figures/timeline_correlation.png",
     "figures/timeline_correlation.pdf"
   ],
-  "warnings": []
+  "warnings": [
+    "Preliminary: proposed-run timeline exports contain no central-attention global_score, threshold, or attention_weights values. Verify the persisted central model on the M3 before drawing conclusions about attention."
+  ]
 }

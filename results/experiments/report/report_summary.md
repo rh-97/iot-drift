@@ -1,5 +1,7 @@
 # Generated experiment report
 
+> **Preliminary results:** The proposed-run timeline exports contain no central-attention `global_score`, `threshold`, or `attention_weights` values. Verify the persisted central model on the M3 before using these artifacts to draw conclusions about attention. If attention ran, regenerate the exports; if the rules model ran instead, replace the affected proposed and attention-ablation runs.
+
 Completed runs included: 113.
 
 Values are descriptive measurements; interpretation must follow the frozen methodology and should not claim that the proposed model is better unless the paired results support it.

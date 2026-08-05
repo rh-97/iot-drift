@@ -1,8 +1,0 @@
-{
-  "schema_version": "1.0.0",
-  "stage": "report",
-  "status": "completed",
-  "recorded_at": "2026-08-05T15:35:12.645973+00:00",
-  "python_executable": "/Users/rocky/miniconda3/envs/iot-drift/bin/python",
-  "error": null
-}

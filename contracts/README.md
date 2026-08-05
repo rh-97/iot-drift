@@ -46,3 +46,6 @@ ground-truth event and evaluation store. Edge and central models must not subscr
 Baseline batches use version `2.0.0`. Neural batches use version `3.0.0` because they
 add required model context and change detector semantics. Both keep three feature
 decisions and one Kafka message per node sample.
+
+`experiment-result.schema.json` separately versions local experiment-runner output. It
+is a result-artifact contract and is not published to Kafka.

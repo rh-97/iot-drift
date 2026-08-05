@@ -53,7 +53,7 @@ x-central-environment: &central-environment
   ATTENTION_THRESHOLD_QUANTILE: ${ATTENTION_THRESHOLD_QUANTILE:-0.99}
   ATTENTION_PERSISTENCE: ${ATTENTION_PERSISTENCE:-2}
   ATTENTION_ONLINE_LEARNING: ${ATTENTION_ONLINE_LEARNING:-true}
-  ATTENTION_STATE_PATH: /opt/iot-drift/checkpoints/attention-state.json
+  ATTENTION_STATE_PATH: ${ATTENTION_STATE_PATH:-/opt/iot-drift/checkpoints/attention-state.json}
   SPARK_LOCAL_DIRS: /tmp/spark
 
 x-storage-environment: &storage-environment

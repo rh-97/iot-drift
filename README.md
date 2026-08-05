@@ -32,6 +32,8 @@ first working pipeline will use ADWIN by default and run one detector per featur
 The proposed neural mode adds a small multivariate edge VAE and central temporal node
 attention while preserving the baseline as the default. See
 [docs/proposed-neural-design.md](docs/proposed-neural-design.md).
+The paired evaluation protocol and exact M3 commands are in
+[docs/experimental-methodology.md](docs/experimental-methodology.md).
 
 ## Repository map
 
@@ -97,6 +99,12 @@ Run the proposed model path with a distinct experiment ID:
 ```bash
 EXPERIMENT_ID=neural-001 EDGE_MODEL=vae CENTRAL_MODEL=attention \
   docker compose up --detach --build
+```
+
+Preview the reproducible experiment matrix without starting Docker:
+
+```bash
+python3 scripts/run_experiments.py --matrix config/experiments/smoke.json --dry-run
 ```
 
 Enable the optional fifth node with a consistent topology size:

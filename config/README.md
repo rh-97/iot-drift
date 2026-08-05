@@ -10,3 +10,8 @@ passes its reliability checks.
 
 Secrets do not belong here. Local secrets are loaded from `.env`, which is ignored by
 Git; `.env.example` documents the required names.
+
+`experiments/` contains versioned matrices for the model comparison runner. The smoke
+matrix only verifies execution. The core matrix is the paired baseline/proposed study,
+and the ablation matrix separates the effects of the VAE, attention classifier and
+gated continual updates.

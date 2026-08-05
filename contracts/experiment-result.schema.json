@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iot-drift.local/contracts/experiment-result.schema.json",
+  "title": "IoT drift experiment result",
+  "type": "object",
+  "required": ["schema_version", "experiment_id", "status", "configuration", "metrics", "provenance"],
+  "properties": {
+    "schema_version": {"const": "1.0.0"},
+    "experiment_id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$"},
+    "status": {"enum": ["completed", "failed", "interrupted"]},
+    "configuration": {"type": "object"},
+    "metrics": {"type": "object"},
+    "resources": {"type": "object"},
+    "provenance": {"type": "object"},
+    "error": {"type": ["string", "null"]}
+  },
+  "additionalProperties": true
+}

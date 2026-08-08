@@ -351,6 +351,7 @@ class Pipeline:
             "--detach",
             "--force-recreate",
             "--no-build",
+            "--no-deps",
             *EDGE_SERVICES,
             overrides=overrides,
         )
@@ -684,6 +685,7 @@ def collect_timeline(pipeline: Pipeline, case: ExperimentCase) -> dict[str, Any]
     central = json_query(
         pipeline,
         "SELECT window_start,window_end,classification,confidence, "
+        "model->>'name' AS model_name, "
         "model->'parameters'->>'global_score' AS global_score, "
         "model->'parameters'->>'threshold' AS threshold, "
         "model->'parameters'->'attention_weights' AS attention_weights "

@@ -1,117 +1,270 @@
 # Realistic IoT Drift Pipeline
 
-This project is being rebuilt as an understandable, containerized edge-to-central
-streaming system. Four independent IoT edge nodes will generate multivariate
-telemetry, evaluate drift locally, publish through Kafka, and feed a central processor
-that distinguishes local, global, and mixed drift. PostgreSQL/TimescaleDB will serve
-the results to a provisioned Grafana dashboard.
+This repository implements a containerized, edge-to-central streaming pipeline for
+detecting local, mixed, and global concept drift in distributed IoT telemetry. Four
+independent edge nodes generate temperature, vibration, and humidity measurements,
+classify drift locally, and publish events through Kafka. A Spark Structured Streaming
+processor combines the edge evidence into 10-second network decisions. A separate
+storage consumer persists every event type to TimescaleDB, and Grafana provides the
+live operational view.
 
-## Current status
+Two model paths run on the same transport, storage, and experiment infrastructure:
 
-Phases 0 through 8 are complete: the repository foundation, event contracts, edge-node
-application, four-node Compose topology, persistent Kafka backbone, Spark central
-processor, and queryable TimescaleDB storage are in place. The central service combines
-telemetry with the local drift decisions already published by every edge node, while a
-separate storage consumer materializes all five event types for a provisioned Grafana
-dashboard and later analysis. A repeatable reliability runner verifies delivery for
-four ground-truth scenarios plus dropout, malformed and late records, and Kafka restart
-recovery. Model classifications are recorded as experimental outputs rather than
-conditions for pipeline success.
+| Path | Edge detector | Central detector |
+|---|---|---|
+| Baseline (default) | Independent ADWIN detector per feature | Edge consensus with central statistics |
+| Proposed | Online multivariate variational autoencoder (VAE) | Temporal node attention |
 
-## The three sensor features
+The implementation is complete through the reproducible experiment and reporting
+tooling. Model quality is reported separately from pipeline reliability; ground truth
+is stored for evaluation and is never provided to either detector.
 
-Every node will publish three actual measurements rather than treating metadata as
-features:
+## Pipeline at a glance
 
-- `temperature_c` — inertial thermal response, environmental forcing, and disturbances
-- `vibration_rms` — load-dependent equipment motion, bursts, and sensor noise
-- `humidity_pct` — bounded, slow environmental and operational response
+```text
+four edge nodes
+  ├─ sensor.telemetry ──────────────────────────┐
+  └─ drift.edge.v2 (schema v2 or v3 evidence) ─┼─> Kafka
+                                                │
+drift.edge.v2 ─> Spark Structured Streaming ─> drift.central
+                                                │
+Kafka topics ─> storage writer ─> TimescaleDB ─> Grafana
+```
 
-The existing ADWIN, Page-Hinkley, and KSWIN algorithms will remain available. The
-first working pipeline will use ADWIN by default and run one detector per feature.
-The proposed neural mode adds a small multivariate edge VAE and central temporal node
-attention while preserving the baseline as the default. See
-[docs/proposed-neural-design.md](docs/proposed-neural-design.md).
-The paired evaluation protocol and exact M3 commands are in
-[docs/experimental-methodology.md](docs/experimental-methodology.md).
-The assisting agent on the M3 should follow
-[docs/m3-experiment-runbook.md](docs/m3-experiment-runbook.md) exactly.
+Spark consumes edge-detection batches, not raw telemetry. The storage writer consumes
+telemetry, edge detections, central decisions, experiment ground truth, and dead-letter
+records and materializes them in TimescaleDB.
 
 ## Repository map
 
 ```text
 .
-├── apps/                    Active edge and central applications
-├── config/                  Human-readable node and scenario configuration
-├── contracts/               Versioned Kafka event schemas and examples
-├── docs/                    Architecture and phased implementation notes
-├── infrastructure/          Docker, Kafka, database, and Grafana configuration
-├── legacy/                  Preserved prototypes; not part of the new runtime
-└── tests/                   Unit, integration, and end-to-end tests
+├── apps/
+│   ├── edge_node/             Sensor simulation and ADWIN/VAE edge detection
+│   ├── central_processor/     Spark streaming and rules/attention classification
+│   └── storage_writer/        Kafka-to-TimescaleDB persistence
+├── config/experiments/        Frozen smoke, core, and ablation matrices
+├── contracts/                 Versioned Kafka event schemas and examples
+├── docs/                      Architecture, methodology, runbooks, and known issues
+├── infrastructure/            Database migrations and Grafana provisioning
+├── scripts/                   Validation, experiment, and reporting entry points
+├── tests/                     Unit, integration, and end-to-end tests
+├── compose.yaml               Complete local deployment topology
+└── legacy/                    Preserved prototypes; not part of the active runtime
 ```
 
-Start with [docs/architecture.md](docs/architecture.md), then follow
-[docs/implementation-plan.md](docs/implementation-plan.md).
+For design detail, start with [docs/architecture.md](docs/architecture.md) and
+[docs/proposed-neural-design.md](docs/proposed-neural-design.md).
 
-## Host-side contract tests
+## Prerequisites
 
-Runtime packages will be installed in Docker images. The small host-side contract test
-suite uses the requested Conda environment:
+- Docker Desktop with Docker Compose v2
+- Python 3.11 for host-side tests, experiment orchestration, and report generation
+- The Conda environment described by `environment.yml`
+
+Create or update the Python environment:
 
 ```bash
 conda env update --file environment.yml
 conda activate iot-drift
-python -m unittest discover -s tests -p 'test_*.py' -v
+python --version
 ```
 
-## Run the edge topology
+The reported Python version must be 3.11. If Conda activation is unreliable, use the
+absolute Python executable shown by `conda env list` for every command.
 
-Build and start four independent nodes:
+Create optional local overrides without committing them:
 
 ```bash
+cp -n .env.example .env
+```
+
+The defaults are suitable for local development. Change the database and Grafana
+passwords before deploying beyond a local machine.
+
+## Run the pipeline
+
+### 1. Validate and start the default baseline
+
+Start Kafka, TimescaleDB, the storage writer, Grafana, Spark, and four ADWIN edge nodes:
+
+```bash
+docker compose config --quiet
 docker compose up --detach --build
 docker compose ps
 ```
 
-The running containers have explicit, recognizable names:
+With the default `SCENARIO=none`, the services generate and process a continuous normal
+stream. Container names include `iot-kafka-broker`, `iot-central-processor`,
+`iot-timescaledb`, `iot-storage-writer`, `iot-grafana-dashboard`, and
+`iot-edge-node-1` through `iot-edge-node-4`.
 
-- `iot-kafka-broker`
-- `iot-kafka-topic-init`
-- `iot-central-processor`
-- `iot-timescaledb`
-- `iot-storage-writer`
-- `iot-grafana-dashboard`
-- `iot-edge-node-1` through `iot-edge-node-4`
-- `iot-edge-node-5` when the optional profile is enabled
+### 2. Run a baseline drift demonstration
 
-Follow one node’s lifecycle output:
+Use a unique experiment ID whenever a new demonstration should remain distinguishable
+in Kafka, TimescaleDB, and Grafana:
 
 ```bash
-docker compose logs --follow edge-1
+EXPERIMENT_ID=demo-baseline-global-001 \
+EDGE_MODEL=adwin CENTRAL_MODEL=rules \
+SCENARIO=global DRIFT_START_SECONDS=15 \
+docker compose up --detach --build --force-recreate
 ```
 
-Run a short local-drift scenario by placing overrides in `.env`, or directly:
+The edge nodes run until stopped. Change `SCENARIO` to `local` or `mixed`, or set
+`DRIFT_KIND` to `variance` or `correlation`, for a different demonstration. These
+overrides are for interactive use; they do not modify the frozen experiment matrices.
+
+### 3. Run the proposed model path
+
+Start all model-dependent services together so the central container receives the same
+configuration as the edge containers:
 
 ```bash
-SCENARIO=local DRIFT_START_SECONDS=10 docker compose up --detach --force-recreate
+EXPERIMENT_ID=demo-proposed-global-001 \
+EDGE_MODEL=vae CENTRAL_MODEL=attention \
+SCENARIO=global DRIFT_START_SECONDS=60 \
+docker compose up --detach --build --force-recreate
 ```
 
-Run the proposed model path with a distinct experiment ID:
+The VAE uses a 16-sample, three-feature window, 128 warm-up updates, a 99th-percentile
+calibration threshold, and three-event persistence. The attention classifier uses
+three warm-up central windows, a 99th-percentile threshold with its configured safety
+multiplier, and two-window persistence. See
+[docs/proposed-neural-design.md](docs/proposed-neural-design.md) for the equations and
+online-update behavior.
+
+### 4. Inspect the running system
 
 ```bash
-EXPERIMENT_ID=neural-001 EDGE_MODEL=vae CENTRAL_MODEL=attention \
-  docker compose up --detach --build
+docker compose ps
+docker compose logs --follow edge-1 central-processor storage-writer
+docker stats --no-stream
 ```
 
-Preview the reproducible experiment matrix without starting Docker:
+Open the dashboards:
+
+- [Pipeline overview](http://localhost:3000/d/iot-drift-overview)
+- [Model evaluation](http://localhost:3000/d/iot-drift-model-evaluation)
+
+Kafka is exposed to host tools at `localhost:9092`; containers use `kafka:19092`.
+TimescaleDB is exposed at `localhost:5432`. Central decisions appear only after the
+event-time window and watermark close, so an initial delay is expected.
+
+The active topics are:
+
+- `sensor.telemetry` — raw measurements from the edge nodes
+- `drift.edge.v2` — baseline schema-v2 or proposed schema-v3 edge evidence
+- `drift.central` — network-level classifications from Spark
+- `experiment.ground_truth` — evaluation-only drift declarations
+- `pipeline.dlq` — invalid edge messages retained for inspection
+
+### 5. Stop safely
 
 ```bash
-python3 scripts/run_experiments.py --matrix config/experiments/smoke.json --dry-run
+docker compose down
 ```
 
-## Run the final M3 study
+A normal `docker compose down` removes containers and the Compose network but preserves
+Kafka logs, TimescaleDB rows, Grafana state, model checkpoints, and Spark checkpoints in
+named volumes. **Do not use `docker compose down -v` unless permanent data deletion is
+explicitly intended.**
 
-The final study has a small staged interface. From the Python 3.11 Conda environment:
+To enable the optional fifth edge node, keep the topology size consistent:
+
+```bash
+EXPECTED_NODES=5 docker compose --profile five-nodes up --detach
+```
+
+## Run tests and reliability validation
+
+Run the complete host-side test suite:
+
+```bash
+conda activate iot-drift
+python -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+Run the container-backed reliability scenarios:
+
+```bash
+python scripts/validate_pipeline.py --build
+```
+
+Reliability reports are written to ignored `results/reliability/`. The runner preserves
+named volumes and leaves core services available, but stops edge traffic when it
+finishes. See [docs/reliability-baseline.md](docs/reliability-baseline.md) and
+[tests/e2e/README.md](tests/e2e/README.md).
+
+## Experiment design
+
+The experiment runner expands versioned JSON matrices into deterministic cases. Every
+case receives a configuration hash, fixed node seeds, a unique experiment ID, an
+isolated Spark checkpoint, an isolated attention-state file, a manifest entry, and a
+portable JSON result. Existing database rows and Docker volumes are never deleted.
+
+| Matrix | Purpose | Design | Scored? |
+|---|---|---|---|
+| `smoke.json` | Fast integration check | 8 cases, seed 9001, 2 Hz, 30 seconds | No |
+| `core.json` | Baseline-versus-proposed evaluation | 18 cases × 5 paired seeds = 90 runs | Yes |
+| `ablations.json` | VAE/rules and frozen/gated attention checks | 5 cases × 3 seeds = 15 runs | Yes |
+
+The frozen core study uses four nodes at 10 Hz per node, three sensor features, a
+120-second measurement, drift onset at 60 seconds, 10-second central windows and
+watermarks, and a 25-second drain timeout. It covers no-drift controls plus mean,
+variance, and correlation drift across selected local, mixed, and global scopes and
+step or gradual shapes. Baseline and proposed cases use the same five seeds:
+`11003`, `22003`, `33003`, `44003`, and `55003`.
+
+Do not tune the committed matrices or seeds while producing results intended to belong
+to this study. A custom diagnostic should use a distinct matrix name and an ignored
+output directory so it cannot collide with official runs.
+
+## Run targeted or custom experiments
+
+Preview a matrix without starting Docker:
+
+```bash
+python scripts/run_experiments.py \
+  --matrix config/experiments/smoke.json \
+  --dry-run
+```
+
+Run one named smoke case and leave the infrastructure available for inspection:
+
+```bash
+python scripts/run_experiments.py \
+  --matrix config/experiments/smoke.json \
+  --only proposed-mean-global \
+  --max-runs 1 \
+  --build \
+  --keep-running
+```
+
+Results are written by default to:
+
+```text
+results/experiments/<matrix>/manifest.json
+results/experiments/<matrix>/runs/<experiment-id>.json
+```
+
+Resume a partially completed matrix without overwriting completed or failed attempts:
+
+```bash
+python scripts/run_experiments.py \
+  --matrix config/experiments/smoke.json \
+  --resume
+```
+
+`--resume` skips configurations that already have a completed result. A preserved
+failed or interrupted attempt is retried with a new `-rN` experiment ID and checkpoint.
+Use `--output-dir results/<unique-name>` for diagnostics that must remain separate from
+the default study output.
+
+## Run the complete staged study
+
+The official orchestration wrapper requires Python 3.11, a clean Git worktree, at least
+8 GiB of Docker memory, and at least 20 GiB of free disk. Run the stages in order:
 
 ```bash
 python scripts/run_m3_study.py verify
@@ -119,91 +272,51 @@ python scripts/run_m3_study.py smoke
 python scripts/run_m3_study.py final
 ```
 
-The final command runs the frozen 90-case core matrix and 15 ablations, then creates
-CSV/Markdown tables, PNG/PDF figures, and
-`results/iot-drift-final-results.tar.gz`. Reports can be regenerated offline with:
+- `verify` runs the full test suite, validates Compose, checks machine capacity, and
+  expands all matrices without launching experiments.
+- `smoke` builds the images and requires all 8 non-scored smoke runs to complete.
+- `final` resumes the 90 core runs and 15 ablations, generates the report, and creates
+  `results/iot-drift-final-results.tar.gz`.
+
+The final stage can take approximately 6–9 hours. Use a persistent terminal session and
+monitor it from a second terminal with `docker compose ps` and `docker stats`. Do not run
+multiple experiment runners against the same output directory.
+
+Regenerate tables and figures from completed portable JSON without rerunning Docker:
 
 ```bash
 python scripts/run_m3_study.py report
 ```
 
-See [docs/results-and-reporting.md](docs/results-and-reporting.md) for the artifact map
-and interpretation rules.
+Expected final artifacts include:
 
-Enable the optional fifth node with a consistent topology size:
-
-```bash
-EXPECTED_NODES=5 docker compose --profile five-nodes up --detach
+```text
+results/experiments/core/runs/                 90 JSON results
+results/experiments/ablations/runs/            15 JSON results
+results/experiments/report/tables/              CSV and Markdown tables
+results/experiments/report/figures/             PNG and PDF figures
+results/experiments/report/report_summary.md
+results/experiments/report/report_manifest.json
+results/iot-drift-final-results.tar.gz
 ```
 
-Stop the topology:
+The authoritative operational procedure is
+[docs/m3-experiment-runbook.md](docs/m3-experiment-runbook.md). Metric definitions,
+pairing rules, and interpretation constraints are documented in
+[docs/experimental-methodology.md](docs/experimental-methodology.md) and
+[docs/results-and-reporting.md](docs/results-and-reporting.md).
 
-```bash
-docker compose down
-```
+## Data and result safety
 
-Kafka is available to host tools at `localhost:9092`. Containers use the internal
-`kafka:19092` listener. The broker stores its log in the named `iot-kafka-data` volume,
-so a normal `docker compose down` does not delete streamed data.
-
-Five topics are created automatically: `sensor.telemetry`, `drift.edge.v2`,
-`drift.central`, `experiment.ground_truth`, and `pipeline.dlq`. Telemetry and edge
-detections are keyed by node ID so each node's records retain their Kafka partition
-ordering.
-
-Central decisions appear on `drift.central` after the event-time window and watermark
-close. Invalid edge-detection messages seen by the central processor are preserved
-on `pipeline.dlq`.
-See [apps/central_processor/README.md](apps/central_processor/README.md) for how the
-interpretable classifier combines local votes with central statistics.
-
-TimescaleDB is available to host tools at `localhost:5432`. The default development
-database, user, and password are all documented in `.env.example`; override the password
-before deploying beyond a local machine. See
-[apps/storage_writer/README.md](apps/storage_writer/README.md) for the persisted tables
-and useful inspection queries.
-
-Open the live dashboard at
-[http://localhost:3000/d/iot-drift-overview](http://localhost:3000/d/iot-drift-overview).
-It is anonymously viewable on the local machine; administrative credentials come from
-`.env`. The repository provisions the data source, experiment and node filters, three
-feature plots, local alerts, central classification, ground truth, and rejected events.
-
-The linked [baseline model evaluation dashboard](http://localhost:3000/d/iot-drift-model-evaluation)
-compares injected ground truth with local detector events and central 10-second
-classification windows. Its headline metrics use the selected Grafana time range
-(30 minutes by default). Local detections are matched to affected node-feature targets
-within a fixed 60-second tolerance; unmatched alerts are false positives and expired
-unmatched targets are false negatives. Ground truth is used only for evaluation and is
-never fed into either model. Database migrations are reapplied idempotently by the
-one-shot `database-migrations` Compose service whenever the dependent services start.
-
-## Validate the complete pipeline
-
-Run the container-backed reliability suite from the requested Conda environment:
-
-```bash
-conda activate iot-drift
-python scripts/validate_pipeline.py --build
-```
-
-Generated JSON reports go to ignored `results/reliability/`. The runner preserves named
-volumes and leaves the core services running, but stops edge traffic when it finishes.
-Classification results in these reports do not determine whether transport reliability
-passes. Run `python scripts/benchmark_detector.py` for an explicit model-quality report.
-See [docs/reliability-baseline.md](docs/reliability-baseline.md) for the measured baseline
-and [tests/e2e/README.md](tests/e2e/README.md) for focused reruns.
-
-## Working agreement
-
-- Each code task starts from the latest `master` on a new `codex/` branch.
-- Changes are pushed for pull-request review before they are merged into `master`.
-- One concern is kept per commit so any change is easy to revert.
-- Generated telemetry, checkpoints, dashboards images, and secrets are not committed.
-- A phase must pass its acceptance checks before work begins on the next phase.
+- Use a unique `EXPERIMENT_ID` for each manual run.
+- Never delete named Docker volumes as part of normal operation or experiment recovery.
+- Never overwrite or delete an existing experiment result to make a retry appear clean.
+- Keep generated telemetry, checkpoints, screenshots, reports, archives, and secrets
+  local unless a separate reviewed commit intentionally selects them.
+- Numerical performance is an experimental result, not a pipeline pass condition.
 
 ## Historical prototype
 
-The original file-broker and Kafka demonstrations are under `legacy/`. They are kept
-for comparison and to preserve the research history, but new code must not import from
-them. Their generated presentation images remain available in earlier Git commits.
+The original file-broker and Kafka demonstrations remain under `legacy/` for historical
+comparison. Active code and documentation must not import from or instruct users to run
+that prototype.
